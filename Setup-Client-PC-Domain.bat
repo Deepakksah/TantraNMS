@@ -27,7 +27,7 @@ findstr /i "tantranms.com" "%HOSTS_FILE%" >nul 2>&1
 if %errorlevel% equ 0 (
     echo.
     echo [INFO] Updating existing tantranms.com mapping to %SERVER_IP%...
-    powershell -Command "(Get-Content '%HOSTS_FILE%') -notmatch 'tantranms\.com|v-nms' | Set-Content '%HOSTS_FILE%'"
+    powershell -Command "(Get-Content '%HOSTS_FILE%') -notmatch 'tantranms\.com' | Set-Content '%HOSTS_FILE%'"
 )
 
 echo %SERVER_IP%   tantranms.com >> "%HOSTS_FILE%"

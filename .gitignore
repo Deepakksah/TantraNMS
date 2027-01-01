@@ -26,11 +26,6 @@ tantranms-server.exe
 TantraNMS-Enterprise-Setup*.exe
 TantraNMS*.msi
 TantraNMS*.wixpdb
-backend/vnms-server.exe
-v-nms-server.exe
-V-NMS-Enterprise-Setup.exe
-V-NMS.msi
-V-NMS.wixpdb
 
 # Dependencies
 node_modules/
@@ -76,5 +71,5 @@ desktop.ini
 
 *.msi
 installer/stage/
-proxy/vnms-proxy.exe
+proxy/tantranms-proxy.exe
 

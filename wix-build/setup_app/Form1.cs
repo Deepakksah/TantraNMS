@@ -617,7 +617,7 @@ namespace setup_app
             }
 
             // Check if TantraNMS is currently installed on this system
-            bool isTantraInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe");
+            bool isTantraInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe");
             bool isTantraPortListening = IsPortListening("127.0.0.1", 8081);
 
             if (isTantraInstalled || isTantraPortListening)
@@ -743,7 +743,7 @@ namespace setup_app
                     try
                     {
                         string n = p.ProcessName.ToLower();
-                        if (n.Contains("postgresql-18") || n.Contains("bitrock") || n.Contains("installbuilder") || n.Contains("tantranms-server") || n.Contains("vnms-server"))
+                        if (n.Contains("postgresql-18") || n.Contains("bitrock") || n.Contains("installbuilder") || n.Contains("tantranms-server"))
                         {
                             p.Kill();
                         }
@@ -755,8 +755,6 @@ namespace setup_app
                 {
                     Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                     Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
-                    Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
-                    Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 }
                 catch { }
 
@@ -845,7 +843,7 @@ namespace setup_app
             }
 
             // Guard: Prevent duplicate installation if already installed
-            bool isTantraInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe") || IsPortListening("127.0.0.1", 8081);
+            bool isTantraInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || IsPortListening("127.0.0.1", 8081);
             if (isTantraInstalled)
             {
                 MessageBox.Show(
@@ -1180,7 +1178,7 @@ namespace setup_app
                         try
                         {
                             string n = p.ProcessName.ToLower();
-                            if (n.Contains("tantranms-server") || n.Contains("vnms-server"))
+                            if (n.Contains("tantranms-server"))
                             {
                                 p.Kill();
                                 p.WaitForExit(2000);
@@ -1191,7 +1189,6 @@ namespace setup_app
                     try
                     {
                         Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
-                        Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                     }
                     catch { }
                 });
@@ -1313,7 +1310,7 @@ namespace setup_app
             if (chkWipeDatabase.Checked) summary += "• Drop 'tantranms' telemetry database and all tables from PostgreSQL\n";
             if (chkWipePostgres.Checked) summary += "• ⚠️ TOTAL PURGE: Uninstall PostgreSQL 18 server and delete data cluster\n";
             if (chkWipeTemp.Checked) summary += "• Erase all temporary files and staging payload bytes (Zero Traces)\n";
-            if (chkWipeHostsReg.Checked) summary += "• Remove 'tantranms.com' / 'v-nms.com' from hosts file and delete registry keys\n";
+            if (chkWipeHostsReg.Checked) summary += "• Remove 'tantranms.com' from hosts file and delete registry keys\n";
 
             summary += "\nThis action cannot be undone. Proceed?";
 
@@ -1351,7 +1348,7 @@ namespace setup_app
                         try
                         {
                             string n = p.ProcessName.ToLower();
-                            if (n.Contains("tantranms-server") || n.Contains("vnms-server"))
+                            if (n.Contains("tantranms-server"))
                             {
                                 AppendLog($"Terminating process: {p.ProcessName} (PID {p.Id})");
                                 p.Kill();
@@ -1373,8 +1370,6 @@ namespace setup_app
                         {
                             Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(4000);
                             Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
-                            Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(4000);
-                            Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                         }
                         catch (Exception ex)
                         {
@@ -1413,8 +1408,8 @@ namespace setup_app
                         }
                         catch { }
 
-                        // Forceful directory cleanup (both TantraNMS and legacy V-NMS)
-                        foreach (var installDir in new[] { @"C:\Program Files\TantraNMS", @"C:\Program Files\V-NMS" })
+                        // Forceful directory cleanup
+                        foreach (var installDir in new[] { @"C:\Program Files\TantraNMS" })
                         {
                             if (Directory.Exists(installDir))
                             {
@@ -1430,17 +1425,13 @@ namespace setup_app
                             }
                         }
 
-                        // Remove all Shortcuts (TantraNMS and legacy V-NMS)
+                        // Remove all Shortcuts
                         string[] shortcutPaths = new string[]
                         {
                             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "TantraNMS NOC Dashboard.lnk"),
                             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "TantraNMS NOC Dashboard.lnk"),
                             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "TantraNMS"),
-                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "TantraNMS"),
-                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "V-NMS NOC Dashboard.lnk"),
-                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "V-NMS NOC Dashboard.lnk"),
-                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "V-NMS"),
-                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "V-NMS")
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "TantraNMS")
                         };
 
                         foreach (var sp in shortcutPaths)
@@ -1454,7 +1445,7 @@ namespace setup_app
                         }
 
                         // AppData Cleanup
-                        foreach (var folderName in new[] { "TantraNMS", "V-NMS" })
+                        foreach (var folderName in new[] { "TantraNMS" })
                         {
                             try
                             {
@@ -1535,7 +1526,7 @@ namespace setup_app
                     if (chkWipeHostsReg.Checked)
                     {
                         CleanHostsFile();
-                        foreach (var regKey in new[] { @"Software\TantraNMS", @"Software\Veracity\V-NMS" })
+                        foreach (var regKey in new[] { @"Software\TantraNMS" })
                         {
                             try
                             {
@@ -1599,8 +1590,6 @@ namespace setup_app
             {
                 Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"TantraNMS Enterprise NOC\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"TantraNMS HTTP Web Gateway\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
-                Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"V-NMS Enterprise NOC\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
-                Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"V-NMS HTTP Web Gateway\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 AppendLog("✔ Deleted Windows Firewall rules for Port 8081 and Port 80.");
             }
             catch { }
@@ -1620,9 +1609,7 @@ namespace setup_app
                     foreach (var line in lines)
                     {
                         if (line.IndexOf("tantranms.com", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            line.IndexOf("TantraNMS", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            line.IndexOf("v-nms.com", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                            line.IndexOf("V-NMS", StringComparison.OrdinalIgnoreCase) >= 0)
+                            line.IndexOf("TantraNMS", StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             modified = true;
                             continue;
@@ -1648,7 +1635,7 @@ namespace setup_app
             AppendLog("Eradicating all temporary staging files and caches (Zero Traces)...");
             try
             {
-                foreach (var name in new[] { "TantraNMS_Setup_Payload", "VNMS_Setup_Payload" })
+                foreach (var name in new[] { "TantraNMS_Setup_Payload" })
                 {
                     string tempDir = Path.Combine(Path.GetTempPath(), name);
                     if (Directory.Exists(tempDir))
@@ -1665,7 +1652,7 @@ namespace setup_app
             {
                 string tempRoot = Path.GetTempPath();
                 var di = new DirectoryInfo(tempRoot);
-                foreach (var pattern in new[] { "*tantranms*", "*vnms*" })
+                foreach (var pattern in new[] { "*tantranms*" })
                 {
                     foreach (var dir in di.GetDirectories(pattern, SearchOption.TopDirectoryOnly))
                     {
@@ -1686,7 +1673,7 @@ namespace setup_app
                 if (Directory.Exists(localTemp))
                 {
                     var di = new DirectoryInfo(localTemp);
-                    foreach (var pattern in new[] { "*tantranms*", "*vnms*" })
+                    foreach (var pattern in new[] { "*tantranms*" })
                     {
                         foreach (var dir in di.GetDirectories(pattern, SearchOption.TopDirectoryOnly))
                         {
