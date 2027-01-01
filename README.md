@@ -1,184 +1,125 @@
-# TantraNMS — Enterprise Network Management System
+<div align="center">
 
-[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat&logo=go)](https://go.dev)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat&logo=vite)](https://vite.dev)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?style=flat&logo=postgresql)](https://www.postgresql.org)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+# ⚡ TantraNMS
 
-**TantraNMS** is a free, open-source, enterprise-grade Network Management & Autonomous Telemetry System designed for Network Operations Centers (NOC), datacenters, ISPs, offices, campuses, and homelabs. It combines a fast **Go** backend engine, **PostgreSQL 18** time-series storage, and an embedded **React + TypeScript** dashboard.
+### Open-Source Enterprise Network Management & Telemetry System
 
-> **Use It On Your Network & Contribute!** Anyone is welcome to deploy TantraNMS on their own network (under the MIT License) — only monitor networks and devices you own or are authorized to manage. Contributions, bug reports, feature requests, and Pull Requests are warmly welcome!
+**Single-binary Go engine · Embedded React 19 dashboard · PostgreSQL 18 rollups · Built for real NOCs, datacenters, ISPs & homelabs.**
 
----
+<br />
 
-## 🌟 Key Architecture & Capabilities
+[![GitHub Stars](https://img.shields.io/github/stars/Deepakksah/TantraNMS?style=for-the-badge&logo=github&color=0ea5e9)](https://github.com/Deepakksah/TantraNMS/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/Deepakksah/TantraNMS?style=for-the-badge&logo=github&color=6366f1)](https://github.com/Deepakksah/TantraNMS/network/members)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-10b981?style=for-the-badge)](CONTRIBUTING.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge)](LICENSE)
 
-- **High-Performance Go Poller**: Concurrent ICMP fast-ping engine, SNMP v2c/v3 collector, HTTP/HTTPS/SSL/DNS checks, passive Syslog (UDP 514) & SNMP Trap (UDP 162) listeners, and embedded IEEE MAC OUI vendor lookup.
-- **PostgreSQL 18 Storage**: Auto-creates the `tantranms` database and schema migrations on startup, with relational topology mapping and partitioned `device_metrics`.
-- **Enterprise NOC Feature Suite**: Hardware IPMI/Redfish BMC, NetFlow/IPFIX, Virtualization & Cloud (VMware, Hyper-V, Proxmox, XenServer, Docker/K8s, AWS, Azure, M365), Databases, SAN/NAS Storage Fabric, TTFB Web Waterfalls, Timed Multi-Stage Escalations, 3D Switch Faceplate, and Interactive 42U Rack Wallboards.
-- **Flapping Protection & Dependency Suppression**: Hysteresis eliminates alert flapping; automatic alarm suppression for downstream nodes when a parent gateway drops.
-- **Interactive NOC Wallboard Studio**: Freeform canvas, 42U rack overlays, speedometer gauges, RAG stoplights, sunburst hierarchy, and public TV wallboard links.
-- **JWT Authentication & RBAC**: HMAC-SHA256 tokens (configurable via `JWT_SECRET` in `config.env`) and bcrypt password hashing with SuperAdmin and Operator tiers.
-- **Production Windows Service**: Native Windows Service (`TantraNMSService`) running `tantranms-server.exe` with embedded Single Page Application assets.
+[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://go.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![CI](https://img.shields.io/github/actions/workflow/status/Deepakksah/TantraNMS/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/Deepakksah/TantraNMS/actions)
 
----
+<br />
 
-## 🗂️ Project Structure
+[**📥 Download v2.1.0**](https://github.com/Deepakksah/TantraNMS/releases) ·
+[**✨ Features**](#-key-features) ·
+[**⚡ Quick Start**](#-quick-start) ·
+[**🗺️ Roadmap**](#%EF%B8%8F-roadmap--good-first-issues) ·
+[**🤝 Contribute**](#-contribute--grow-tantranms) ·
+[**🔐 Security**](SECURITY.md)
 
-### 📂 1. Backend (`backend/`, Go module `tantranms`)
-```
-backend/
-├── cmd/
-│   ├── server/                     # Main application entry point & Windows Service bootstrapper
-│   ├── proxy/                      # Optional HTTP reverse proxy helper
-│   ├── setup_linux_snmp/           # Linux SNMP setup helper
-│   └── test_*/                     # Diagnostic ping/metrics/SNMP utilities
-├── internal/
-│   ├── alerts/                     # Incident rules engine, hysteresis, SMTP/SMS notifications
-│   ├── api/                        # 18 Domain REST API controllers:
-│   │   ├── routes.go               # Gin router, middleware & route grouping
-│   │   ├── auth.go                 # Login, registration, session & password flows
-│   │   ├── devices.go              # Inventory, ping & polling endpoints
-│   │   ├── alerts.go               # Active incidents & resolution
-│   │   ├── discovery.go            # CIDR subnet auto-discovery scanner
-│   │   ├── personnel.go            # Alert contacts & notification matrix
-│   │   ├── settings.go             # System settings & credentials vault
-│   │   ├── storage.go              # Disk partitions & storage pools
-│   │   ├── users.go                # RBAC user management
-│   │   ├── hardware_os.go          # IPMI/Redfish BMC, daemons, AD/patch & NVMe SMART
-│   │   ├── virtualization.go       # VMware, Hyper-V, Proxmox, XenServer, Docker/K8s, Cloud
-│   │   ├── telecom.go              # NetFlow/IPFIX, VoIP MOS, BGP4 & SNMP traps
-│   │   ├── enterprise_apps.go      # SQL sensors, buffer pools, SAN & IoT Modbus
-│   │   ├── synthetics.go           # TTFB waterfalls, journeys, DNS/NTP & PACS
-│   │   ├── escalations_webhooks.go # Timed escalations, quotas, Teams/Slack webhooks
-│   │   ├── enterprise_core.go      # Capacity forecasting, SLA penalties, AI RCA & probes
-│   │   ├── mibs.go                 # MIB browser & compiler endpoints
-│   │   └── ntp.go                  # NTP server & drift monitoring endpoints
-│   ├── auth/                       # JWT generation/validation (reads JWT_SECRET) & bcrypt
-│   ├── database/                   # PostgreSQL 18 pool, auto-create tantranms DB, migrations, repo
-│   ├── models/                     # Database entities & telemetry structs
-│   ├── ping/                       # Raw ICMP fast-ping engine
-│   ├── poller/                     # Background SNMP/port/probe/syslog/trap workers
-│   ├── scanner/                    # ARP/ICMP discovery & IEEE MAC OUI database
-│   ├── service/                    # Windows Service lifecycle (TantraNMSService)
-│   └── web/                        # Embedded SPA static assets router (web.go, dist/)
-├── migrations/                     # PostgreSQL DDL schemas
-├── mibs/                           # Bundled standard MIB files
-├── go.mod                          # Go module: tantranms (Go 1.27.0)
-└── go.sum
-```
-
-### 🎨 2. Frontend (`frontend/src/`, React 19 + TypeScript 7 + Vite 8)
-```
-frontend/src/
-├── assets/                         # Icons & branding assets
-├── components/                     # Reusable UI widgets:
-│   ├── AddDeviceModal.tsx          # Manual node addition
-│   ├── ChangePasswordModal.tsx     # Authenticated password change
-│   ├── DeviceChartsModal.tsx       # Sparklines, latency & bandwidth modal
-│   ├── ExportButtons.tsx           # 1-click CSV/JSON/PDF export
-│   ├── ForgotPasswordModal.tsx     # Password recovery dialog
-│   ├── InfrastructureSnapshot.tsx  # Health summary snapshot
-│   ├── LoginView.tsx               # Enterprise login screen
-│   ├── Navbar.tsx                  # Header bar, counters, theme & audio toggle
-│   ├── NetworkDiscoveryModal.tsx   # Live CIDR subnet scanner modal
-│   ├── OsBadge.tsx                 # OS platform badges
-│   ├── PageHeader.tsx              # Consistent view header
-│   ├── PrtgGroupChartsPanel.tsx    # PRTG-style multi-sensor charts
-│   ├── Sidebar.tsx                 # Collapsible multi-tier navigation
-│   ├── SwitchFaceplate3D.tsx       # Interactive 3D switch port faceplate
-│   └── VendorLogo.tsx              # Hardware vendor logos
-├── context/                        # Global providers
-├── data/                           # Feature registry & fallback profiles
-├── utils/                          # Audio alerts, formatters & export helpers
-├── types.ts                        # Shared TypeScript interfaces
-└── views/                          # Domain view modules:
-    ├── inventory/                  # DashboardView, TreeView, DevicesView, PortsView,
-    │                               # SensorsView, NtpView, NocWallboardView
-    ├── alerts/                     # AlertsView, RoutingView, WirelessView, MplsBillingView
-    ├── system/                     # VirtualizationView, ApplicationsView, TopologyView,
-    │                               # PollersView, LogsView, SlaQosView, SettingsView
-    ├── personnel/                  # AlertContactsView, AlertMatrixView
-    └── reports/                    # ReportsView, FeaturesMasterView
-```
+</div>
 
 ---
 
-## 📥 Download & Quick Install (Windows)
+## 🎯 Why TantraNMS?
 
-Grab the latest installers from **[GitHub Releases](https://github.com/Deepakksah/TantraNMS/releases)**:
+Most network monitors are either **expensive & sensor-limited**, or **heavy PHP/Java stacks** that take hours to configure. **TantraNMS** gives you a fast, modern, self-hosted NOC dashboard that installs in minutes and runs completely on **your own network** with **zero subscription fees**.
 
-| Artifact | Best For |
+| Capability | TantraNMS | Typical Legacy NMS |
+|---|:---:|:---:|
+| **Cost & License** | Free & Open-Source (**MIT**) | Paid per-sensor licenses |
+| **Deployment** | **1 binary** (embedded React UI) or Offline Setup `.exe` | Multi-service PHP/Java/Apache stacks |
+| **Real Time-Series History** | **1H → 1Y** charts with automatic **hourly & daily PostgreSQL rollups** (2-year retention) | Slow full-table scans or limited free history |
+| **Real OS Uptime** | Windows Kernel (`GetTickCount64`) + SNMP `hrSystemUptime` | Often SNMP-daemon-only uptime |
+| **Live Dashboards** | 3D Switch Faceplate, PRTG-style multi-sensor graphs, NOC Wallboard | Static tables |
+| **Data Ownership** | 100% local in **your** PostgreSQL database | Cloud vendor lock-in |
+
+---
+
+## ✨ Key Features
+
+- **📡 High-Performance Go Telemetry Engine**
+  - Concurrent ICMP fast-ping, SNMP v2c/v3 polling, HTTP/HTTPS/SSL/DNS checks, and embedded IEEE MAC OUI vendor detection.
+  - Passive **Syslog (UDP 514)** and **SNMP Trap (UDP 162)** listeners.
+- **📈 Real Daily, Weekly, Monthly & Yearly Charts**
+  - Powered by PostgreSQL `device_metrics`, **`device_metrics_hourly`** (365-day retention), and **`device_metrics_daily`** (730-day / 2-year retention).
+  - Timeframes: **`1H`** (raw), **`6H`** (5m avg), **`24H`** (15m avg), **`7D`** & **`1M`** (1h avg), **`3M` / `6M` / `1Y`** (1d avg) — loads in milliseconds!
+  - Fleet-wide real historical trends on **Reports** via `/api/v1/metrics/trend`.
+- **⏱️ Real Server & Machine Uptime**
+  - Live OS boot uptime directly in the **Devices** table, **Device Chart Modal**, and **Shortest Uptime** leaderboard (no dummy values when SNMP is off).
+- **🖥️ Rich NOC Visualization**
+  - Interactive **3D Switch Port Faceplate**, **PRTG-style multi-sensor stacked graphs**, **LLDP Topology Map**, **42U Rack Wallboard**, Dark/Light theme, and **1-click PDF / CSV / JSON exports**.
+- **🚨 Flapping Protection & Smart Alerting**
+  - Hysteresis & parent-child dependency suppression, timed multi-stage escalations, SMTP/SMS gateways, and Teams/Slack webhooks.
+- **🔐 Secure & Self-Hosted**
+  - JWT authentication (`JWT_SECRET` configurable via `config.env`), bcrypt password hashing, and RBAC (`SuperAdmin` / `Operator`).
+
+---
+
+## ⚡ Quick Start
+
+### Option 1: Windows Installer (Recommended — No Coding Needed)
+Download from **[GitHub Releases](https://github.com/Deepakksah/TantraNMS/releases)**:
+
+| File | Best For |
 |---|---|
-| `TantraNMS-Enterprise-Setup-v2.1.0.exe` | **All-in-One Offline Setup** (bundles PostgreSQL 18 + MSI + self-contained .NET runtime) |
+| `TantraNMS-Enterprise-Setup-v2.1.0.exe` | **All-in-One Offline Setup** (bundles PostgreSQL 18 + MSI + self-contained runtime) |
 | `TantraNMS-v2.1.0.msi` | **Lightweight MSI** (if PostgreSQL 16/18 is already installed) |
-| `TantraNMS-v2.1.0-windows-x64-portable.zip` | **Portable server** (no installer required) |
-| `SHA256SUMS.txt` | Verify file integrity with `Get-FileHash` |
+| `TantraNMS-v2.1.0-windows-x64-portable.zip` | **Portable server** (extract & run `Start-TantraNMS.bat`) |
+| `TantraNMS_ERROR_AND_SOLUTION_GUIDE.pdf` | Troubleshooting & error solution manual |
+| `SHA256SUMS.txt` | Verify download integrity with `Get-FileHash` |
 
----
+> **Default First Login:** Open `http://localhost:8081` → `admin` / `admin123` (SuperAdmin) or `operator` / `operator123` (Operator). **Change passwords & `JWT_SECRET` immediately after first login!**
 
-## 📡 Device Monitoring Prerequisites
+### Option 2: Run From Source (Developers)
+**Prerequisites:** Go `1.27+` · Node.js `20.19+` / `22.12+` · PostgreSQL `16+` or `18`
 
-See **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)** for full Windows, Linux, and Switch/Firewall SNMP setup instructions.
-
-Quick summary:
-- **Local Host**: Direct Windows Kernel APIs (`GetSystemTimes`, `GlobalMemoryStatusEx`, `GetDiskFreeSpaceExW`).
-- **Remote Windows Servers**: Enable `SNMP-Service`, set Read-Only community `public`, allow your TantraNMS server IP, and allow inbound UDP `161`.
-- **Remote Linux Servers**: Install `net-snmp` / `snmpd`, configure `rocommunity public <YOUR_SUBNET>`, allow UDP `161`, and restart `snmpd`.
-- **Switches / Firewalls**: Enable SNMP v2c read-only agent permitting the TantraNMS server IP.
-
----
-
-## 🚀 Building & Running From Source
-
-### 1. Prerequisites
-- **Go**: 1.27+
-- **Node.js**: 20.19+ or 22.12+ (with npm)
-- **PostgreSQL**: 16+ or 18 on port `5432`
-
-### 2. Database Configuration
-TantraNMS auto-creates the `tantranms` database and tables on startup, or you can create it manually:
-```sql
-CREATE DATABASE tantranms;
-```
-Set your connection string and secret in `config.env` (or `backend/.env`):
-```env
-PORT=8081
-DATABASE_URL=postgres://postgres:<YOUR_PASSWORD>@127.0.0.1:5432/tantranms?sslmode=disable
-JWT_SECRET=<LONG_RANDOM_SECRET>
-```
-
-### 3. Development Mode
-- **Backend:**
-  ```powershell
-  cd backend
-  go run ./cmd/server
-  ```
-  Runs API on `http://127.0.0.1:8081`.
-- **Frontend:**
-  ```powershell
-  cd frontend
-  npm install
-  npm run dev
-  ```
-  Runs Vite dev server on `http://localhost:5173`.
-- Or use the launcher scripts: `.\run.ps1` / `run.bat` (and `stop.bat` to stop).
-
-### 4. Production Build & Windows Service Deployment
 ```powershell
-# 1. Build Frontend
+# 1. Clone your fork
+git clone https://github.com/<your-username>/TantraNMS.git
+cd TantraNMS
+
+# 2. Configure env (database 'tantranms' is auto-created on startup!)
+#    PORT=8081
+#    DATABASE_URL=postgres://postgres:<YOUR_PASSWORD>@127.0.0.1:5432/tantranms?sslmode=disable
+#    JWT_SECRET=<LONG_RANDOM_SECRET>
+
+# 3. Start backend (API + embedded UI on http://127.0.0.1:8081)
+cd backend
+go run ./cmd/server
+
+# 4. (Optional) Start frontend dev server (http://localhost:5173)
+cd ..\frontend
+npm install
+npm run dev
+```
+
+Or double-click **`run.ps1` / `run.bat`** on Windows (and **`stop.bat`** to stop).
+
+### Production Build & Windows Service
+```powershell
+# 1. Build frontend & copy to Go embed folder
 npm --prefix frontend run build
+Remove-Item backend\internal\web\dist\assets\* -Force -ErrorAction SilentlyContinue
+Copy-Item -Path 'frontend\dist\*' -Destination 'backend\internal\web\dist' -Recurse -Force
 
-# 2. Copy compiled assets into Go embed directory
-Copy-Item -Path 'frontend\dist\*' -Destination 'backend\internal\web\dist' -Recurse -Force -Exclude 'ProjectDocument'
-
-# 3. Build Go Server Binary
+# 2. Build Go binary
 cd backend
 go build -ldflags="-s -w" -o tantranms-server.exe ./cmd/server
 
-# 4. Deploy to Windows Service (TantraNMSService)
+# 3. Deploy to Windows Service (TantraNMSService)
 Stop-Service TantraNMSService -ErrorAction SilentlyContinue
 Copy-Item tantranms-server.exe 'C:\Program Files\TantraNMS\tantranms-server.exe' -Force
 Start-Service TantraNMSService
@@ -186,26 +127,92 @@ Start-Service TantraNMSService
 
 ---
 
-## 🔐 Default Credentials
+## 📡 Device Monitoring Prerequisites
 
-| Username | Password | Role |
-| :--- | :--- | :--- |
-| `admin` | `admin123` | **SuperAdmin** |
-| `operator` | `operator123` | **Operator** |
-
-> **Security Reminder:** Change all default passwords and set a strong `JWT_SECRET` in `config.env` immediately after first login.
-
----
-
-## 🤝 Contributing
-
-Contributions from network engineers, developers, and community users are warmly welcome!
-- Read **[CONTRIBUTING.md](CONTRIBUTING.md)** to get started.
-- Report bugs or suggest features via [GitHub Issues](https://github.com/Deepakksah/TantraNMS/issues).
-- Submit Pull Requests for features, fixes, vendor MIBs, or documentation.
+See **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)** for step-by-step setup commands:
+- **Local Host:** Zero config (direct Windows Kernel APIs).
+- **Remote Windows Servers:** Enable `SNMP-Service`, set Read-Only community `public`, allow your TantraNMS IP, open inbound **UDP `161`**.
+- **Remote Linux Servers:** Install `net-snmp` / `snmpd`, set `rocommunity public <YOUR_SUBNET>`, allow **UDP `161`**, restart `snmpd`.
+- **Switches / Firewalls:** Enable SNMP v2c read-only agent permitting the TantraNMS server IP.
 
 ---
 
-## 📄 License
+## 🗺️ Roadmap & Good First Issues
 
-This project is licensed under the [MIT License](LICENSE).
+Want to help make **TantraNMS** the best open-source NMS on GitHub? Pick any item below and open a PR!
+
+- [ ] **Cross-platform Linux `systemd` service** (`backend/internal/service/service_linux.go`)
+- [ ] **Official `docker-compose.yml`** (TantraNMS + PostgreSQL 18 one-command deploy)
+- [ ] **Discord / Telegram / Slack** alert notification channels
+- [ ] **Vendor MIB Packs** (Cisco, MikroTik, Aruba, Ubiquiti, Juniper, Fortinet)
+- [ ] **Prometheus `/metrics` exporter** for Grafana integration
+- [ ] **Agentless WinRM / SSH** service & process checks
+- [ ] **Automated tests** (Go unit tests + frontend Playwright smoke tests)
+- [ ] **Localization / i18n** (Hindi, Spanish, German, Japanese, etc.)
+
+---
+
+## 🤝 Contribute & Grow TantraNMS
+
+TantraNMS is **free to use on your own network** — homelab, office, school, datacenter, or ISP. *(Please only monitor networks and devices you own or are authorized to manage.)*
+
+All changes to `main` are protected via **Fork → Branch → Pull Request → Automated CI (`Backend (Go)` + `Frontend (React + TS)`) → Maintainer Review**:
+
+1. **Fork** this repository on GitHub.
+2. **Create a branch:** `git checkout -b feat/your-awesome-feature`
+3. **Verify locally:**
+   - `npm --prefix frontend run build`
+   - `cd backend && go build ./...`
+4. **Open a Pull Request** using the built-in PR checklist — see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+5. **Report bugs or request features** via [GitHub Issues](https://github.com/Deepakksah/TantraNMS/issues).
+
+---
+
+## 🏗️ Project Architecture
+
+```text
+TantraNMS/
+├── backend/                  # Go 1.27 (module: tantranms)
+│   ├── cmd/                  # server, proxy, setup_linux_snmp, diagnostic tools
+│   ├── internal/
+│   │   ├── api/              # 18 domain REST API controllers
+│   │   ├── alerts/           # Hysteresis, flapping suppression, SMTP/SMS
+│   │   ├── auth/             # JWT (reads JWT_SECRET) & bcrypt
+│   │   ├── database/         # PostgreSQL 18 pool, tantranms DB, hourly/daily rollups
+│   │   ├── models/           # Typed entities & telemetry structs
+│   │   ├── ping/             # Raw ICMP fast-ping engine
+│   │   ├── poller/           # SNMP, ports, syslog, trap, rollup & retention workers
+│   │   ├── scanner/          # CIDR discovery & IEEE MAC OUI lookup
+│   │   ├── service/          # Windows Service (TantraNMSService)
+│   │   └── web/              # Embedded React SPA router & compiled dist/
+│   ├── mibs/                 # Bundled standard MIBs
+│   └── migrations/           # PostgreSQL DDL schema
+├── frontend/                 # React 19 + TypeScript 7 + Vite 8
+│   └── src/
+│       ├── components/       # 3D Switch Faceplate, PRTG charts, modals, navbar, sidebar
+│       ├── views/            # inventory, alerts, system, personnel, reports
+│       ├── data/             # Feature registry & fallback profiles
+│       ├── utils/            # Audio alerts, formatters, CSV/JSON/PDF exporters
+│       └── types.ts          # Shared TypeScript interfaces
+├── docs/                     # Setup & troubleshooting guides (MD, HTML, PDF)
+├── wix-build/                # WiX v5 MSI & .NET 9 self-contained offline setup builder
+└── .github/                  # CI workflow, CODEOWNERS, PR & Issue templates
+```
+
+---
+
+## ⭐ Support the Project
+
+If **TantraNMS** helped you monitor your network or saved you money on commercial NMS tools:
+
+- Give it a **⭐ Star** on GitHub — it helps more network engineers discover the project!
+- **Share it** with your IT/DevOps/homelab community.
+- **Contribute** a fix, MIB, doc improvement, or idea via Pull Requests or Issues.
+
+<div align="center">
+
+[![Made with Go & React](https://img.shields.io/badge/Made%20with-Go%20%2B%20React%20%2B%20PostgreSQL-0ea5e9?style=flat-square)](https://github.com/Deepakksah/TantraNMS)
+
+**Licensed under the [MIT License](LICENSE) · Built for the Open-Source Network Engineering Community.**
+
+</div>

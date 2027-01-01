@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing Guide
+    url: https://github.com/Deepakksah/TantraNMS/blob/main/CONTRIBUTING.md
+    about: Read how to fork, run locally, and submit a Pull Request.
+  - name: Security Vulnerability Report
+    url: https://github.com/Deepakksah/TantraNMS/security/advisories/new
+    about: Report security vulnerabilities privately (do not open public issues).
+  - name: Device Monitoring Prerequisites (SNMP Setup)
+    url: https://github.com/Deepakksah/TantraNMS/blob/main/DEVICE_MONITORING_PREREQUISITES.md
+    about: Step-by-step Windows, Linux, and Switch SNMP setup instructions.
