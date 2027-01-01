@@ -24,6 +24,7 @@
 
 [**📥 Download v2.1.0**](https://github.com/Deepakksah/TantraNMS/releases) ·
 [**✨ Features**](#-key-features) ·
+[**📖 UI & API Guide**](docs/FEATURES_AND_API_GUIDE.md) ·
 [**⚡ Quick Start**](#-quick-start) ·
 [**🗺️ Roadmap**](#%EF%B8%8F-roadmap--good-first-issues) ·
 [**🤝 Contribute**](#-contribute--grow-tantranms) ·
@@ -124,6 +125,25 @@ Stop-Service TantraNMSService -ErrorAction SilentlyContinue
 Copy-Item tantranms-server.exe 'C:\Program Files\TantraNMS\tantranms-server.exe' -Force
 Start-Service TantraNMSService
 ```
+
+---
+
+## 📖 Where Every Feature Lives (UI & API Map)
+
+Full API examples, curl/PowerShell commands & Docker instructions: **[docs/FEATURES_AND_API_GUIDE.md](docs/FEATURES_AND_API_GUIDE.md)**
+
+| Feature | Where To Find It | Endpoint / Status |
+|---|---|---|
+| **1H–1Y Real Charts** | Dashboard Charts, Device Modal, Reports | `GET /api/v1/devices/:id/metrics?range=...` · **UI + API** |
+| **Real Server Uptime** | Devices `UPTIME` column, Modal header, Leaderboard | `devices.uptime_seconds` · **UI + API** |
+| **Public Status Page** | Open **`/status`** (no login needed) | `GET /api/v1/public/status` · **UI + API** |
+| **Prometheus Exporter** | Scrape with Prometheus / Grafana | `GET /metrics` · **API** |
+| **Reboot & SSL Alerts** | **Alerts** page + Webhooks | Automatic background checks · **Live** |
+| **Telegram / Discord / Slack** | API ready *(UI form next)* | `GET/POST /api/v1/settings/webhooks` · **API** |
+| **Custom Alert Rules** | API ready *(UI builder next)* | `GET/POST/DELETE /api/v1/alert-rules` · **API** |
+| **Agentless SSH/WinRM/RDP** | API ready *(button next)* | `POST /api/v1/devices/:id/agentless-check` · **API** |
+| **Config Backup & Diff** | API ready *(diff viewer next)* | `GET/POST /api/v1/configs/backups`, `/diff` · **API** |
+| **Version Update Checker** | API ready *(Navbar badge next)* | `GET /api/v1/system/version` · **API** |
 
 ---
 
