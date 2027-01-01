@@ -459,6 +459,33 @@ func RunAutoMigrations() error {
 		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 	);
 	CREATE INDEX IF NOT EXISTS idx_config_backups_device ON config_backups (device_id, created_at DESC);
+
+	-- 17. Scoped API Keys Table (SHA-256 hash stored; plaintext shown once at creation)
+	CREATE TABLE IF NOT EXISTS api_keys (
+		id SERIAL PRIMARY KEY,
+		name VARCHAR(150) NOT NULL,
+		key_prefix VARCHAR(24) NOT NULL,
+		key_hash VARCHAR(64) NOT NULL UNIQUE,
+		scopes VARCHAR(255) NOT NULL DEFAULT 'read',
+		last_used_at TIMESTAMPTZ,
+		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 18. External REST API / HTTP Synthetic Monitors
+	CREATE TABLE IF NOT EXISTS http_monitors (
+		id SERIAL PRIMARY KEY,
+		name VARCHAR(150) NOT NULL,
+		url TEXT NOT NULL,
+		method VARCHAR(10) NOT NULL DEFAULT 'GET',
+		expected_status INT NOT NULL DEFAULT 200,
+		keyword VARCHAR(200) DEFAULT '',
+		last_status VARCHAR(20) NOT NULL DEFAULT 'pending',
+		last_http_code INT NOT NULL DEFAULT 0,
+		last_latency_ms DOUBLE PRECISION NOT NULL DEFAULT 0,
+		last_error TEXT DEFAULT '',
+		last_checked_at TIMESTAMPTZ,
+		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+	);
 	`
 
 	_, err := Pool.Exec(ctx, schemaSQL)

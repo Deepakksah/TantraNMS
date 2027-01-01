@@ -30,18 +30,28 @@ func SetupRouter() *gin.Engine {
 		c.Next()
 	})
 
-	// Root-level Prometheus metrics exporter (ready for Grafana/Prometheus scrape)
+	// Root-level DevOps observability & Kubernetes probes
 	r.GET("/metrics", HandlePrometheusMetrics)
+	r.GET("/livez", HandleLivez)
+	r.GET("/readyz", HandleReadyz)
 
 	api := r.Group("/api/v1")
 	{
-		// 1. System Health, Public Status & Core Status
+		// 1. System Health, OpenAPI, Public Status & DevOps Core
 		api.GET("/health", HandleHealthCheck)
+		api.GET("/openapi.json", HandleOpenAPISpec)
 		api.GET("/system/version", HandleSystemVersion)
 		api.GET("/public/status", HandlePublicStatusPage)
 		api.GET("/settings/webhooks", HandleGetWebhookConfig)
 		api.POST("/settings/webhooks", HandleSaveWebhookConfig)
 		api.POST("/notifications/webhook/test", HandleTestWebhook)
+		api.GET("/api-keys", HandleGetAPIKeys)
+		api.POST("/api-keys", HandleCreateAPIKey)
+		api.DELETE("/api-keys/:id", HandleDeleteAPIKey)
+		api.GET("/http-monitors", HandleGetHTTPMonitors)
+		api.POST("/http-monitors", HandleCreateHTTPMonitor)
+		api.POST("/http-monitors/:id/check", HandleCheckHTTPMonitor)
+		api.DELETE("/http-monitors/:id", HandleDeleteHTTPMonitor)
 
 		// 2. Authentication & Session Domain
 		authGroup := api.Group("/auth")

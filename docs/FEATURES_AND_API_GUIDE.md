@@ -16,13 +16,18 @@ A complete map of **where every feature appears in the UI**, **which API endpoin
 | 6 | **SSL/TLS Expiry Alert** | **Alerts** page (`SSLExpiring` warning ≤30d / critical ≤7d) + Webhooks | Poller probe (`poller/probes.go` → `alerts.EvaluateSSLExpiry`) | **Background + Alerts UI** |
 | 7 | **64-bit `IF-MIB` Per-Port Bandwidth** | **Ports** view & **Traffic** charts (`net_traffic`) | `poller/ports.go` computes real `(Δoctets × 8) / Δt` bps rates | **Background + Charts** |
 | 8 | **Scheduled New/Rogue Device Alert** | Logs + configured Webhooks (`NewDeviceDetected`) | `poller/rogue_watcher.go` scans local `/24` every 15 min | **Background + Webhooks** |
-| 9 | **Telegram / Discord / Slack Webhooks** | API ready *(UI form planned under Settings → Notifications)* | `GET/POST /api/v1/settings/webhooks`, `POST /api/v1/notifications/webhook/test` | **API Live** |
-| 10 | **Custom Per-Device Alert Rules** | API ready *(UI builder planned under Alerts)* | `GET/POST /api/v1/alert-rules`, `DELETE /api/v1/alert-rules/:id` | **API Live** |
-| 11 | **Agentless SSH / WinRM / RDP Probe** | API ready *(1-click button planned in Devices)* | `POST /api/v1/devices/:id/agentless-check` (TCP 22 banner, 5985/5986, 3389) | **API Live** |
-| 12 | **Network Config Backup & Diff** | API ready *(UI diff viewer planned in Settings)* | `GET/POST /api/v1/configs/backups`, `GET /api/v1/configs/diff?from=1&to=2` | **API Live** |
-| 13 | **Live Version Update Checker** | API ready *(badge planned in Navbar)* | `GET /api/v1/system/version` (cached 6h GitHub Releases check) | **API Live** |
-| 14 | **Docker & Linux Support** | Deploy anywhere via Docker or Linux binary | `Dockerfile`, `docker-compose.yml`, `service_unix.go`, `ping_unix.go`, `host_metrics_unix.go` | **Ready** |
-| 15 | **Go Unit Tests + CI Gate** | GitHub Actions tab on every PR | `go test ./internal/alerts/... ./internal/api/...` in `.github/workflows/ci.yml` | **Active** |
+| 9 | **Telegram / Discord / Slack Webhooks** | **Settings → Cloud, DevOps & Automation** (`Save` + `Test` buttons) | `GET/POST /api/v1/settings/webhooks`, `POST /api/v1/notifications/webhook/test` | **UI + API Live** |
+| 10 | **Custom Per-Device Alert Rules** | **Settings → Cloud, DevOps & Automation** (Rule builder + Delete) | `GET/POST /api/v1/alert-rules`, `DELETE /api/v1/alert-rules/:id` | **UI + API Live** |
+| 11 | **Agentless SSH / WinRM / RDP Probe** | **Device Chart Modal → `SSH/WinRM` button** (live badge strip) | `POST /api/v1/devices/:id/agentless-check` (TCP 22 banner, 5985/5986, 3389) | **UI + API Live** |
+| 12 | **Network Config Backup & Diff** | **Settings → Cloud, DevOps & Automation** (Save + green/red diff viewer) | `GET/POST /api/v1/configs/backups`, `GET /api/v1/configs/diff?from=1&to=2` | **UI + API Live** |
+| 13 | **Live Version Update Checker** | **Settings → Cloud, DevOps & Automation** quick link | `GET /api/v1/system/version` (cached 6h GitHub Releases check) | **UI + API Live** |
+| 14 | **OpenAPI 3.0 Spec** | **Settings → Cloud, DevOps & Automation** quick link | `GET /api/v1/openapi.json` (Postman / Swagger / Insomnia ready) | **API Live** |
+| 15 | **K8s Probes & Manifests** | Deploy with `kubectl apply -f k8s/tantranms.yaml` | `GET /livez` & `GET /readyz` (real PostgreSQL ping) | **Ready** |
+| 16 | **Scoped API Keys (`tnms_...`)** | **Settings → Cloud, DevOps & Automation** (Create once + Copy + Revoke) | `GET/POST/DELETE /api/v1/api-keys` (SHA-256 hashed) | **UI + API Live** |
+| 17 | **External REST API / HTTP Monitors** | **Settings → Cloud, DevOps & Automation** (`Add`, `Check Now`, `Delete`) | `GET/POST/DELETE /api/v1/http-monitors`, `POST /api/v1/http-monitors/:id/check` | **UI + API Live** |
+| 18 | **Grafana Dashboard JSON** | Import `docs/grafana-tantranms-dashboard.json` into Grafana | Scrapes live `GET /metrics` | **Ready** |
+| 19 | **Docker & Linux Support** | Deploy anywhere via Docker or Linux binary | `Dockerfile`, `docker-compose.yml`, `service_unix.go`, `ping_unix.go`, `host_metrics_unix.go` | **Ready** |
+| 20 | **Go Unit Tests + CI Gate** | GitHub Actions tab on every PR | `go test ./internal/alerts/... ./internal/api/...` in `.github/workflows/ci.yml` | **Active** |
 
 ---
 
@@ -102,3 +107,4 @@ Open:
 - **Dashboard:** `http://localhost:8081`
 - **Public Status Page:** `http://localhost:8081/status`
 - **Prometheus Metrics:** `http://localhost:8081/metrics`
+

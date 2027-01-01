@@ -28,3 +28,4 @@ func TestComputeLineDiff(t *testing.T) {
 		t.Fatalf("expected 1 added and 1 removed, got added=%d removed=%d", added, removed)
 	}
 }
+

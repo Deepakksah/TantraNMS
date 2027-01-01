@@ -425,6 +425,28 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span>Reports &amp; SLA</span>
         </button>
 
+        <a
+          href="/status"
+          target="_blank"
+          rel="noreferrer"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '6px 11px',
+            borderRadius: '6px',
+            background: 'rgba(16, 185, 129, 0.14)',
+            border: '1px solid rgba(16, 185, 129, 0.4)',
+            color: '#6ee7b7',
+            textDecoration: 'none',
+            fontSize: '0.78rem',
+            fontWeight: 600
+          }}
+          title="Open Public Zero-Login Status Page (/status)"
+        >
+          <span>Status Page</span>
+        </a>
+
         {/* User Profile & Session Dropdown (Dark Themed) */}
         <div ref={dropdownRef} style={{ position: 'relative', borderLeft: '1px solid #1e293b', paddingLeft: '10px' }}>
           <button

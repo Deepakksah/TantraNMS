@@ -1,0 +1,67 @@
+{
+  "title": "TantraNMS Enterprise NOC Overview",
+  "tags": ["tantranms", "nms", "snmp", "noc"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Monitored Devices",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "tantranms_devices_total", "legendFormat": "Total" }]
+    },
+    {
+      "id": 2,
+      "title": "Devices Online",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "tantranms_devices_up", "legendFormat": "Online" }]
+    },
+    {
+      "id": 3,
+      "title": "Active Alerts",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "tantranms_alerts_active", "legendFormat": "Alerts" }]
+    },
+    {
+      "id": 4,
+      "title": "Availability (%)",
+      "type": "gauge",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "100 * tantranms_devices_up / tantranms_devices_total", "legendFormat": "UP %" }]
+    },
+    {
+      "id": 5,
+      "title": "ICMP Latency (ms) by Device",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "expr": "tantranms_device_ping_ms", "legendFormat": "{{device}} ({{ip}})" }]
+    },
+    {
+      "id": 6,
+      "title": "CPU Utilization (%) by Device",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "tantranms_device_cpu_percent", "legendFormat": "{{device}}" }]
+    },
+    {
+      "id": 7,
+      "title": "Memory Utilization (%) by Device",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "expr": "tantranms_device_memory_percent", "legendFormat": "{{device}}" }]
+    },
+    {
+      "id": 8,
+      "title": "Real OS Uptime (Days) by Device",
+      "type": "bargauge",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{ "expr": "tantranms_device_uptime_seconds / 86400", "legendFormat": "{{device}}" }]
+    }
+  ]
+}
+

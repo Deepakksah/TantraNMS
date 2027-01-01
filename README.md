@@ -139,11 +139,16 @@ Full API examples, curl/PowerShell commands & Docker instructions: **[docs/FEATU
 | **Public Status Page** | Open **`/status`** (no login needed) | `GET /api/v1/public/status` · **UI + API** |
 | **Prometheus Exporter** | Scrape with Prometheus / Grafana | `GET /metrics` · **API** |
 | **Reboot & SSL Alerts** | **Alerts** page + Webhooks | Automatic background checks · **Live** |
-| **Telegram / Discord / Slack** | API ready *(UI form next)* | `GET/POST /api/v1/settings/webhooks` · **API** |
-| **Custom Alert Rules** | API ready *(UI builder next)* | `GET/POST/DELETE /api/v1/alert-rules` · **API** |
-| **Agentless SSH/WinRM/RDP** | API ready *(button next)* | `POST /api/v1/devices/:id/agentless-check` · **API** |
-| **Config Backup & Diff** | API ready *(diff viewer next)* | `GET/POST /api/v1/configs/backups`, `/diff` · **API** |
-| **Version Update Checker** | API ready *(Navbar badge next)* | `GET /api/v1/system/version` · **API** |
+| **Telegram / Discord / Slack** | **Settings → Cloud, DevOps & Automation** | `GET/POST /api/v1/settings/webhooks` · **UI + API** |
+| **Custom Alert Rules** | **Settings → Cloud, DevOps & Automation** | `GET/POST/DELETE /api/v1/alert-rules` · **UI + API** |
+| **Agentless SSH/WinRM/RDP** | **Device Modal → `SSH/WinRM` button** | `POST /api/v1/devices/:id/agentless-check` · **UI + API** |
+| **Config Backup & Diff** | **Settings → Cloud, DevOps & Automation** | `GET/POST /api/v1/configs/backups`, `/diff` · **UI + API** |
+| **External REST API Monitors** | **Settings → Cloud, DevOps & Automation** | `GET/POST/DELETE /api/v1/http-monitors` · **UI + API** |
+| **Scoped API Keys (`tnms_...`)** | **Settings → Cloud, DevOps & Automation** | `GET/POST/DELETE /api/v1/api-keys` · **UI + API** |
+| **OpenAPI 3.0 Spec** | Direct JSON import (Postman/Swagger) | `GET /api/v1/openapi.json` · **API** |
+| **K8s Probes & Manifest** | `kubectl apply -f k8s/tantranms.yaml` | `GET /livez`, `GET /readyz` · **Ready** |
+| **Grafana Dashboard** | Import `docs/grafana-tantranms-dashboard.json` | Scrapes `GET /metrics` · **Ready** |
+| **Version Update Checker** | **Settings → Cloud, DevOps & Automation** | `GET /api/v1/system/version` · **UI + API** |
 
 ---
 

@@ -24,6 +24,7 @@ import {
   MOCK_PEERING_IXPS
 } from '../../data/mockEnterpriseData';
 import { PageHeader } from '../../components/PageHeader';
+import { EnterpriseControlPanel } from '../../components/EnterpriseControlPanel';
 import { useToast } from '../../context/ToastContext';
 
 interface SystemUser {
@@ -48,7 +49,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     : '/api/v1' 
 }) => {
   const toast = useToast();
-  const [subTab, setSubTab] = useState<'users' | 'vault' | 'configs' | 'peering'>('users');
+  const [subTab, setSubTab] = useState<'users' | 'vault' | 'configs' | 'peering' | 'devops'>('users');
   const [userList, setUserList] = useState<SystemUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [showAddUserModal, setShowAddUserModal] = useState(false);
@@ -187,7 +188,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           { id: 'users', label: 'User Accounts & RBAC (#132, #133)', icon: Users, count: userList.length },
           { id: 'vault', label: 'AES-256-GCM Secret Vault (#136)', icon: Key, count: MOCK_VAULT_SECRETS.length },
           { id: 'configs', label: 'System Engine Configs (#139)', icon: Sliders, count: MOCK_SYSTEM_CONFIGS.length },
-          { id: 'peering', label: 'PeeringDB IXPs (#142, #143)', icon: Globe, count: MOCK_PEERING_IXPS.length }
+          { id: 'peering', label: 'PeeringDB IXPs (#142, #143)', icon: Globe, count: MOCK_PEERING_IXPS.length },
+          { id: 'devops', label: 'Cloud, DevOps & Automation', icon: Sliders, count: 6 }
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = subTab === tab.id;
@@ -224,6 +226,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           );
         })}
       </div>
+
+      {/* Cloud, DevOps & Automation Tab */}
+      {subTab === 'devops' && <EnterpriseControlPanel />}
 
       {/* Users Tab */}
       {subTab === 'users' && (

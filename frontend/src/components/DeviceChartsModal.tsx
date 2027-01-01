@@ -44,6 +44,21 @@ export const DeviceChartsModal: React.FC<DeviceChartsModalProps> = ({
   const [timeframe, setTimeframe] = useState<ChartTimeframe>('1h');
   const [dbMetrics, setDbMetrics] = useState<any[]>([]);
   const [deviceAlerts, setDeviceAlerts] = useState<any[]>([]);
+  const [agentlessResult, setAgentlessResult] = useState<any>(null);
+  const [checkingAgentless, setCheckingAgentless] = useState(false);
+
+  const runAgentlessCheck = async () => {
+    if (!device?.id) return;
+    setCheckingAgentless(true);
+    try {
+      const res = await axios.post(`/api/v1/devices/${device.id}/agentless-check`);
+      setAgentlessResult(res.data);
+    } catch {
+      setAgentlessResult({ error: true });
+    } finally {
+      setCheckingAgentless(false);
+    }
+  };
 
   useEffect(() => {
     if (device?.id) {
@@ -348,6 +363,28 @@ export const DeviceChartsModal: React.FC<DeviceChartsModalProps> = ({
             </button>
 
             <button
+              onClick={runAgentlessCheck}
+              disabled={checkingAgentless}
+              style={{
+                padding: '5px 10px',
+                borderRadius: '6px',
+                background: '#f0fdf4',
+                border: '1px solid #86efac',
+                color: '#15803d',
+                fontSize: '0.72rem',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+              title="Live TCP probe for SSH (22), WinRM (5985/5986) and RDP (3389)"
+            >
+              <ShieldCheck size={13} />
+              <span>{checkingAgentless ? 'Checking...' : 'SSH/WinRM'}</span>
+            </button>
+
+            <button
               onClick={() => onPoll(device.id)}
               disabled={pollingId === device.id}
               style={{
@@ -390,6 +427,16 @@ export const DeviceChartsModal: React.FC<DeviceChartsModalProps> = ({
         </div>
 
         {/* Real-time KPI Metric Badges */}
+        {agentlessResult && !agentlessResult.error && (
+          <div style={{ padding: '8px 26px', background: '#f0fdf4', borderBottom: '1px solid #bbf7d0', display: 'flex', gap: '16px', flexWrap: 'wrap', fontSize: '0.74rem', color: '#14532d', alignItems: 'center' }}>
+            <strong>Agentless Probe:</strong>
+            <span>SSH (22): <strong style={{ color: agentlessResult.ssh?.reachable ? '#15803d' : '#94a3b8' }}>{agentlessResult.ssh?.reachable ? `OPEN (${agentlessResult.ssh.latency_ms.toFixed(1)}ms)` : 'CLOSED'}</strong></span>
+            <span>WinRM (5985): <strong style={{ color: agentlessResult.winrm_http?.reachable ? '#15803d' : '#94a3b8' }}>{agentlessResult.winrm_http?.reachable ? `OPEN (${agentlessResult.winrm_http.latency_ms.toFixed(1)}ms)` : 'CLOSED'}</strong></span>
+            <span>WinRM TLS (5986): <strong style={{ color: agentlessResult.winrm_https?.reachable ? '#15803d' : '#94a3b8' }}>{agentlessResult.winrm_https?.reachable ? `OPEN (${agentlessResult.winrm_https.latency_ms.toFixed(1)}ms)` : 'CLOSED'}</strong></span>
+            <span>RDP (3389): <strong style={{ color: agentlessResult.rdp?.reachable ? '#15803d' : '#94a3b8' }}>{agentlessResult.rdp?.reachable ? `OPEN (${agentlessResult.rdp.latency_ms.toFixed(1)}ms)` : 'CLOSED'}</strong></span>
+            {agentlessResult.ssh?.banner && <code style={{ background: '#dcfce7', padding: '1px 6px', borderRadius: '4px' }}>{agentlessResult.ssh.banner}</code>}
+          </div>
+        )}
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(5, 1fr)',
