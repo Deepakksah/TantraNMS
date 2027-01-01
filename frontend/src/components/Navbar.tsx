@@ -152,34 +152,33 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div
           onClick={() => setActiveTab('dashboard')}
           style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
-          title="Tantra NMS Enterprise Dashboard"
+          title="TantraNMS Enterprise Dashboard"
         >
-          {/* Official Brand Logo Capsule */}
+          {/* TantraNMS 4th Logo: LAN Port T */}
           <div style={{
-            background: '#ffffff',
-            padding: '3px 7px',
-            borderRadius: '5px',
+            background: '#101820',
+            padding: '3px',
+            borderRadius: '7px',
+            border: '1px solid rgba(242, 170, 76, 0.45)',
             display: 'inline-flex',
             alignItems: 'center',
-            boxShadow: '0 2px 5px rgba(0,0,0,0.3)'
+            justifyContent: 'center',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.35)'
           }}>
-            <img
-              src="/Veracity_logo.png"
-              alt="Veracity"
-              style={{
-                height: '22px',
-                width: 'auto',
-                objectFit: 'contain',
-                display: 'block'
-              }}
-            />
+            <svg width="26" height="26" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M12 18H88V68H70V84H30V68H12Z" fill="none" stroke="#F2AA4C" strokeWidth="6" strokeLinejoin="round" />
+              <path d="M28 21V38M39 21V38M50 21V38M61 21V38M72 21V38" stroke="#F2AA4C" strokeWidth="5" />
+              <path d="M36 51H64M50 51V76" stroke="#ffffff" strokeWidth="7" />
+            </svg>
           </div>
 
           <div style={{ width: '1px', height: '22px', background: '#334155' }} />
 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc' }}>Tantra NMS</span>
+              <span style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc' }}>
+                Tantra<span style={{ color: '#F2AA4C' }}>NMS</span>
+              </span>
               <span style={{
                 fontSize: '0.62rem',
                 fontWeight: 700,

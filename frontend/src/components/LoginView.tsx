@@ -210,16 +210,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
               padding: '8px'
             }}>
               <img
-                src="/favicon.ico"
-                alt="Tantra NMS Favicon"
+                src="/tantra-logo.svg"
+                alt="TantraNMS Logo"
                 style={{
-                  width: '42px',
-                  height: '42px',
+                  width: '44px',
+                  height: '44px',
                   objectFit: 'contain',
                   display: 'block'
-                }}
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = '/favicon.png';
                 }}
               />
             </div>
@@ -248,7 +245,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               color: isDark ? '#f8fafc' : '#0f172a', 
               margin: 0 
             }}>
-              Tantra NMS
+              Tantra<span style={{ color: '#F2AA4C' }}>NMS</span>
             </h1>
             <span style={{
               fontSize: '0.7rem',
