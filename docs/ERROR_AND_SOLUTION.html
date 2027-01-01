@@ -368,7 +368,7 @@ sudo firewall-cmd --reload</pre>
   <ul>
     <li><strong>Symptom:</strong> Scan discovers first 10-15 devices, then all subsequent targets stop responding for 5 minutes.</li>
     <li><strong>Root Cause:</strong> Next-Gen Firewall (Check Point / Palo Alto) IPS detects 40 concurrent port scan threads and drops scanner IP.</li>
-    <li><strong>Resolution:</strong> Add TantraNMS Server IP (<code>172.168.1.14</code> and <code>172.168.1.11</code>) to the Firewall IPS Whitelist / Exception Table.</li>
+    <li><strong>Resolution:</strong> Add TantraNMS Server IP (<code>192.0.2.14</code> and <code>192.0.2.10</code>) to the Firewall IPS Whitelist / Exception Table.</li>
   </ul>
 
   <!-- Category 4 -->
@@ -402,9 +402,9 @@ exit</pre>
 
   <h3>Condition 4.3: SNMP "Allowed Management Hosts" ACL Restriction</h3>
   <ul>
-    <li><strong>Resolution:</strong> Whitelist TantraNMS Server IPs (<code>172.168.1.14</code> and <code>172.168.1.11</code>) in target SNMP Service properties or <code>/etc/snmp/snmpd.conf</code>:
-      <pre>rocommunity public 172.168.1.14
-rocommunity public 172.168.1.11</pre>
+    <li><strong>Resolution:</strong> Whitelist TantraNMS Server IPs (<code>192.0.2.14</code> and <code>192.0.2.10</code>) in target SNMP Service properties or <code>/etc/snmp/snmpd.conf</code>:
+      <pre>rocommunity public 192.0.2.14
+rocommunity public 192.0.2.10</pre>
     </li>
   </ul>
 
@@ -430,7 +430,7 @@ show snmp engineID</pre>
   <h3>Condition 5.1: Database / Microservice Bound Strictly to Localhost (<code>127.0.0.1</code>)</h3>
   <ul>
     <li><strong>Resolution (PostgreSQL):</strong> Set <code>listen_addresses = '*'</code> in <code>postgresql.conf</code> and authorize subnet in <code>pg_hba.conf</code>:
-      <pre>host all all 172.168.1.0/24 scram-sha-256</pre>
+      <pre>host all all 192.0.2.0/24 scram-sha-256</pre>
     </li>
     <li><strong>Resolution (MongoDB):</strong> Set <code>bindIp: 0.0.0.0</code> in <code>/etc/mongod.conf</code>.</li>
     <li><strong>Resolution (Redis):</strong> Set <code>bind 0.0.0.0</code> in <code>/etc/redis/redis.conf</code>.</li>
@@ -458,11 +458,11 @@ netsh advfirewall firewall set rule group="Remote Administration" new enable=yes
   <h3>Condition 6.1: NTP Clock Skew / Time Drift Exceeding 300 Seconds</h3>
   <ul>
     <li><strong>Resolution Command (Windows Server):</strong>
-      <pre>w32tm /config /manualpeerlist:"172.168.1.10" /syncfromflags:manual /update
+      <pre>w32tm /config /manualpeerlist:"192.0.2.5" /syncfromflags:manual /update
 w32tm /resync</pre>
     </li>
     <li><strong>Resolution Command (Linux Chrony):</strong>
-      <pre>sudo chronyc add server 172.168.1.10 iburst
+      <pre>sudo chronyc add server 192.0.2.5 iburst
 sudo chronyc makestep</pre>
     </li>
   </ul>
@@ -576,7 +576,7 @@ sudo chronyc makestep</pre>
         <td><strong>SNMP Query Rejected</strong></td>
         <td>Host ACL allows only old monitoring IP</td>
         <td>L7</td>
-        <td><code>rocommunity public 172.168.1.14</code></td>
+        <td><code>rocommunity public 192.0.2.14</code></td>
       </tr>
       <tr>
         <td><strong>12</strong></td>
@@ -686,7 +686,7 @@ sudo chronyc makestep</pre>
       </tr>
       <tr>
         <td><strong>4. Permitted Monitoring Host</strong></td>
-        <td>Whitelist <code>172.168.1.11</code></td>
+        <td>Whitelist <code>192.0.2.10</code></td>
         <td>Target host security filter to allow queries from the TantraNMS server.</td>
       </tr>
       <tr>
@@ -698,7 +698,7 @@ sudo chronyc makestep</pre>
   </table>
 
   <h2>11. Resolution Case Study: Real Telemetry Activation Across Fleet</h2>
-  <p>During the enterprise audit, remote servers (<code>172.168.1.12</code> to <code>.22</code>) returned unmonitored metrics while local host <code>172.168.1.11</code> had live metrics. Below is the technical remediation implemented:</p>
+  <p>During the enterprise audit, remote servers (<code>192.0.2.12</code> to <code>.22</code>) returned unmonitored metrics while local host <code>192.0.2.10</code> had live metrics. Below is the technical remediation implemented:</p>
 
   <h3>A. Root Cause Identified</h3>
   <ul>
@@ -708,8 +708,8 @@ sudo chronyc makestep</pre>
 
   <h3>B. Execution &amp; Automated Remediation</h3>
   <ul>
-    <li><strong>Windows Servers (.12, .13, .14, .15, .16, .22):</strong> Deployed WinRM PowerShell automation: installed <code>SNMP-Service</code>, set community <code>public</code> (Read-Only = 4) in Registry, whitelisted <code>172.168.1.11</code>, opened UDP port 161 in Windows Firewall, and started the service.</li>
-    <li><strong>Linux Compute Nodes (.17, .18, .19, .20, .21):</strong> Deployed SSH root automation: installed <code>net-snmp</code>, configured <code>/etc/snmp/snmpd.conf</code> with <code>rocommunity public 172.168.1.0/24</code>, opened firewall, and enabled <code>snmpd</code> service.</li>
+    <li><strong>Windows Servers (.12, .13, .14, .15, .16, .22):</strong> Deployed WinRM PowerShell automation: installed <code>SNMP-Service</code>, set community <code>public</code> (Read-Only = 4) in Registry, whitelisted <code>192.0.2.10</code>, opened UDP port 161 in Windows Firewall, and started the service.</li>
+    <li><strong>Linux Compute Nodes (.17, .18, .19, .20, .21):</strong> Deployed SSH root automation: installed <code>net-snmp</code>, configured <code>/etc/snmp/snmpd.conf</code> with <code>rocommunity public 192.0.2.0/24</code>, opened firewall, and enabled <code>snmpd</code> service.</li>
     <li><strong>Synergy Workstation Reclassification:</strong> Implemented Strict Inverted Server Logic so SMB (port 445) does not misclassify workstations as servers.</li>
   </ul>
 
@@ -727,18 +727,18 @@ sudo chronyc makestep</pre>
       </tr>
     </thead>
     <tbody>
-      <tr><td><strong>172.168.1.11</strong></td><td>WIN-TBI5QJB6P82</td><td>Windows Server (Local)</td><td>5.3%</td><td>40.0%</td><td>8.9%</td><td><span style="color: #16a34a; font-weight: 600;">Live Kernel API</span></td></tr>
-      <tr><td><strong>172.168.1.12</strong></td><td>WIN-S6S7597BION</td><td>Windows Server 2022</td><td>3.2%</td><td>76.6%</td><td>22.0%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.13</strong></td><td>WIN-49GSPF4PDUB</td><td>Windows Server 2022</td><td>0.1%</td><td>52.1%</td><td>15.3%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.14</strong></td><td>WIN-0KBJVAPST46</td><td>Windows Server 2022</td><td>5.8%</td><td>34.1%</td><td>67.4%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.15</strong></td><td>WIN-B1QJ2680QQF</td><td>Windows Server 2022</td><td>6.0%</td><td>15.9%</td><td>87.6%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.16</strong></td><td>WIN-09QJ62CLSDG</td><td>Windows Server 2022</td><td>1.6%</td><td>9.4%</td><td>29.1%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.17</strong></td><td>Infraon-TSDB</td><td>Oracle Linux 9.6</td><td>0.3%</td><td>11.5%</td><td>75.4%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.18</strong></td><td>Infraon-Web</td><td>Oracle Linux 9.8</td><td>4.0%</td><td>98.0%</td><td>72.6%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.19</strong></td><td>Infraon-Mongo</td><td>Oracle Linux 9.7</td><td>0.6%</td><td>18.2%</td><td>59.1%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.20</strong></td><td>Infraon-Kafka</td><td>Oracle Linux 9.5</td><td>1.0%</td><td>36.0%</td><td>38.5%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.21</strong></td><td>Infraon-Rabbitmq</td><td>Oracle Linux 9.6</td><td>1.1%</td><td>32.9%</td><td>75.4%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
-      <tr><td><strong>172.168.1.22</strong></td><td>WIN-DK4863L7MVJ</td><td>Windows Server 2022</td><td>0.0%</td><td>57.4%</td><td>15.2%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.10</strong></td><td>nms-host-01</td><td>Windows Server (Local)</td><td>5.3%</td><td>40.0%</td><td>8.9%</td><td><span style="color: #16a34a; font-weight: 600;">Live Kernel API</span></td></tr>
+      <tr><td><strong>192.0.2.12</strong></td><td>win-app-01</td><td>Windows Server 2022</td><td>3.2%</td><td>76.6%</td><td>22.0%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.13</strong></td><td>win-db-01</td><td>Windows Server 2022</td><td>0.1%</td><td>52.1%</td><td>15.3%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.14</strong></td><td>win-web-01</td><td>Windows Server 2022</td><td>5.8%</td><td>34.1%</td><td>67.4%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.15</strong></td><td>win-ad-01</td><td>Windows Server 2022</td><td>6.0%</td><td>15.9%</td><td>87.6%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.16</strong></td><td>win-backup-01</td><td>Windows Server 2022</td><td>1.6%</td><td>9.4%</td><td>29.1%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.17</strong></td><td>linux-tsdb-01</td><td>Oracle Linux 9.6</td><td>0.3%</td><td>11.5%</td><td>75.4%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.18</strong></td><td>linux-web-01</td><td>Oracle Linux 9.8</td><td>4.0%</td><td>98.0%</td><td>72.6%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.19</strong></td><td>linux-db-01</td><td>Oracle Linux 9.7</td><td>0.6%</td><td>18.2%</td><td>59.1%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.20</strong></td><td>linux-mq-01</td><td>Oracle Linux 9.5</td><td>1.0%</td><td>36.0%</td><td>38.5%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.21</strong></td><td>linux-worker-01</td><td>Oracle Linux 9.6</td><td>1.1%</td><td>32.9%</td><td>75.4%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
+      <tr><td><strong>192.0.2.22</strong></td><td>win-files-01</td><td>Windows Server 2022</td><td>0.0%</td><td>57.4%</td><td>15.2%</td><td><span style="color: #16a34a; font-weight: 600;">Live SNMP</span></td></tr>
     </tbody>
   </table>
 
@@ -747,7 +747,7 @@ sudo chronyc makestep</pre>
     <strong style="color: #38bdf8;"># Windows Server (PowerShell Run as Admin):</strong><br/>
     Install-WindowsFeature -Name SNMP-Service -IncludeManagementTools<br/>
     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities" -Name "public" -Value 4 -Type DWord<br/>
-    Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "172.168.1.11" -Type String<br/>
+    Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "192.0.2.10" -Type String<br/>
     New-NetFirewallRule -DisplayName "SNMP UDP-In 161" -Direction Inbound -Protocol UDP -LocalPort 161 -Action Allow -ErrorAction SilentlyContinue | Out-Null<br/>
     Set-Service -Name SNMP -StartupType Automatic; Restart-Service -Name SNMP -Force
   </div>
@@ -755,7 +755,7 @@ sudo chronyc makestep</pre>
   <div style="background: #0f172a; color: #f8fafc; padding: 10px; border-radius: 5px; font-family: Consolas, monospace; font-size: 8.5pt; margin-bottom: 12px;">
     <strong style="color: #38bdf8;"># Linux Server (Bash as root):</strong><br/>
     dnf install -y net-snmp net-snmp-utils || apt-get install -y snmpd<br/>
-    echo -e "agentAddress udp:161\nrocommunity public 172.168.1.0/24\nrocommunity public default" &gt; /etc/snmp/snmpd.conf<br/>
+    echo -e "agentAddress udp:161\nrocommunity public 192.0.2.0/24\nrocommunity public default" &gt; /etc/snmp/snmpd.conf<br/>
     firewall-cmd --zone=public --add-port=161/udp --permanent 2&gt;/dev/null &amp;&amp; firewall-cmd --reload 2&gt;/dev/null || ufw allow 161/udp 2&gt;/dev/null || true<br/>
     systemctl enable snmpd &amp;&amp; systemctl restart snmpd
   </div>

@@ -127,7 +127,20 @@ Start-Service TantraNMSService
 
 ---
 
-## 📡 Device Monitoring Prerequisites
+## 📡 Example Monitored Infrastructure *(Dummy Sample Data)*
+
+> All hostnames and IPs below are **example/documentation values (`192.0.2.0/24`, RFC 5737)** — replace them with your own servers when deploying.
+
+| Example Hostname | Example IP | Role / OS | Collection Method | Example Uptime |
+|---|---|---|---|---|
+| `nms-host-01` | `192.0.2.10` | Local TantraNMS Host (Windows) | Native Kernel APIs | `9d 10h` |
+| `win-app-01` | `192.0.2.12` | Application Server (Windows Server) | SNMP v2c/v3 | `42d 6h` |
+| `win-db-01` | `192.0.2.13` | Database Server (Windows Server) | SNMP v2c/v3 | `118d 3h` |
+| `linux-web-01` | `192.0.2.18` | Web Node (Linux / `snmpd`) | SNMP v2c/v3 | `64d 19h` |
+| `core-sw-01` | `192.0.2.2` | Core Managed Switch | SNMP v2c/v3 + Traps | `210d 11h` |
+| `edge-fw-01` | `192.0.2.1` | Perimeter Gateway / Firewall | SNMP v2c/v3 + Syslog | `184d 2h` |
+
+### Device Monitoring Prerequisites
 
 See **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)** for step-by-step setup commands:
 - **Local Host:** Zero config (direct Windows Kernel APIs).

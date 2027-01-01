@@ -1,6 +1,6 @@
 # 🚀 TantraNMS Enterprise Engineering Worklist & Live Roadmap
 
-Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
+Last Updated: 2026-11-13 | Subnet: `192.0.2.0/24` | Database: `PostgreSQL 18`
 
 ---
 
@@ -176,7 +176,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 - [x] ✅ **9.4 Dynamic Category Locking & Intelligent Dropdowns (`AddDeviceModal.tsx`):**
   - Category auto-locked to the section user clicked from.
   - Changing vendor dynamically refreshes model list and pre-fills enterprise operating system / firmware.
-  - Auto-suggests hostname and available IPv4 address on the `172.168.1.0/24` subnet.
+  - Auto-suggests hostname and available IPv4 address on the `192.0.2.0/24` subnet.
   - Commits directly to PostgreSQL 18 persistent database.
 
 ---

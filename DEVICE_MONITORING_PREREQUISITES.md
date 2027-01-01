@@ -18,7 +18,7 @@ TantraNMS uses a two-tier telemetry acquisition architecture:
 
 | Target Type | Acquisition Protocol | Metrics Gathered | Mechanism / Standard MIBs |
 | :--- | :--- | :--- | :--- |
-| **Local TantraNMS Host** (`172.168.1.11`) | Native Windows Kernel APIs | CPU %, Physical RAM %, C:\ Disk % | `GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()` |
+| **Local TantraNMS Host** (`192.0.2.10`) | Native Windows Kernel APIs | CPU %, Physical RAM %, C:\ Disk % | `GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()` |
 | **Remote Windows Servers** | SNMP v2c / v3 (UDP 161) | Multi-core CPU %, RAM %, Volume Disks | `HOST-RESOURCES-MIB` (`hrProcessorLoad`, `hrStorageTable`) |
 | **Remote Linux / Unix Nodes** | SNMP v2c / v3 (UDP 161) | CPU %, Real RAM %, Storage Pools | `HOST-RESOURCES-MIB` + `UCD-SNMP-MIB` (`ssCpuIdle`, `memTotalReal`) |
 | **Network Switches / Routers** | SNMP v2c (UDP 161) | CPU %, Backplane Mem, Interface Octets | `CISCO-PROCESS-MIB`, `IF-MIB` (64-bit HC counters) |
@@ -42,11 +42,11 @@ $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommuni
 if (!(Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
 Set-ItemProperty -Path $regPath -Name "public" -Value 4 -Type DWord
 
-# 3. Allow TantraNMS Server IP (172.168.1.11) and localhost
+# 3. Allow TantraNMS Server IP (192.0.2.10) and localhost
 $mgrPath = "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers"
 if (!(Test-Path $mgrPath)) { New-Item -Path $mgrPath -Force | Out-Null }
 Set-ItemProperty -Path $mgrPath -Name "1" -Value "localhost" -Type String
-Set-ItemProperty -Path $mgrPath -Name "2" -Value "172.168.1.11" -Type String
+Set-ItemProperty -Path $mgrPath -Name "2" -Value "192.0.2.10" -Type String
 Set-ItemProperty -Path $mgrPath -Name "3" -Value "127.0.0.1" -Type String
 
 # 4. Open UDP Port 161 in Windows Firewall
@@ -67,7 +67,7 @@ Get-Service -Name SNMP | Select-Object Name, Status, StartType
    - Right-click **SNMP Service** -> select **Properties**.
    - Click the **Security** tab:
      - Under **Accepted community names**, click **Add** -> Community Name: `public`, Rights: `READ ONLY`.
-     - Under **Accept SNMP packets from these hosts**, click **Add** -> Enter `172.168.1.11` (or select *Accept SNMP packets from any host*).
+     - Under **Accept SNMP packets from these hosts**, click **Add** -> Enter `192.0.2.10` (or select *Accept SNMP packets from any host*).
 3. **Firewall**: Ensure Inbound rule for UDP Port `161` is allowed.
 4. **Restart**: Restart the **SNMP Service**.
 
@@ -87,7 +87,7 @@ yum install -y net-snmp net-snmp-utils || dnf install -y net-snmp net-snmp-utils
 # 2. Configure /etc/snmp/snmpd.conf
 cat << 'EOF' > /etc/snmp/snmpd.conf
 agentAddress udp:161
-rocommunity public 172.168.1.0/24
+rocommunity public 192.0.2.0/24
 rocommunity public 127.0.0.1
 rocommunity public default
 sysLocation "Enterprise Datacenter"
@@ -114,7 +114,7 @@ DEBIAN_FRONTEND=noninteractive apt-get update -y && apt-get install -y snmpd
 # 2. Configure /etc/snmp/snmpd.conf
 cat << 'EOF' > /etc/snmp/snmpd.conf
 agentAddress udp:161
-rocommunity public 172.168.1.0/24
+rocommunity public 192.0.2.0/24
 rocommunity public 127.0.0.1
 rocommunity public default
 sysLocation "Enterprise Datacenter"
@@ -140,7 +140,7 @@ In privileged EXEC mode (`config t`):
 snmp-server community public RO
 snmp-server location Datacenter-Rack
 snmp-server contact noc@example.com
-snmp-server host 172.168.1.11 version 2c public
+snmp-server host 192.0.2.10 version 2c public
 ```
 
 ### B. Fortinet FortiGate Firewall
@@ -154,7 +154,7 @@ config system snmp community
         set name "public"
         config hosts
             edit 1
-                set ip 172.168.1.11 255.255.255.255
+                set ip 192.0.2.10 255.255.255.255
             next
         end
     next
@@ -168,7 +168,7 @@ In Clish:
 set snmp agent on
 set snmp agent-version any
 add snmp community public read-only
-add snmp host 172.168.1.11
+add snmp host 192.0.2.10
 save config
 ```
 
@@ -176,7 +176,7 @@ save config
 
 ## 6. Required Network Ports & Protocol Matrix
 
-Ensure the following ports are open between the **TantraNMS Server (`172.168.1.11`)** and target devices:
+Ensure the following ports are open between the **TantraNMS Server (`192.0.2.10`)** and target devices:
 
 | Port | Protocol | Direction | Purpose | Required For |
 | :--- | :--- | :--- | :--- | :--- |
@@ -192,11 +192,11 @@ Ensure the following ports are open between the **TantraNMS Server (`172.168.1.1
 ## 7. Verification & Troubleshooting
 
 ### How to verify SNMP from the TantraNMS Host
-From the TantraNMS server (`172.168.1.11`), you can test SNMP connectivity to any target IP using PowerShell or Go:
+From the TantraNMS server (`192.0.2.10`), you can test SNMP connectivity to any target IP using PowerShell or Go:
 
 ```powershell
 # 1. Quick UDP port connectivity test
-Test-NetConnection -ComputerName 172.168.1.14 -Port 161
+Test-NetConnection -ComputerName 192.0.2.14 -Port 161
 
 # 2. Query TantraNMS live telemetry API
 Invoke-RestMethod -Uri "http://127.0.0.1:8081/api/v1/devices" | 

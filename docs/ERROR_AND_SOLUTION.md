@@ -62,7 +62,7 @@ flowchart TD
 
 ### Condition 1.2: VLAN Assignment Mismatch
 * **Symptom:** Physical link LED is green, but the host cannot communicate with any device on the subnet.
-* **Root Cause:** The switch port is assigned to an incorrect Access VLAN (e.g., Target is statically configured for `172.168.1.0/24` on VLAN 10, but the switch port is assigned to default VLAN 1).
+* **Root Cause:** The switch port is assigned to an incorrect Access VLAN (e.g., Target is statically configured for `192.0.2.0/24` on VLAN 10, but the switch port is assigned to default VLAN 1).
 * **Resolution Steps:**
   ```cisco
   configure terminal
@@ -95,8 +95,8 @@ flowchart TD
 ## 3. Category 2: Network & Routing Failures (Layer 3)
 
 ### Condition 2.1: Missing Default Gateway or Inactive Inter-VLAN Routing
-* **Symptom:** TantraNMS discovers local subnet devices (`172.168.1.0/24`), but all targets on neighboring subnets (`192.168.10.0/24`, `10.0.0.0/24`) report 100% packet loss.
-* **Root Cause:** The TantraNMS host lacks a default gateway route (`172.168.1.1`), or the Core Switch / Firewall lacks an active route between subnets.
+* **Symptom:** TantraNMS discovers local subnet devices (`192.0.2.0/24`), but all targets on neighboring subnets (`192.168.10.0/24`, `10.0.0.0/24`) report 100% packet loss.
+* **Root Cause:** The TantraNMS host lacks a default gateway route (`192.0.2.1`), or the Core Switch / Firewall lacks an active route between subnets.
 * **Diagnostic Command:**
   ```powershell
   tracert -d <TARGET_IP>
@@ -170,7 +170,7 @@ flowchart TD
 * **Symptom:** TantraNMS starts scanning, discovers 10–15 devices, and then suddenly all subsequent targets stop responding for 5 to 10 minutes.
 * **Root Cause:** Next-Generation Firewall (Check Point / Palo Alto / Fortinet) Intrusion Prevention System (IPS) detects high-concurrency port probing (40 threads) as a SYN flood / Reconnaissance scan and temporarily drops the TantraNMS scanner IP.
 * **Resolution Steps:**
-  1. On the Perimeter Firewall (Check Point Quantum 1800), add the TantraNMS Server IP (`172.168.1.14` and `172.168.1.11`) to the **IPS Whitelist / Inspection Bypass Exception Table**.
+  1. On the Perimeter Firewall (Perimeter Firewall (Example)), add the TantraNMS Server IP (`192.0.2.14` and `192.0.2.10`) to the **IPS Whitelist / Inspection Bypass Exception Table**.
   2. Allow bidirectional monitoring services (ICMP, TCP 22/80/443/5432/27017, UDP 161).
 
 ---
@@ -209,10 +209,10 @@ flowchart TD
 
 ### Condition 4.3: SNMP "Allowed Management Hosts" ACL Restriction
 * **Symptom:** Target rejects SNMP queries despite having matching community strings and identical subnet connectivity.
-* **Root Cause:** The host security policy restricts SNMP access strictly to an old monitoring IP, excluding the active TantraNMS engine (`172.168.1.14` and `172.168.1.11`).
+* **Root Cause:** The host security policy restricts SNMP access strictly to an old monitoring IP, excluding the active TantraNMS engine (`192.0.2.14` and `192.0.2.10`).
 * **Resolution Steps:**
-  * **Windows Server:** Open `services.msc` &rarr; **SNMP Service** &rarr; **Security Tab** &rarr; Add TantraNMS IP `172.168.1.14`.
-  * **Linux (`/etc/snmp/snmpd.conf`):** Add `rocommunity public 172.168.1.14` and restart `snmpd`.
+  * **Windows Server:** Open `services.msc` &rarr; **SNMP Service** &rarr; **Security Tab** &rarr; Add TantraNMS IP `192.0.2.14`.
+  * **Linux (`/etc/snmp/snmpd.conf`):** Add `rocommunity public 192.0.2.14` and restart `snmpd`.
 
 ---
 
@@ -285,16 +285,16 @@ flowchart TD
 
 ### Condition 6.1: NTP Clock Skew / Time Drift
 * **Symptom:** Historical charts show missing data gaps, or timestamps appear out of order; authentication fails with Kerberos/SNMPv3.
-* **Root Cause:** Target server time drifted by more than 300 seconds (5 minutes) from the Stratum-1 Time Server (`172.168.1.10`). Time-series partitioned tables reject out-of-range metrics.
+* **Root Cause:** Target server time drifted by more than 300 seconds (5 minutes) from the Stratum-1 Time Server (`192.0.2.5`). Time-series partitioned tables reject out-of-range metrics.
 * **Resolution Steps:**
   * **Windows:**
     ```powershell
-    w32tm /config /manualpeerlist:"172.168.1.10" /syncfromflags:manual /reliable:YES /update
+    w32tm /config /manualpeerlist:"192.0.2.5" /syncfromflags:manual /reliable:YES /update
     w32tm /resync
     ```
   * **Linux (Chrony):**
     ```bash
-    sudo chronyc add server 172.168.1.10 iburst
+    sudo chronyc add server 192.0.2.5 iburst
     sudo chronyc makestep
     ```
 
@@ -311,7 +311,7 @@ flowchart TD
 ## 8. Category 7: TantraNMS Engine & Pipeline Infrastructure Health
 
 ### Condition 7.1: `TantraNMSService` Process Inactive or Terminated
-* **Symptom:** The web browser displays `ERR_CONNECTION_REFUSED` when accessing `http://172.168.1.14:8081`.
+* **Symptom:** The web browser displays `ERR_CONNECTION_REFUSED` when accessing `http://192.0.2.14:8081`.
 * **Resolution:**
   ```powershell
   Get-Service -Name TantraNMSService | Restart-Service
@@ -342,7 +342,7 @@ flowchart TD
 | **8** | **Scan Drops Mid-way** | Perimeter Firewall IPS rate-limiting | L4 | Add TantraNMS IP to Firewall IPS Whitelist |
 | **9** | **SNMP Timeout (UDP 161)** | SNMP daemon service stopped or absent | L7 | `Start-Service -Name SNMP` / `systemctl enable snmpd` |
 | **10** | **SNMP Silent Drop** | Community string mismatch (e.g. not public) | L7 | `snmp-server community public RO` |
-| **11** | **SNMP Query Rejected** | Host ACL allows only old monitoring IP | L7 | Whitelist `172.168.1.14` in SNMP properties |
+| **11** | **SNMP Query Rejected** | Host ACL allows only old monitoring IP | L7 | Whitelist `192.0.2.14` in SNMP properties |
 | **12** | **SNMPv3 Handshake Fails** | EngineID / SHA / AES cipher mismatch | L7 | Verify `show snmp user` credentials |
 | **13** | **Intermittent Polling Loss** | High CPU starvation on target switch | L7 | `show processes cpu sorted` |
 | **14** | **Ports Undetected** | Service bound strictly to `127.0.0.1` | L4 | Set `listen_addresses = '*'` / `bindIp: 0.0.0.0` |
@@ -370,10 +370,10 @@ flowchart TD
 To ensure **100% genuine hardware telemetry (Zero Dummy Data)**, every monitored device on the enterprise network must comply with the following mandatory terms and conditions:
 
 ### Terms & Conditions Checklist:
-1. **Network Reachability**: Device must be assigned an IPv4 address reachable from TantraNMS host (`172.168.1.11`) and must reply to ICMP Echo (Ping).
+1. **Network Reachability**: Device must be assigned an IPv4 address reachable from TantraNMS host (`192.0.2.10`) and must reply to ICMP Echo (Ping).
 2. **SNMP UDP Port 161 Open**: Inbound UDP port `161` must be open in target host firewalls (Windows Defender Firewall, Linux firewalld / ufw, physical perimeter firewalls).
 3. **SNMP Community String Configured**: Read-Only community name must be configured as **`public`** (case-sensitive) with Rights: `READ ONLY` (value 4).
-4. **TantraNMS Whitelisted in Permitted Managers**: Target SNMP agent must accept queries from TantraNMS host IP **`172.168.1.11`** (or configured to *Accept SNMP packets from any host*).
+4. **TantraNMS Whitelisted in Permitted Managers**: Target SNMP agent must accept queries from TantraNMS host IP **`192.0.2.10`** (or configured to *Accept SNMP packets from any host*).
 5. **Standard MIBs Supported**:
    - `HOST-RESOURCES-MIB` (`1.3.6.1.2.1.25.3.3.1.2` for multi-core CPU; `1.3.6.1.2.1.25.2.3.1` for Storage & RAM)
    - `UCD-SNMP-MIB` (`1.3.6.1.4.1.2021` for Linux CPU/RAM fallbacks)
@@ -384,8 +384,8 @@ To ensure **100% genuine hardware telemetry (Zero Dummy Data)**, every monitored
 ## 11. Resolution Case Study: How Real Telemetry Was Activated Across Fleet
 
 ### A. The Challenge
-A user audit revealed that all remote servers (`172.168.1.12` through `.22`) showed unmonitored metrics while only the local TantraNMS server (`172.168.1.11`) had live data.
-- **Why Host 11 Had Data**: TantraNMS is installed directly on `172.168.1.11`, querying native Windows Kernel APIs (`GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()`).
+A user audit revealed that all remote servers (`192.0.2.12` through `.22`) showed unmonitored metrics while only the local TantraNMS server (`192.0.2.10`) had live data.
+- **Why Host 11 Had Data**: TantraNMS is installed directly on `192.0.2.10`, querying native Windows Kernel APIs (`GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()`).
 - **Why Remote Servers Had No Data**: Remote Windows Server 2022 and Linux 9 nodes disable SNMP by default. Without an active SNMP agent listening on UDP port 161, remote metrics could not cross the network.
 
 ### B. The Remediation
@@ -394,7 +394,7 @@ A user audit revealed that all remote servers (`172.168.1.12` through `.22`) sho
      ```powershell
      Install-WindowsFeature -Name SNMP-Service -IncludeManagementTools
      Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities" -Name "public" -Value 4 -Type DWord
-     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "172.168.1.11" -Type String
+     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "192.0.2.10" -Type String
      New-NetFirewallRule -DisplayName "SNMP UDP-In 161" -Direction Inbound -Protocol UDP -LocalPort 161 -Action Allow
      Set-Service -Name SNMP -StartupType Automatic
      Restart-Service -Name SNMP -Force
@@ -403,7 +403,7 @@ A user audit revealed that all remote servers (`172.168.1.12` through `.22`) sho
    - Connected via SSH with root credentials:
      ```bash
      dnf install -y net-snmp net-snmp-utils
-     echo -e "agentAddress udp:161\nrocommunity public 172.168.1.0/24\nrocommunity public default" > /etc/snmp/snmpd.conf
+     echo -e "agentAddress udp:161\nrocommunity public 192.0.2.0/24\nrocommunity public default" > /etc/snmp/snmpd.conf
      systemctl enable snmpd && systemctl restart snmpd
      ```
 3. **Synergy Workstation Reclassification**:
