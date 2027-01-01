@@ -99,7 +99,7 @@ namespace setup_app
 
         private void InitializeComponentCustom()
         {
-            this.Text = "TantraNMS Enterprise NOC — Setup v2.1.0";
+            this.Text = "TantraNMS Enterprise NOC — Setup v2.2.0";
             this.Size = new Size(760, 830);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -153,7 +153,7 @@ namespace setup_app
 
             lblHeaderTitle = new Label
             {
-                Text = "TantraNMS ENTERPRISE NOC v2.1.0",
+                Text = "TantraNMS ENTERPRISE NOC v2.2.0",
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 Location = new Point(86, 17),
@@ -197,7 +197,7 @@ namespace setup_app
                 out chkTantra, out lblTantraDesc, out lblTantraBadge,
                 "TantraNMS Core NOC Engine & Dashboard (MSI Package)",
                 "Unified binary with high-concurrency poller, auto-discovery and embedded React UI.",
-                "v2.1.0 Package", Color.FromArgb(37, 99, 235));
+                "v2.2.0 Package", Color.FromArgb(37, 99, 235));
             chkTantra.Checked = true;
             pnlInstallView.Controls.Add(pnlTantra);
 
@@ -1094,7 +1094,7 @@ namespace setup_app
                 lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
 
                 AppendLog("==================================================");
-                AppendLog("  INSTALLATION COMPLETE — TantraNMS v2.1.0");
+                AppendLog("  INSTALLATION COMPLETE — TantraNMS v2.2.0");
                 AppendLog($"  URL: http://localhost:{port} or http://tantranms.com");
                 AppendLog("  Windows Service: TantraNMSService (Running / Automatic)");
                 AppendLog("==================================================");

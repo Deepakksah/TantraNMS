@@ -13,7 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const CurrentVersion = "v2.1.0"
+const CurrentVersion = "v2.2.0"
 
 var (
 	verCacheMu      sync.RWMutex

@@ -12,16 +12,16 @@
     <AssemblyTitle>TantraNMS Enterprise NOC Setup</AssemblyTitle>
     <Product>TantraNMS Enterprise NOC</Product>
     <Company>TantraNMS</Company>
-    <AssemblyVersion>2.1.0.0</AssemblyVersion>
-    <FileVersion>2.1.0.0</FileVersion>
-    <Version>2.1.0</Version>
+    <AssemblyVersion>2.2.0.0</AssemblyVersion>
+    <FileVersion>2.2.0.0</FileVersion>
+    <Version>2.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="C:\Users\Administrator\Downloads\postgresql-18.7-1-windows-x64.exe">
       <LogicalName>postgresql-18.7-1-windows-x64.exe</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="..\..\release\TantraNMS-v2.1.0\TantraNMS-v2.1.0.msi">
+    <EmbeddedResource Include="..\..\release\TantraNMS-v2.2.0\TantraNMS-v2.2.0.msi">
       <LogicalName>TantraNMS.msi</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="app.ico">
