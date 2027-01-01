@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { 
-  KeyRound, 
-  Lock, 
-  ShieldCheck, 
-  RefreshCw, 
-  AlertCircle, 
+import {
+  KeyRound,
+  Lock,
+  ShieldCheck,
+  RefreshCw,
+  AlertCircle,
   CheckCircle2
 } from 'lucide-react';
 import type { AuthUser } from '../types';
@@ -50,8 +50,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     setOtpLoading(true);
 
     try {
-      const token = localStorage.getItem('vnms_session') 
-        ? JSON.parse(localStorage.getItem('vnms_session')!).token 
+      const token = localStorage.getItem('tantranms_session')
+        ? JSON.parse(localStorage.getItem('tantranms_session')!).token
         : '';
 
       const res = await axios.post(`${apiBase}/auth/change-password/request-otp`, {}, {
@@ -99,8 +99,8 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('vnms_session') 
-        ? JSON.parse(localStorage.getItem('vnms_session')!).token 
+      const token = localStorage.getItem('tantranms_session')
+        ? JSON.parse(localStorage.getItem('tantranms_session')!).token
         : '';
 
       const res = await axios.post(`${apiBase}/auth/change-password`, {

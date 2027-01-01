@@ -7,7 +7,7 @@ import (
 	"net"
 	"strings"
 	"time"
-	"v-nms/internal/database"
+	"tantranms/internal/database"
 )
 
 // StartSyslogAndTrapListeners starts passive UDP listeners for Syslog (514) and SNMP Traps (162).

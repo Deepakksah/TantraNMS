@@ -12,7 +12,7 @@ import (
 var Pool *pgxpool.Pool
 
 func ConnectDB(connStr string) error {
-	// 1. Ensure target database exists (creates vnms if not present)
+	// 1. Ensure target database exists (creates tantranms if not present)
 	if err := EnsureDatabaseCreated(connStr); err != nil {
 		log.Printf("[DB Notice] EnsureDatabaseCreated: %v", err)
 	}

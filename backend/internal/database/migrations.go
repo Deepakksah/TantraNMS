@@ -11,7 +11,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// EnsureDatabaseCreated connects to the default postgres database if vnms doesn't exist, and creates it
+// EnsureDatabaseCreated connects to the default postgres database if tantranms doesn't exist, and creates it
 func EnsureDatabaseCreated(connStr string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -30,7 +30,7 @@ func EnsureDatabaseCreated(connStr string) error {
 	}
 
 	// Derive default postgres connection string
-	targetDB := "vnms"
+	targetDB := "tantranms"
 	maintConnStr := connStr
 	if idx := strings.LastIndex(connStr, "/"); idx != -1 {
 		rest := connStr[idx+1:]

@@ -1,6 +1,6 @@
-﻿# TantraNMS: The Complete 145 LibreNMS Features & Models Master Checklist
+# TantraNMS: The Complete 145 LibreNMS Features & Models Master Checklist
 
-This document catalogs all **145 Eloquent Models & Sub-Systems** extracted from the original LibreNMS project (pp/Models/*.php). 
+This document catalogs all **145 Eloquent Models & Sub-Systems** extracted from the original LibreNMS project (`app/Models/*.php`). 
 In **TantraNMS (Go + React + PostgreSQL)**, we will build, port, and modernize each module one by one across categorized functional domains.
 
 ---
@@ -92,9 +92,9 @@ In **TantraNMS (Go + React + PostgreSQL)**, we will build, port, and modernize e
 
 | # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
-| 56 | Alert | Active triggered alert instances with timestamps | lerts table | **DONE** |
+| 56 | Alert | Active triggered alert instances with timestamps | alerts table | **DONE** |
 | 57 | AlertRule | SQL-like conditional rules (e.g. CPU > 90%, Ping = 0) | Rule Evaluator engine | **DONE** |
-| 58 | AlertLog | Historical audit log of fired, acknowledged, and cleared alerts | lert_logs archive table | Planned |
+| 58 | AlertLog | Historical audit log of fired, acknowledged, and cleared alerts | alert_logs archive table | Planned |
 | 59 | AlertFault | Exact entity ID (e.g. port 4, CPU core 1) causing alert | Fault entity linker | Planned |
 | 60 | AlertSchedule | Maintenance windows (mute alerts during planned maintenance) | Maintenance scheduler | Planned |
 | 61 | AlertSchedulable | Relationship linking devices/groups to maintenance windows | Schedule mapper | Planned |

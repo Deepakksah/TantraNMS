@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"runtime"
 	"time"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
 )
 
 // RunMultiSensorProbes executes real HTTP, HTTPS, SSL Certificate/TLS, DNS, Interface Traffic,

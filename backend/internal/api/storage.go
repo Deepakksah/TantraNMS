@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
-	"v-nms/internal/database"
+	"tantranms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )

@@ -188,7 +188,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
   - Comprehensive user identity fields captured during registration:
     - **Full Name** (e.g. Deepak Sah)
     - **Username** (e.g. deepak.sah)
-    - **Corporate Email** (e.g. deepak.sah@veracity.com)
+    - **Corporate Email** (e.g. admin@example.com)
     - **Mobile Phone** for SMS notifications (e.g. +91 9876543210)
     - **Department** (NOC Operations, Network Infrastructure, System Administration, SOC, Database Engineering, Leadership)
     - **System Role** (Operator, Viewer, SuperAdmin)
@@ -341,7 +341,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
     - `backend/internal/api/discovery.go`: `HandleTriggerDiscoveryScan`, `HandleGetDiscoveryStatus`
   - `backend/cmd/server/main.go` reduced to 44 lines of clean startup and lifecycle orchestration.
   - Resolved IPv6 dial formatting in `internal/scanner/scanner.go` using `net.JoinHostPort`.
-  - Successfully compiled with `go build -o vnms-server.exe ./cmd/server` with zero warnings (`go vet ./...` passed).
+  - Successfully compiled with `go build -o tantranms-server.exe ./cmd/server` with zero warnings (`go vet ./...` passed).
   - Live server running on `http://127.0.0.1:8081` with connected PostgreSQL 18.
 
 ---
@@ -365,7 +365,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 ### 17. Enterprise NOC 100-Feature Roadmap (TantraNMS Evolution)
 
 #### 17.1 Core Architecture & Probe Infrastructure (Points 1–10)
-- [x] ✅ **17.1.1 Distributed Remote Probe Agent (`vnms-probe`):** Lightweight Go binary polling remote branches/VPCs via outbound TLS (port 23560).
+- [x] ✅ **17.1.1 Distributed Remote Probe Agent (`tantranms-probe`):** Lightweight Go binary polling remote branches/VPCs via outbound TLS (port 23560).
 - [x] ✅ **17.1.2 Offline Disconnection Caching:** Buffer readings in local SQLite/BoltDB when probe WAN link drops; auto-replay on reconnect.
 - [x] ✅ **17.1.3 Zero-Touch Remote Probe Auto-Update:** Core server pushes verified binary updates to all connected probes automatically.
 - [x] ✅ **17.1.4 Hierarchical Credential & Settings Inheritance:** Root/Group credentials (SNMP, SSH, WMI, schedules) cascade down to child devices.

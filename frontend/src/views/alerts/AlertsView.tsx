@@ -2545,7 +2545,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ realAlerts: _realAlerts 
                   type="text"
                   value={smsConfig.sender_number}
                   onChange={e => setSmsConfig({ ...smsConfig, sender_number: e.target.value })}
-                  placeholder="+18005550199 or VNMS"
+                  placeholder="+18005550199 or TantraNMS"
                   style={{ width: '100%', padding: '7px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem' }}
                 />
               </div>

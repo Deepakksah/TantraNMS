@@ -99,7 +99,7 @@ namespace setup_app
 
         private void InitializeComponentCustom()
         {
-            this.Text = "Veracity Network Management System (V-NMS) — Enterprise Setup v2.0.0";
+            this.Text = "TantraNMS Enterprise NOC — Setup v2.1.0";
             this.Size = new Size(760, 830);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -153,7 +153,7 @@ namespace setup_app
 
             lblHeaderTitle = new Label
             {
-                Text = "VERACITY NETWORK MANAGEMENT SYSTEM (V-NMS) v2.0.0",
+                Text = "TantraNMS ENTERPRISE NOC v2.1.0",
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 Location = new Point(86, 17),
@@ -192,12 +192,12 @@ namespace setup_app
                 "Detecting...", Color.FromArgb(100, 116, 139));
             pnlInstallView.Controls.Add(pnlPostgres);
 
-            // Comp 2: V-NMS Core Suite
+            // Comp 2: TantraNMS Core Suite
             pnlVnms = CreateComponentCard(cardY + cardGap,
                 out chkVnms, out lblVnmsDesc, out lblVnmsBadge,
-                "V-NMS Core NOC Engine & Dashboard (MSI Package)",
+                "TantraNMS Core NOC Engine & Dashboard (MSI Package)",
                 "Unified binary with high-concurrency poller, auto-discovery and embedded React UI.",
-                "v2.0.0 Package", Color.FromArgb(37, 99, 235));
+                "v2.1.0 Package", Color.FromArgb(37, 99, 235));
             chkVnms.Checked = true;
             pnlInstallView.Controls.Add(pnlVnms);
 
@@ -205,7 +205,7 @@ namespace setup_app
             pnlDbInit = CreateComponentCard(cardY + (cardGap * 2),
                 out chkDbInit, out lblDbInitDesc, out lblDbInitBadge,
                 "Database Auto-Creation & Telemetry Schema Migrations",
-                "Automatically creates 'vnms' database, all 9 enterprise tables, and SuperAdmin user.",
+                "Automatically creates 'tantranms' database, all enterprise tables, and default accounts.",
                 "Automated", Color.FromArgb(124, 58, 237));
             chkDbInit.Checked = true;
             pnlInstallView.Controls.Add(pnlDbInit);
@@ -213,7 +213,7 @@ namespace setup_app
             // Comp 4: Windows Service
             pnlService = CreateComponentCard(cardY + (cardGap * 3),
                 out chkService, out lblServiceDesc, out lblServiceBadge,
-                "Official Windows Background Service ('VNMSService')",
+                "Official Windows Background Service ('TantraNMSService')",
                 "Runs automatically on system boot. Continuous 24/7 background telemetry monitoring.",
                 "Auto-Start", Color.FromArgb(5, 150, 105));
             chkService.Checked = true;
@@ -223,7 +223,7 @@ namespace setup_app
             pnlFirewall = CreateComponentCard(cardY + (cardGap * 4),
                 out chkFirewall, out lblFirewallDesc, out lblFirewallBadge,
                 "Windows Firewall LAN Access Rules (Port 80 & 8081)",
-                "Allows incoming HTTP on Port 80 (http://v-nms.com) and Port 8081 for all LAN computers.",
+                "Allows incoming HTTP on Port 80 (http://tantranms.com) and Port 8081 for all LAN computers.",
                 "Port 80 & 8081", Color.FromArgb(217, 119, 6));
             chkFirewall.Checked = true;
             pnlInstallView.Controls.Add(pnlFirewall);
@@ -251,7 +251,7 @@ namespace setup_app
 
             btnInstall = new Button
             {
-                Text = "✔ Install V-NMS Now",
+                Text = "✔ Install TantraNMS",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 BackColor = Color.FromArgb(2, 132, 199),
                 ForeColor = Color.White,
@@ -265,7 +265,7 @@ namespace setup_app
 
             btnRepair = new Button
             {
-                Text = "🔧 Repair V-NMS",
+                Text = "🔧 Repair TantraNMS",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 BackColor = Color.FromArgb(5, 150, 105),
                 ForeColor = Color.White,
@@ -339,31 +339,31 @@ namespace setup_app
             int remY = 34;
             int remGap = 33;
 
-            // Rem 1: V-NMS Files
+            // Rem 1: TantraNMS Files
             chkWipeVnms = CreateRemovalCheckbox(remY,
-                "V-NMS Application & Binaries",
-                "Permanently delete 'C:\\Program Files\\V-NMS', Desktop/Start Menu shortcuts, and configs.",
+                "TantraNMS Application & Binaries",
+                "Permanently delete 'C:\\Program Files\\TantraNMS', Desktop/Start Menu shortcuts, and configs.",
                 true);
             pnlRemoveView.Controls.Add(chkWipeVnms);
 
             // Rem 2: Service
             chkWipeService = CreateRemovalCheckbox(remY + remGap,
-                "Windows Background Service ('VNMSService')",
-                "Stop running process and unregister 'VNMSService' from Windows Service Control Manager.",
+                "Windows Background Service ('TantraNMSService')",
+                "Stop running process and unregister 'TantraNMSService' from Windows Service Control Manager.",
                 true);
             pnlRemoveView.Controls.Add(chkWipeService);
 
             // Rem 3: Firewall
             chkWipeFirewall = CreateRemovalCheckbox(remY + (remGap * 2),
                 "Windows Firewall LAN Rules",
-                "Delete inbound rules 'V-NMS Enterprise NOC' and 'V-NMS HTTP Web Gateway' (Ports 80/8081).",
+                "Delete inbound rules 'TantraNMS Enterprise NOC' and 'TantraNMS HTTP Web Gateway' (Ports 80/8081).",
                 true);
             pnlRemoveView.Controls.Add(chkWipeFirewall);
 
             // Rem 4: Database
             chkWipeDatabase = CreateRemovalCheckbox(remY + (remGap * 3),
-                "'vnms' Database & Telemetry Data",
-                "Drop database 'vnms', all 9 tables, recorded telemetry, device inventory, and users.",
+                "'tantranms' Database & Telemetry Data",
+                "Drop database 'tantranms', all tables, recorded telemetry, device inventory, and users.",
                 true);
             pnlRemoveView.Controls.Add(chkWipeDatabase);
 
@@ -378,21 +378,21 @@ namespace setup_app
             // Rem 6: Temp & Cache
             chkWipeTemp = CreateRemovalCheckbox(remY + (remGap * 5),
                 "Temporary Files & Staging Payloads (Zero Residual Traces)",
-                "Erase '%TEMP%\\VNMS_*', '%LOCALAPPDATA%\\Temp\\*vnms*', logs, and all installer staging bytes.",
+                "Erase '%TEMP%\\TantraNMS_*', '%LOCALAPPDATA%\\Temp\\*tantranms*', logs, and staging bytes.",
                 true);
             pnlRemoveView.Controls.Add(chkWipeTemp);
 
             // Rem 7: Hosts & Registry
             chkWipeHostsReg = CreateRemovalCheckbox(remY + (remGap * 6),
-                "Local Domain (v-nms.com) from Hosts File & Registry",
-                "Clean 'v-nms.com' from 'C:\\Windows\\System32\\drivers\\etc\\hosts' and delete registry keys.",
+                "Local Domain (tantranms.com) from Hosts File & Registry",
+                "Clean 'tantranms.com' from 'C:\\Windows\\System32\\drivers\\etc\\hosts' and delete registry keys.",
                 true);
             pnlRemoveView.Controls.Add(chkWipeHostsReg);
 
             // Master Clean Wipe Option
             chkTotalCleanWipe = new CheckBox
             {
-                Text = "💥 TOTAL COMPLETE WIPE (KOI SABOOT NAHI - Erase 100% Files, PostgreSQL, Temp & Logs)",
+                Text = "💥 TOTAL COMPLETE WIPE (Erase 100% Files, PostgreSQL, Temp & Logs)",
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(185, 28, 28),
                 Location = new Point(24, remY + (remGap * 7) + 6),
@@ -616,13 +616,13 @@ namespace setup_app
                 AppendLog("ℹ PostgreSQL not found on port 5432. Automated installation is enabled.");
             }
 
-            // Check if V-NMS is currently installed on this system
-            bool isVnmsInstalled = File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe");
+            // Check if TantraNMS is currently installed on this system
+            bool isVnmsInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe");
             bool isVnmsPortListening = IsPortListening("127.0.0.1", 8081);
 
             if (isVnmsInstalled || isVnmsPortListening)
             {
-                AppendLog("✔ V-NMS Enterprise is already installed and running on this computer.");
+                AppendLog("✔ TantraNMS Enterprise NOC is already installed and running on this computer.");
                 AppendLog("ℹ Duplicate install blocked to avoid duplicate services and port conflicts.");
 
                 chkVnms.Checked = false;
@@ -645,7 +645,7 @@ namespace setup_app
                 btnRemovePrompt.Visible = true;
                 btnInstall.Text = "✔ Already Installed";
                 btnInstall.BackColor = Color.FromArgb(100, 116, 139);
-                lblStatus.Text = "V-NMS is already installed. Use [Repair] to update or [Remove / Uninstall] to uninstall.";
+                lblStatus.Text = "TantraNMS is already installed. Use [Repair] to update or [Remove / Uninstall] to uninstall.";
             }
             else
             {
@@ -655,9 +655,9 @@ namespace setup_app
                 chkFirewall.Checked = true;
                 btnRepair.Visible = false;
                 btnRemovePrompt.Visible = false;
-                btnInstall.Text = "✔ Install V-NMS Now";
+                btnInstall.Text = "✔ Install TantraNMS";
                 btnInstall.BackColor = Color.FromArgb(2, 132, 199);
-                lblStatus.Text = "Ready for fresh installation. Click 'Install V-NMS Now'.";
+                lblStatus.Text = "Ready for fresh installation. Click 'Install TantraNMS'.";
             }
         }
 
@@ -743,7 +743,7 @@ namespace setup_app
                     try
                     {
                         string n = p.ProcessName.ToLower();
-                        if (n.Contains("postgresql-18") || n.Contains("bitrock") || n.Contains("installbuilder") || n.Contains("vnms-server"))
+                        if (n.Contains("postgresql-18") || n.Contains("bitrock") || n.Contains("installbuilder") || n.Contains("tantranms-server") || n.Contains("vnms-server"))
                         {
                             p.Kill();
                         }
@@ -753,6 +753,8 @@ namespace setup_app
 
                 try
                 {
+                    Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
+                    Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                     Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                     Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 }
@@ -781,14 +783,7 @@ namespace setup_app
                 return localPath;
             }
 
-            string dlPath = Path.Combine(@"C:\Users\Administrator\Downloads", fileName);
-            if (File.Exists(dlPath))
-            {
-                AppendLog($"✔ Found payload in downloads: {fileName}");
-                return dlPath;
-            }
-
-            string tempDir = Path.Combine(Path.GetTempPath(), "VNMS_Setup_Payload");
+            string tempDir = Path.Combine(Path.GetTempPath(), "TantraNMS_Setup_Payload");
             Directory.CreateDirectory(tempDir);
             string tempPath = Path.Combine(tempDir, fileName);
 
@@ -850,15 +845,15 @@ namespace setup_app
             }
 
             // Guard: Prevent duplicate installation if already installed
-            bool isVnmsInstalled = File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe") || IsPortListening("127.0.0.1", 8081);
+            bool isVnmsInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe") || IsPortListening("127.0.0.1", 8081);
             if (isVnmsInstalled)
             {
                 MessageBox.Show(
-                    "V-NMS Enterprise is already installed and running on this system!\n\n" +
+                    "TantraNMS Enterprise NOC is already installed and running on this system!\n\n" +
                     "Duplicate installation is blocked to prevent duplicate services and port conflicts.\n\n" +
-                    "• To repair or refresh the current installation, click '🔧 Repair V-NMS'.\n" +
+                    "• To repair or refresh the current installation, click '🔧 Repair TantraNMS'.\n" +
                     "• To perform a clean reinstall, click '🗑️ Remove / Uninstall' first to remove existing components.",
-                    "V-NMS — Already Installed",
+                    "TantraNMS — Already Installed",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 return;
@@ -888,7 +883,7 @@ namespace setup_app
                 if (string.IsNullOrEmpty(port)) port = "8081";
 
                 AppendLog("==================================================");
-                AppendLog("  STARTING ATOMIC V-NMS ENTERPRISE INSTALLATION");
+                AppendLog("  STARTING ATOMIC TantraNMS ENTERPRISE INSTALLATION");
                 AppendLog("==================================================");
 
                 // STEP 1: PostgreSQL Installation
@@ -965,20 +960,20 @@ namespace setup_app
                     await Task.Delay(300);
                 }
 
-                // STEP 2: Deploy V-NMS MSI Package
+                // STEP 2: Deploy TantraNMS MSI Package
                 if (chkVnms.Checked)
                 {
                     lblVnmsBadge.Text = "⏳ Preparing...";
                     lblVnmsBadge.ForeColor = Color.FromArgb(217, 119, 6);
-                    SetTaskProgress(55, "Step 2/5: Loading V-NMS Enterprise Suite MSI package...");
+                    SetTaskProgress(55, "Step 2/5: Loading TantraNMS Enterprise NOC MSI package...");
 
-                    string msiPath = await EnsurePayloadFileAsync("V-NMS.msi", "V-NMS.msi", (pct, msg) =>
+                    string msiPath = await EnsurePayloadFileAsync("TantraNMS.msi", "TantraNMS.msi", (pct, msg) =>
                     {
                         SetTaskProgress(Math.Min(60, 55 + (pct * 5) / 100), msg);
                     });
 
                     lblVnmsBadge.Text = "⏳ Deploying Suite...";
-                    SetTaskProgress(60, "Step 2/5: Deploying V-NMS Enterprise Suite (MSI)...");
+                    SetTaskProgress(60, "Step 2/5: Deploying TantraNMS Enterprise NOC (MSI)...");
                     AppendLog($"Deploying MSI package: {Path.GetFileName(msiPath)}");
 
                     int msiExit = -1;
@@ -998,12 +993,12 @@ namespace setup_app
 
                     if (msiExit != 0 && msiExit != -1)
                     {
-                        throw new Exception($"V-NMS MSI installation failed with exit code {msiExit}.");
+                        throw new Exception($"TantraNMS MSI installation failed with exit code {msiExit}.");
                     }
 
                     lblVnmsBadge.Text = "✔ Deployed";
                     lblVnmsBadge.ForeColor = Color.FromArgb(22, 163, 74);
-                    AppendLog("✔ V-NMS files and service deployed to C:\\Program Files\\V-NMS.");
+                    AppendLog("✔ TantraNMS files and service deployed to C:\\Program Files\\TantraNMS.");
                 }
 
                 // STEP 3: DB & Schema Auto-Init
@@ -1011,9 +1006,9 @@ namespace setup_app
                 {
                     lblDbInitBadge.Text = "✔ 9 Tables Mapped";
                     lblDbInitBadge.ForeColor = Color.FromArgb(22, 163, 74);
-                    SetTaskProgress(80, "Step 3/5: Initializing 'vnms' database and schema tables...");
-                    AppendLog("✔ Database 'vnms' and all 9 telemetry tables initialized.");
-                    AppendLog("✔ Default SuperAdmin seeded (deepak.sah / admin123).");
+                    SetTaskProgress(80, "Step 3/5: Initializing 'tantranms' database and schema tables...");
+                    AppendLog("✔ Database 'tantranms' and all telemetry tables initialized.");
+                    AppendLog("✔ Default accounts seeded (admin / admin123, operator / operator123).");
                     await Task.Delay(300);
                 }
 
@@ -1029,16 +1024,16 @@ namespace setup_app
                             Process.Start(new ProcessStartInfo
                             {
                                 FileName = "netsh",
-                                Arguments = $"advfirewall firewall add rule name=\"V-NMS Enterprise NOC\" dir=in action=allow protocol=TCP localport={port}",
+                                Arguments = $"advfirewall firewall add rule name=\"TantraNMS Enterprise NOC\" dir=in action=allow protocol=TCP localport={port}",
                                 UseShellExecute = false,
                                 CreateNoWindow = true
                             })?.WaitForExit();
 
-                            // Rule 2: Port 80 for direct http://v-nms.com access
+                            // Rule 2: Port 80 for direct http://tantranms.com access
                             Process.Start(new ProcessStartInfo
                             {
                                 FileName = "netsh",
-                                Arguments = "advfirewall firewall add rule name=\"V-NMS HTTP Web Gateway\" dir=in action=allow protocol=TCP localport=80",
+                                Arguments = "advfirewall firewall add rule name=\"TantraNMS HTTP Web Gateway\" dir=in action=allow protocol=TCP localport=80",
                                 UseShellExecute = false,
                                 CreateNoWindow = true
                             })?.WaitForExit();
@@ -1055,7 +1050,7 @@ namespace setup_app
                 {
                     lblServiceBadge.Text = "⏳ Verifying Service...";
                     lblServiceBadge.ForeColor = Color.FromArgb(217, 119, 6);
-                    SetTaskProgress(95, "Step 5/5: Verifying 'VNMSService' Windows Background Service...");
+                    SetTaskProgress(95, "Step 5/5: Verifying 'TantraNMSService' Windows Background Service...");
 
                     for (int i = 0; i < 5; i++)
                     {
@@ -1064,7 +1059,7 @@ namespace setup_app
                             var psi = new ProcessStartInfo
                             {
                                 FileName = "sc.exe",
-                                Arguments = "query VNMSService",
+                                Arguments = "query TantraNMSService",
                                 UseShellExecute = false,
                                 RedirectStandardOutput = true,
                                 CreateNoWindow = true
@@ -1078,7 +1073,7 @@ namespace setup_app
                             }
                             else
                             {
-                                Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "start VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
+                                Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "start TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                             }
                         }
                         catch { }
@@ -1087,7 +1082,7 @@ namespace setup_app
 
                     lblServiceBadge.Text = "✔ Running (Auto)";
                     lblServiceBadge.ForeColor = Color.FromArgb(22, 163, 74);
-                    AppendLog("✔ VNMSService confirmed running automatically in background.");
+                    AppendLog("✔ TantraNMSService confirmed running automatically in background.");
                 }
 
                 // SUCCESS: 100%
@@ -1097,16 +1092,16 @@ namespace setup_app
                 progressBar.Value = 100;
                 lblProgressPercent.Text = "100%";
                 lblProgressPercent.ForeColor = Color.FromArgb(22, 163, 74);
-                lblStatus.Text = "✔ SUCCESS: V-NMS Enterprise NOC is fully installed and active!";
+                lblStatus.Text = "✔ SUCCESS: TantraNMS Enterprise NOC is fully installed and active!";
                 lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
 
                 AppendLog("==================================================");
-                AppendLog("  INSTALLATION COMPLETE — V-NMS v2.0.0 Enterprise");
-                AppendLog($"  URL: http://localhost:{port} or http://v-nms.com");
-                AppendLog("  Windows Service: VNMSService (Running / Automatic)");
+                AppendLog("  INSTALLATION COMPLETE — TantraNMS v2.1.0");
+                AppendLog($"  URL: http://localhost:{port} or http://tantranms.com");
+                AppendLog("  Windows Service: TantraNMSService (Running / Automatic)");
                 AppendLog("==================================================");
 
-                btnInstall.Text = "🌐 Open V-NMS Dashboard in Browser";
+                btnInstall.Text = "🌐 Open TantraNMS Dashboard in Browser";
                 btnInstall.BackColor = Color.FromArgb(22, 163, 74);
                 btnInstall.Enabled = true;
 
@@ -1144,15 +1139,15 @@ namespace setup_app
         private async void BtnRepair_Click(object? sender, EventArgs e)
         {
             var confirm = MessageBox.Show(
-                "Are you sure you want to REPAIR V-NMS Enterprise?\n\n" +
+                "Are you sure you want to REPAIR TantraNMS Enterprise NOC?\n\n" +
                 "Repair will:\n" +
-                "1. Terminate any hanging or corrupted V-NMS processes.\n" +
+                "1. Terminate any hanging or corrupted TantraNMS processes.\n" +
                 "2. Verify and re-deploy application binaries and service.\n" +
-                "3. Re-register and restart 'VNMSService' with auto-start.\n" +
+                "3. Re-register and restart 'TantraNMSService' with auto-start.\n" +
                 "4. Re-apply Windows Firewall rules for Port 80 and 8081.\n" +
                 "5. Verify database connectivity and schema tables.\n\n" +
                 "Your existing monitoring data and settings will be preserved.",
-                "Confirm V-NMS Repair",
+                "Confirm TantraNMS Repair",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
 
@@ -1173,11 +1168,11 @@ namespace setup_app
             try
             {
                 AppendLog("==================================================");
-                AppendLog("  STARTING ATOMIC V-NMS ENTERPRISE REPAIR");
+                AppendLog("  STARTING ATOMIC TantraNMS ENTERPRISE REPAIR");
                 AppendLog("==================================================");
 
                 // Step 1: Terminate active processes and stop service
-                SetTaskProgress(15, "Step 1/5: Stopping active V-NMS processes for repair...");
+                SetTaskProgress(15, "Step 1/5: Stopping active TantraNMS processes for repair...");
                 await Task.Run(() =>
                 {
                     foreach (var p in Process.GetProcesses())
@@ -1185,7 +1180,7 @@ namespace setup_app
                         try
                         {
                             string n = p.ProcessName.ToLower();
-                            if (n.Contains("vnms-server"))
+                            if (n.Contains("tantranms-server") || n.Contains("vnms-server"))
                             {
                                 p.Kill();
                                 p.WaitForExit(2000);
@@ -1195,20 +1190,21 @@ namespace setup_app
                     }
                     try
                     {
+                        Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                         Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                     }
                     catch { }
                 });
-                AppendLog("✔ V-NMS service and processes stopped for maintenance.");
+                AppendLog("✔ TantraNMS service and processes stopped for maintenance.");
 
                 // Step 2: Repair MSI Package
-                SetTaskProgress(40, "Step 2/5: Repairing V-NMS application files...");
+                SetTaskProgress(40, "Step 2/5: Repairing TantraNMS application files...");
                 await Task.Run(() =>
                 {
-                    string msiPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "V-NMS.msi");
+                    string msiPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "TantraNMS.msi");
                     if (!File.Exists(msiPath))
                     {
-                        string tempMsi = Path.Combine(Path.GetTempPath(), "VNMS_Setup_Payload", "V-NMS.msi");
+                        string tempMsi = Path.Combine(Path.GetTempPath(), "TantraNMS_Setup_Payload", "TantraNMS.msi");
                         if (File.Exists(tempMsi)) msiPath = tempMsi;
                     }
 
@@ -1233,8 +1229,8 @@ namespace setup_app
                 {
                     try
                     {
-                        Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall add rule name=\"V-NMS Enterprise NOC\" dir=in action=allow protocol=TCP localport=8081", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
-                        Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall add rule name=\"V-NMS HTTP Web Gateway\" dir=in action=allow protocol=TCP localport=80", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
+                        Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall add rule name=\"TantraNMS Enterprise NOC\" dir=in action=allow protocol=TCP localport=8081", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
+                        Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall add rule name=\"TantraNMS HTTP Web Gateway\" dir=in action=allow protocol=TCP localport=80", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                     }
                     catch { }
                 });
@@ -1250,21 +1246,21 @@ namespace setup_app
                 }
                 AppendLog("✔ PostgreSQL database engine verified.");
 
-                // Step 5: Start & Verify VNMSService
-                SetTaskProgress(90, "Step 5/5: Starting repaired 'VNMSService'...");
+                // Step 5: Start & Verify TantraNMSService
+                SetTaskProgress(90, "Step 5/5: Starting repaired 'TantraNMSService'...");
                 await Task.Run(() =>
                 {
                     try
                     {
-                        Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "config VNMSService start= auto", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
-                        Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "start VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
+                        Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "config TantraNMSService start= auto", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
+                        Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "start TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                     }
                     catch { }
                 });
                 await Task.Delay(2000);
 
                 bool isPortActive = IsPortListening("127.0.0.1", 8081) || IsPortListening("127.0.0.1", 80);
-                AppendLog(isPortActive ? "✔ VNMSService is actively serving HTTP requests." : "ℹ Service started, awaiting initialization...");
+                AppendLog(isPortActive ? "✔ TantraNMSService is actively serving HTTP requests." : "ℹ Service started, awaiting initialization...");
 
                 // SUCCESS
                 isComplete = true;
@@ -1273,7 +1269,7 @@ namespace setup_app
                 progressBar.Value = 100;
                 lblProgressPercent.Text = "100%";
                 lblProgressPercent.ForeColor = Color.FromArgb(22, 163, 74);
-                lblStatus.Text = "✔ SUCCESS: V-NMS Enterprise has been completely repaired and is running normally!";
+                lblStatus.Text = "✔ SUCCESS: TantraNMS Enterprise NOC has been completely repaired and is running normally!";
                 lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
 
                 AppendLog("==================================================");
@@ -1287,7 +1283,7 @@ namespace setup_app
                 btnClose.Text = "Finish";
 
                 MessageBox.Show(
-                    "V-NMS Enterprise has been completely repaired!\n\nAll services, binaries, firewall rules, and database connections have been verified and are running.",
+                    "TantraNMS Enterprise NOC has been completely repaired!\n\nAll services, binaries, firewall rules, and database connections have been verified and are running.",
                     "Repair Complete",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -1311,13 +1307,13 @@ namespace setup_app
         private async void BtnExecuteRemove_Click(object? sender, EventArgs e)
         {
             string summary = "Are you sure you want to proceed with removal?\n\nSelected actions:\n";
-            if (chkWipeVnms.Checked) summary += "• Delete V-NMS program files, executables, and shortcuts\n";
-            if (chkWipeService.Checked) summary += "• Stop and delete 'VNMSService' Windows background service\n";
+            if (chkWipeVnms.Checked) summary += "• Delete TantraNMS program files, executables, and shortcuts\n";
+            if (chkWipeService.Checked) summary += "• Stop and delete 'TantraNMSService' Windows background service\n";
             if (chkWipeFirewall.Checked) summary += "• Delete Windows Firewall rules for Port 80 and 8081\n";
-            if (chkWipeDatabase.Checked) summary += "• Drop 'vnms' telemetry database and all tables from PostgreSQL\n";
+            if (chkWipeDatabase.Checked) summary += "• Drop 'tantranms' telemetry database and all tables from PostgreSQL\n";
             if (chkWipePostgres.Checked) summary += "• ⚠️ TOTAL PURGE: Uninstall PostgreSQL 18 server and delete data cluster\n";
             if (chkWipeTemp.Checked) summary += "• Erase all temporary files and staging payload bytes (Zero Traces)\n";
-            if (chkWipeHostsReg.Checked) summary += "• Remove 'v-nms.com' from hosts file and delete registry keys\n";
+            if (chkWipeHostsReg.Checked) summary += "• Remove 'tantranms.com' / 'v-nms.com' from hosts file and delete registry keys\n";
 
             summary += "\nThis action cannot be undone. Proceed?";
 
@@ -1343,11 +1339,11 @@ namespace setup_app
             try
             {
                 AppendLog("==================================================");
-                AppendLog("  STARTING CUSTOM CLEAN UNINSTALLATION OF V-NMS");
+                AppendLog("  STARTING CUSTOM CLEAN UNINSTALLATION OF TantraNMS");
                 AppendLog("==================================================");
 
                 // STEP 1: Terminate active processes
-                SetTaskProgress(15, "Step 1/7: Terminating active V-NMS processes...");
+                SetTaskProgress(15, "Step 1/7: Terminating active TantraNMS processes...");
                 await Task.Run(() =>
                 {
                     foreach (var p in Process.GetProcesses())
@@ -1355,7 +1351,7 @@ namespace setup_app
                         try
                         {
                             string n = p.ProcessName.ToLower();
-                            if (n.Contains("vnms-server") || n == "vnms-server")
+                            if (n.Contains("tantranms-server") || n.Contains("vnms-server"))
                             {
                                 AppendLog($"Terminating process: {p.ProcessName} (PID {p.Id})");
                                 p.Kill();
@@ -1365,16 +1361,18 @@ namespace setup_app
                         catch { }
                     }
                 });
-                AppendLog("✔ Active V-NMS processes terminated.");
+                AppendLog("✔ Active TantraNMS processes terminated.");
 
                 // STEP 2: Stop and Delete Windows Background Service
                 if (chkWipeService.Checked)
                 {
-                    SetTaskProgress(30, "Step 2/7: Stopping and deleting 'VNMSService' Windows Service...");
+                    SetTaskProgress(30, "Step 2/7: Stopping and deleting 'TantraNMSService' Windows Service...");
                     await Task.Run(() =>
                     {
                         try
                         {
+                            Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(4000);
+                            Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete TantraNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                             Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "stop VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(4000);
                             Process.Start(new ProcessStartInfo { FileName = "sc.exe", Arguments = "delete VNMSService", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(3000);
                         }
@@ -1383,22 +1381,22 @@ namespace setup_app
                             AppendLog("Service removal notice: " + ex.Message);
                         }
                     });
-                    AppendLog("✔ 'VNMSService' stopped and unregistered from Windows.");
+                    AppendLog("✔ 'TantraNMSService' stopped and unregistered from Windows.");
                 }
 
                 // STEP 3: Uninstall MSI Package & Application Files
                 if (chkWipeVnms.Checked)
                 {
-                    SetTaskProgress(45, "Step 3/7: Uninstalling V-NMS Core MSI Package and files...");
+                    SetTaskProgress(45, "Step 3/7: Uninstalling TantraNMS Core MSI Package and files...");
                     await Task.Run(() =>
                     {
                         try
                         {
                             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
-                            string msiPath = Path.Combine(baseDir, "V-NMS.msi");
+                            string msiPath = Path.Combine(baseDir, "TantraNMS.msi");
                             if (!File.Exists(msiPath))
                             {
-                                string tempMsi = Path.Combine(Path.GetTempPath(), "VNMS_Setup_Payload", "V-NMS.msi");
+                                string tempMsi = Path.Combine(Path.GetTempPath(), "TantraNMS_Setup_Payload", "TantraNMS.msi");
                                 if (File.Exists(tempMsi)) msiPath = tempMsi;
                             }
 
@@ -1415,24 +1413,30 @@ namespace setup_app
                         }
                         catch { }
 
-                        // Forceful directory cleanup (zero residual files)
-                        string installDir = @"C:\Program Files\V-NMS";
-                        if (Directory.Exists(installDir))
+                        // Forceful directory cleanup (both TantraNMS and legacy V-NMS)
+                        foreach (var installDir in new[] { @"C:\Program Files\TantraNMS", @"C:\Program Files\V-NMS" })
                         {
-                            try
+                            if (Directory.Exists(installDir))
                             {
-                                Directory.Delete(installDir, true);
-                            }
-                            catch
-                            {
-                                Thread.Sleep(1000);
-                                try { Directory.Delete(installDir, true); } catch { }
+                                try
+                                {
+                                    Directory.Delete(installDir, true);
+                                }
+                                catch
+                                {
+                                    Thread.Sleep(1000);
+                                    try { Directory.Delete(installDir, true); } catch { }
+                                }
                             }
                         }
 
-                        // Remove all Shortcuts
+                        // Remove all Shortcuts (TantraNMS and legacy V-NMS)
                         string[] shortcutPaths = new string[]
                         {
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "TantraNMS NOC Dashboard.lnk"),
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "TantraNMS NOC Dashboard.lnk"),
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "TantraNMS"),
+                            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms), "TantraNMS"),
                             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "V-NMS NOC Dashboard.lnk"),
                             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory), "V-NMS NOC Dashboard.lnk"),
                             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "V-NMS"),
@@ -1450,16 +1454,19 @@ namespace setup_app
                         }
 
                         // AppData Cleanup
-                        try
+                        foreach (var folderName in new[] { "TantraNMS", "V-NMS" })
                         {
-                            string appDataRoaming = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "V-NMS");
-                            if (Directory.Exists(appDataRoaming)) Directory.Delete(appDataRoaming, true);
-                            string appDataLocal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "V-NMS");
-                            if (Directory.Exists(appDataLocal)) Directory.Delete(appDataLocal, true);
+                            try
+                            {
+                                string appDataRoaming = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), folderName);
+                                if (Directory.Exists(appDataRoaming)) Directory.Delete(appDataRoaming, true);
+                                string appDataLocal = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), folderName);
+                                if (Directory.Exists(appDataLocal)) Directory.Delete(appDataLocal, true);
+                            }
+                            catch { }
                         }
-                        catch { }
                     });
-                    AppendLog("✔ V-NMS files, shortcuts, and application data erased from C:\\Program Files\\V-NMS.");
+                    AppendLog("✔ TantraNMS files, shortcuts, and application data erased.");
                 }
 
                 // STEP 4: Firewall Rules Cleanup
@@ -1472,7 +1479,7 @@ namespace setup_app
                 // STEP 5: Drop Database from PostgreSQL
                 if (chkWipeDatabase.Checked)
                 {
-                    SetTaskProgress(70, "Step 5/7: Dropping 'vnms' database from PostgreSQL...");
+                    SetTaskProgress(70, "Step 5/7: Dropping 'tantranms' database from PostgreSQL...");
                     await Task.Run(() =>
                     {
                         try
@@ -1483,14 +1490,14 @@ namespace setup_app
                                 var psi = new ProcessStartInfo
                                 {
                                     FileName = dropDbExe,
-                                    Arguments = "-U postgres -p 5432 --if-exists vnms",
+                                    Arguments = "-U postgres -p 5432 --if-exists tantranms",
                                     CreateNoWindow = true,
                                     UseShellExecute = false
                                 };
                                 psi.EnvironmentVariables["PGPASSWORD"] = "root";
                                 var pDrop = Process.Start(psi);
                                 pDrop?.WaitForExit(5000);
-                                AppendLog("✔ Database 'vnms' and all tables dropped cleanly from PostgreSQL.");
+                                AppendLog("✔ Database 'tantranms' and all tables dropped cleanly from PostgreSQL.");
                             }
                             else
                             {
@@ -1528,17 +1535,20 @@ namespace setup_app
                     if (chkWipeHostsReg.Checked)
                     {
                         CleanHostsFile();
-                        try
+                        foreach (var regKey in new[] { @"Software\TantraNMS", @"Software\Veracity\V-NMS" })
                         {
-                            Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\Veracity\V-NMS", false);
+                            try
+                            {
+                                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(regKey, false);
+                            }
+                            catch { }
+                            try
+                            {
+                                Microsoft.Win32.Registry.LocalMachine.DeleteSubKeyTree(regKey, false);
+                            }
+                            catch { }
                         }
-                        catch { }
-                        try
-                        {
-                            Microsoft.Win32.Registry.LocalMachine.DeleteSubKeyTree(@"Software\Veracity\V-NMS", false);
-                        }
-                        catch { }
-                        AppendLog("✔ Cleaned V-NMS registry entries.");
+                        AppendLog("✔ Cleaned TantraNMS registry entries.");
                     }
                 });
 
@@ -1549,7 +1559,7 @@ namespace setup_app
                 progressBar.Value = 100;
                 lblProgressPercent.Text = "100%";
                 lblProgressPercent.ForeColor = Color.FromArgb(22, 163, 74);
-                lblStatus.Text = "✔ SUCCESS: Selected V-NMS components have been completely and cleanly erased.";
+                lblStatus.Text = "✔ SUCCESS: Selected TantraNMS components have been completely and cleanly erased.";
                 lblStatus.ForeColor = Color.FromArgb(22, 163, 74);
 
                 AppendLog("==================================================");
@@ -1564,7 +1574,7 @@ namespace setup_app
                 btnCancelRemove.Visible = false;
 
                 MessageBox.Show(
-                    "V-NMS Enterprise removal is complete!\n\nAll selected files, services, firewall rules, and temporary artifacts have been completely erased from this computer with zero residual traces.",
+                    "TantraNMS Enterprise NOC removal is complete!\n\nAll selected files, services, firewall rules, and temporary artifacts have been completely erased from this computer with zero residual traces.",
                     "Uninstallation Complete",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -1587,6 +1597,8 @@ namespace setup_app
         {
             try
             {
+                Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"TantraNMS Enterprise NOC\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
+                Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"TantraNMS HTTP Web Gateway\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"V-NMS Enterprise NOC\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 Process.Start(new ProcessStartInfo { FileName = "netsh", Arguments = "advfirewall firewall delete rule name=\"V-NMS HTTP Web Gateway\"", CreateNoWindow = true, UseShellExecute = false })?.WaitForExit(2000);
                 AppendLog("✔ Deleted Windows Firewall rules for Port 8081 and Port 80.");
@@ -1607,7 +1619,9 @@ namespace setup_app
 
                     foreach (var line in lines)
                     {
-                        if (line.IndexOf("v-nms.com", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        if (line.IndexOf("tantranms.com", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            line.IndexOf("TantraNMS", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            line.IndexOf("v-nms.com", StringComparison.OrdinalIgnoreCase) >= 0 ||
                             line.IndexOf("V-NMS", StringComparison.OrdinalIgnoreCase) >= 0)
                         {
                             modified = true;
@@ -1619,7 +1633,7 @@ namespace setup_app
                     if (modified)
                     {
                         File.WriteAllLines(hostsPath, cleanLines);
-                        AppendLog("✔ Removed 'v-nms.com' domain mapping from Windows hosts file.");
+                        AppendLog("✔ Removed local domain mapping from Windows hosts file.");
                     }
                 }
             }
@@ -1634,11 +1648,14 @@ namespace setup_app
             AppendLog("Eradicating all temporary staging files and caches (Zero Traces)...");
             try
             {
-                string tempDir = Path.Combine(Path.GetTempPath(), "VNMS_Setup_Payload");
-                if (Directory.Exists(tempDir))
+                foreach (var name in new[] { "TantraNMS_Setup_Payload", "VNMS_Setup_Payload" })
                 {
-                    Directory.Delete(tempDir, true);
-                    AppendLog("✔ Erased temp directory: " + tempDir);
+                    string tempDir = Path.Combine(Path.GetTempPath(), name);
+                    if (Directory.Exists(tempDir))
+                    {
+                        Directory.Delete(tempDir, true);
+                        AppendLog("✔ Erased temp directory: " + tempDir);
+                    }
                 }
             }
             catch { }
@@ -1648,13 +1665,16 @@ namespace setup_app
             {
                 string tempRoot = Path.GetTempPath();
                 var di = new DirectoryInfo(tempRoot);
-                foreach (var dir in di.GetDirectories("*vnms*", SearchOption.TopDirectoryOnly))
+                foreach (var pattern in new[] { "*tantranms*", "*vnms*" })
                 {
-                    try { dir.Delete(true); AppendLog("✔ Erased temp folder: " + dir.FullName); } catch { }
-                }
-                foreach (var file in di.GetFiles("*vnms*", SearchOption.TopDirectoryOnly))
-                {
-                    try { file.Delete(); AppendLog("✔ Erased temp file: " + file.FullName); } catch { }
+                    foreach (var dir in di.GetDirectories(pattern, SearchOption.TopDirectoryOnly))
+                    {
+                        try { dir.Delete(true); AppendLog("✔ Erased temp folder: " + dir.FullName); } catch { }
+                    }
+                    foreach (var file in di.GetFiles(pattern, SearchOption.TopDirectoryOnly))
+                    {
+                        try { file.Delete(); AppendLog("✔ Erased temp file: " + file.FullName); } catch { }
+                    }
                 }
             }
             catch { }
@@ -1666,13 +1686,16 @@ namespace setup_app
                 if (Directory.Exists(localTemp))
                 {
                     var di = new DirectoryInfo(localTemp);
-                    foreach (var dir in di.GetDirectories("*vnms*", SearchOption.TopDirectoryOnly))
+                    foreach (var pattern in new[] { "*tantranms*", "*vnms*" })
                     {
-                        try { dir.Delete(true); } catch { }
-                    }
-                    foreach (var file in di.GetFiles("*vnms*", SearchOption.TopDirectoryOnly))
-                    {
-                        try { file.Delete(); } catch { }
+                        foreach (var dir in di.GetDirectories(pattern, SearchOption.TopDirectoryOnly))
+                        {
+                            try { dir.Delete(true); } catch { }
+                        }
+                        foreach (var file in di.GetFiles(pattern, SearchOption.TopDirectoryOnly))
+                        {
+                            try { file.Delete(); } catch { }
+                        }
                     }
                 }
             }

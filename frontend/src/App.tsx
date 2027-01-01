@@ -33,7 +33,7 @@ export default function App() {
   const toast = useToast();
   const [session, setSession] = useState<AuthSession | null>(() => {
     try {
-      const saved = localStorage.getItem('vnms_session');
+      const saved = localStorage.getItem('tantranms_session');
       if (saved) {
         return JSON.parse(saved);
       }
@@ -63,7 +63,7 @@ export default function App() {
   const [matrixRecipientId, setMatrixRecipientId] = useState<number | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('vnms_sidebar_collapsed') === 'true';
+      return localStorage.getItem('tantranms_sidebar_collapsed') === 'true';
     } catch {
       return false;
     }
@@ -71,7 +71,7 @@ export default function App() {
 
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
-      return (localStorage.getItem('vnms_theme') as 'light' | 'dark') || 'light';
+      return (localStorage.getItem('tantranms_theme') as 'light' | 'dark') || 'light';
     } catch {
       return 'light';
     }
@@ -81,7 +81,7 @@ export default function App() {
     setTheme(prev => {
       const next = prev === 'dark' ? 'light' : 'dark';
       try {
-        localStorage.setItem('vnms_theme', next);
+        localStorage.setItem('tantranms_theme', next);
         document.documentElement.setAttribute('data-theme', next);
       } catch { }
       return next;
@@ -96,7 +96,7 @@ export default function App() {
     setIsSidebarCollapsed(prev => {
       const next = !prev;
       try {
-        localStorage.setItem('vnms_sidebar_collapsed', String(next));
+        localStorage.setItem('tantranms_sidebar_collapsed', String(next));
       } catch { }
       return next;
     });
@@ -118,7 +118,7 @@ export default function App() {
         if (error.response && error.response.status === 401) {
           console.warn('Session expired or unauthorized. Redirecting to login.');
           setSession(null);
-          localStorage.removeItem('vnms_session');
+          localStorage.removeItem('tantranms_session');
         }
         return Promise.reject(error);
       }
@@ -132,7 +132,7 @@ export default function App() {
 
   const handleLoginSuccess = (newSession: AuthSession) => {
     setSession(newSession);
-    localStorage.setItem('vnms_session', JSON.stringify(newSession));
+    localStorage.setItem('tantranms_session', JSON.stringify(newSession));
     fetchDevices();
   };
 
@@ -148,7 +148,7 @@ export default function App() {
       // ignore
     } finally {
       setSession(null);
-      localStorage.removeItem('vnms_session');
+      localStorage.removeItem('tantranms_session');
     }
   };
 

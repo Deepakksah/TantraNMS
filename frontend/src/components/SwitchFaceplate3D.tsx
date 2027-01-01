@@ -207,7 +207,7 @@ export const SwitchFaceplate3D: React.FC<SwitchFaceplate3DProps> = ({
       }}
     >
       <style>{`
-        @keyframes vnmsLedBlink {
+        @keyframes tantranmsLedBlink {
           0%, 100% { opacity: 1; }
           50% { opacity: 0.35; }
         }
@@ -370,7 +370,7 @@ export const SwitchFaceplate3D: React.FC<SwitchFaceplate3DProps> = ({
                   borderRadius: '2px',
                   background: led.color,
                   boxShadow: `0 0 6px ${led.color}`,
-                  animation: led.blink ? 'vnmsLedBlink 1.2s ease-in-out infinite' : 'none',
+                  animation: led.blink ? 'tantranmsLedBlink 1.2s ease-in-out infinite' : 'none',
                 }}
               />
             </div>

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"log"
 	"sync"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
 )
 
 // Flapping Protection & Recovery Hysteresis State (Feature 17.6.9)

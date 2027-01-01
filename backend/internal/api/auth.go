@@ -8,10 +8,10 @@ import (
 	"net/http"
 	"strings"
 	"time"
-	"v-nms/internal/alerts"
-	"v-nms/internal/auth"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
+	"tantranms/internal/alerts"
+	"tantranms/internal/auth"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
 
 	"github.com/gin-gonic/gin"
 )

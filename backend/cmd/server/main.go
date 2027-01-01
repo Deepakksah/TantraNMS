@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"v-nms/internal/api"
-	"v-nms/internal/database"
-	"v-nms/internal/poller"
-	"v-nms/internal/service"
+	"tantranms/internal/api"
+	"tantranms/internal/database"
+	"tantranms/internal/poller"
+	"tantranms/internal/service"
 )
 
 var (
@@ -55,7 +55,7 @@ func startEngine() {
 	// Setup Logging
 	logDir := filepath.Join(exeDir, "logs")
 	_ = os.MkdirAll(logDir, 0755)
-	logFile, err := os.OpenFile(filepath.Join(logDir, "vnms.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
+	logFile, err := os.OpenFile(filepath.Join(logDir, "tantranms.log"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0644)
 	if err == nil {
 		log.SetOutput(logFile)
 	}
@@ -72,7 +72,7 @@ func startEngine() {
 
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://postgres:root@127.0.0.1:5432/vnms?sslmode=disable"
+		dbURL = "postgres://postgres:root@127.0.0.1:5432/tantranms?sslmode=disable"
 	}
 
 	log.Println("==================================================")
@@ -80,7 +80,7 @@ func startEngine() {
 	log.Printf("  Running on Port: %s\n", port)
 	log.Println("==================================================")
 
-	// Connect to PostgreSQL (Auto-creates vnms database and runs migrations)
+	// Connect to PostgreSQL (Auto-creates tantranms database and runs migrations)
 	if err := database.ConnectDB(dbURL); err != nil {
 		log.Printf("Database connection notice: %v", err)
 	}

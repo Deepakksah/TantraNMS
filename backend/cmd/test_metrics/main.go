@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"sort"
 	"sync"
-	"v-nms/internal/models"
-	"v-nms/internal/poller"
+	"tantranms/internal/models"
+	"tantranms/internal/poller"
 )
 
 type DeviceResult struct {

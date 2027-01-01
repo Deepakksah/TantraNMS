@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"v-nms/internal/database"
+	"tantranms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -327,7 +327,7 @@ func HandleGetMonitoredServices(c *gin.Context) {
 	if len(list) == 0 {
 		defaults := []database.MonitoredServiceRecord{
 			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "HealthGo", Descr: "Veracity HealthGo CCTV Monitoring Engine", Protocol: "TCP Port Socket Handshake", Port: 8090, UserAccount: "SYSTEM", Status: "RUNNING", LatencyMs: 0.5, CpuPercent: 1.4, MemoryMb: 64, Pid: 20832},
-			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "vnms-server.exe", Descr: "TantraNMS Gateway Core Service", Protocol: "Windows SCM", Port: 8081, UserAccount: "NT AUTHORITY\\SYSTEM", Status: "RUNNING", LatencyMs: 0.2, CpuPercent: 1.1, MemoryMb: 38, Pid: 1824},
+			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "tantranms-server.exe", Descr: "TantraNMS Gateway Core Service", Protocol: "Windows SCM", Port: 8081, UserAccount: "NT AUTHORITY\\SYSTEM", Status: "RUNNING", LatencyMs: 0.2, CpuPercent: 1.1, MemoryMb: 38, Pid: 1824},
 			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "postgres.exe", Descr: "PostgreSQL Database Engine", Protocol: "Windows Service (Port 5432)", Port: 5432, UserAccount: "postgres", Status: "RUNNING", LatencyMs: 0.3, CpuPercent: 1.8, MemoryMb: 94, Pid: 3248},
 			{DeviceHostname: "WIN-0KBJVAPST46 (172.168.1.14)", OsType: "windows", ServiceName: "MSSQLSERVER", Descr: "Microsoft SQL Server Database Instance", Protocol: "WMI (Win32_Service)", Port: 1433, UserAccount: "NT SERVICE\\MSSQLSERVER", Status: "RUNNING", LatencyMs: 0.8, CpuPercent: 2.3, MemoryMb: 256, Pid: 2450},
 			{DeviceHostname: "linux-node-17 (172.168.1.17)", OsType: "linux", ServiceName: "dockerd", Descr: "Docker Engine Container Runtime", Protocol: "Systemd (systemctl)", Port: 2375, UserAccount: "root", Status: "RUNNING", LatencyMs: 1.1, CpuPercent: 0.9, MemoryMb: 68, Pid: 842},

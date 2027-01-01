@@ -21,6 +21,11 @@ installer/publish/
 installer/release/
 installer/setup_app/bin/
 installer/setup_app/obj/
+backend/tantranms-server.exe
+tantranms-server.exe
+TantraNMS-Enterprise-Setup*.exe
+TantraNMS*.msi
+TantraNMS*.wixpdb
 backend/vnms-server.exe
 v-nms-server.exe
 V-NMS-Enterprise-Setup.exe

@@ -24,8 +24,8 @@ if %errorlevel% neq 0 (
 :: 2. Launch Backend (Go Engine)
 echo.
 echo [2/3] Starting Go Backend Server on http://127.0.0.1:8081 ...
-if exist "%~dp0backend\vnms-server.exe" (
-    start "TantraNMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && vnms-server.exe"
+if exist "%~dp0backend\tantranms-server.exe" (
+    start "TantraNMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && tantranms-server.exe"
 ) else (
     start "TantraNMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && go run ./cmd/server"
 )
@@ -44,7 +44,7 @@ echo  API Server:        http://127.0.0.1:8081
 echo  Web Dashboard:     http://localhost:5173
 echo.
 echo  Default Credentials:
-echo    SuperAdmin:      deepak.sah / admin123
+echo    SuperAdmin:      admin      / admin123
 echo    Operator:        operator   / operator123
 echo =====================================================================
 echo.

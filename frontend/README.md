@@ -1,32 +1,23 @@
-# React + TypeScript + Vite
+# TantraNMS Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript 7 + Vite 8 web dashboard for **TantraNMS — Enterprise Network Management System**.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+npm install      # Install dependencies
+npm run dev      # Start Vite dev server (http://localhost:5173, proxies API to :8081)
+npm run build    # Type-check and build production bundle to dist/
+npm run lint     # Run oxlint checks
+npm run preview  # Preview built bundle locally
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Embedding Into the Go Backend
+
+After running `npm run build`, copy the compiled output into the Go embed directory:
+
+```powershell
+Copy-Item -Path 'dist\*' -Destination '..\backend\internal\web\dist' -Recurse -Force -Exclude 'ProjectDocument'
+```
+
+See the root [README.md](../README.md) and [CONTRIBUTING.md](../CONTRIBUTING.md) for full architecture and setup details.

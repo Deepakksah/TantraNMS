@@ -63,7 +63,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [internalCollapsed, setInternalCollapsed] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('vnms_sidebar_collapsed') === 'true';
+      return localStorage.getItem('tantranms_sidebar_collapsed') === 'true';
     } catch {
       return false;
     }
@@ -78,7 +78,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       setInternalCollapsed(prev => {
         const next = !prev;
         try {
-          localStorage.setItem('vnms_sidebar_collapsed', String(next));
+          localStorage.setItem('tantranms_sidebar_collapsed', String(next));
         } catch {}
         return next;
       });

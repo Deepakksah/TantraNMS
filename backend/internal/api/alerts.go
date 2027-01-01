@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 	"strconv"
-	"v-nms/internal/database"
+	"tantranms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )

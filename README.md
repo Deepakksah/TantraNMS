@@ -1,226 +1,188 @@
 # TantraNMS — Enterprise Network Management System
 
-[![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?style=flat&logo=go)](https://golang.org)
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org)
+[![Go](https://img.shields.io/badge/Go-1.27+-00ADD8?style=flat&logo=go)](https://go.dev)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat&logo=vite)](https://vite.dev)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?style=flat&logo=postgresql)](https://www.postgresql.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**TantraNMS** is an enterprise-grade Network Management & Autonomous Telemetry System designed for Network Operations Centers (NOC), Datacenters, ISPs, and modern enterprise infrastructures. It features an ultra-fast **Go** core engine, native **PostgreSQL 18** time-series partitioning, an embedded **React/TypeScript** executive dashboard, and a full suite of **100 Enterprise NOC Features**.
+**TantraNMS** is a free, open-source, enterprise-grade Network Management & Autonomous Telemetry System designed for Network Operations Centers (NOC), datacenters, ISPs, offices, campuses, and homelabs. It combines a fast **Go** backend engine, **PostgreSQL 18** time-series storage, and an embedded **React + TypeScript** dashboard.
+
+> **Use It On Your Network & Contribute!** Anyone is welcome to deploy TantraNMS on their own network (under the MIT License) — only monitor networks and devices you own or are authorized to manage. Contributions, bug reports, feature requests, and Pull Requests are warmly welcome!
 
 ---
 
 ## 🌟 Key Architecture & Capabilities
 
-- **High-Performance Go Poller**: Autonomous, concurrent ICMP fast-ping engine, SNMP v2c/v3 collector, and embedded IEEE MAC OUI database (33,266 hardware vendor prefixes).
-- **PostgreSQL 18 Storage**: Relational topology mapping with partitioned `device_metrics` table for fast time-series queries.
-- **Enterprise NOC 100-Feature Suite**: 100 enterprise telemetry features covering Hardware IPMI/Redfish BMC, Deep NetFlow/IPFIX, Virtualization & Cloud (VMware, Hyper-V, Proxmox, XenServer, K8s, AWS, Azure, M365), Databases (MSSQL, PostgreSQL, MySQL, Oracle), SAN/NAS Storage Fabric (NetApp, Dell EMC, Synology), TTFB Web Waterfalls, Timed Multi-Stage Escalations, and Interactive 42U Server Rack Wallboards.
-- **Flapping Protection & Dependency Suppression**: 3-cycle UP hysteresis to eliminate alert flapping; automatic alarm suppression for downstream nodes when primary gateway drops.
-- **Interactive NOC Wallboard Studio**: Freeform canvas, 42U server rack elevation overlays, analog speedometer needle gauges, Red/Amber/Green executive stoplights, concentric sunburst health hierarchy, and token-based public TV wallboard links.
-- **JWT Authentication & RBAC**: HMAC-SHA256 tokens (24h session) and bcrypt password hashing with SuperAdmin and Operator permission tiers.
-- **Production Windows Service**: Native Windows Service (`VNMSService`) running `vnms-server.exe` with embedded Single Page Application assets.
+- **High-Performance Go Poller**: Concurrent ICMP fast-ping engine, SNMP v2c/v3 collector, HTTP/HTTPS/SSL/DNS checks, passive Syslog (UDP 514) & SNMP Trap (UDP 162) listeners, and embedded IEEE MAC OUI vendor lookup.
+- **PostgreSQL 18 Storage**: Auto-creates the `tantranms` database and schema migrations on startup, with relational topology mapping and partitioned `device_metrics`.
+- **Enterprise NOC Feature Suite**: Hardware IPMI/Redfish BMC, NetFlow/IPFIX, Virtualization & Cloud (VMware, Hyper-V, Proxmox, XenServer, Docker/K8s, AWS, Azure, M365), Databases, SAN/NAS Storage Fabric, TTFB Web Waterfalls, Timed Multi-Stage Escalations, 3D Switch Faceplate, and Interactive 42U Rack Wallboards.
+- **Flapping Protection & Dependency Suppression**: Hysteresis eliminates alert flapping; automatic alarm suppression for downstream nodes when a parent gateway drops.
+- **Interactive NOC Wallboard Studio**: Freeform canvas, 42U rack overlays, speedometer gauges, RAG stoplights, sunburst hierarchy, and public TV wallboard links.
+- **JWT Authentication & RBAC**: HMAC-SHA256 tokens (configurable via `JWT_SECRET` in `config.env`) and bcrypt password hashing with SuperAdmin and Operator tiers.
+- **Production Windows Service**: Native Windows Service (`TantraNMSService`) running `tantranms-server.exe` with embedded Single Page Application assets.
 
 ---
 
-## 🗂️ Clean Domain-Driven Project Structure
+## 🗂️ Project Structure
 
-### 📂 1. Backend Architecture (`backend/`)
-Go backend follows standard Clean Architecture with clean domain-separated packages:
-
+### 📂 1. Backend (`backend/`, Go module `tantranms`)
 ```
 backend/
 ├── cmd/
-│   └── server/
-│       └── main.go                 # Core Application Entry Point & Windows Service Bootstrapper
+│   ├── server/                     # Main application entry point & Windows Service bootstrapper
+│   ├── proxy/                      # Optional HTTP reverse proxy helper
+│   ├── setup_linux_snmp/           # Linux SNMP setup helper
+│   └── test_*/                     # Diagnostic ping/metrics/SNMP utilities
 ├── internal/
-│   ├── alerts/                     # Alarms & Incident Rules Engine
-│   │   ├── engine.go               # Flapping suppression, hysteresis, parent-child dependency
-│   │   └── notifications.go        # SMTP & SMS delivery pipeline
-│   ├── api/                        # Domain-Driven REST API Controllers (16 Handlers):
-│   │   ├── routes.go               # Gin Router Setup, Middleware & Route Grouping
-│   │   ├── auth.go                 # Authentication & Session Handlers
-│   │   ├── devices.go              # Device Inventory, Ping & Polling Endpoints
-│   │   ├── alerts.go               # Active Incident Management & Resolution
-│   │   ├── discovery.go            # Subnet CIDR Auto-Discovery Scanner
-│   │   ├── personnel.go            # Alert Contacts & Notification Matrix
-│   │   ├── settings.go             # Global System Settings & Credentials Vault
-│   │   ├── storage.go              # Physical Disk Partitions & Storage Pools
-│   │   ├── users.go                # RBAC User Management & Password Controls
-│   │   ├── hardware_os.go          # Out-of-band IPMI, Redfish BMC, Daemons, AD/Patch & NVMe SMART
-│   │   ├── virtualization.go       # VMware ESXi, Hyper-V, Proxmox, XenServer, Docker, K8s, AWS/Azure
-│   │   ├── telecom.go              # NetFlow v9/IPFIX, VoIP MOS Jitter, BGP4 & SNMP Traps
-│   │   ├── enterprise_apps.go      # SQL Query Sensors, Buffer Pools, NetApp/Dell SAN & IoT Modbus
-│   │   ├── synthetics.go           # TTFB Web Waterfalls, Multi-Step Journeys, DNS/NTP & PACS
-│   │   ├── escalations_webhooks.go # Timed Escalations, Quotas, Teams/Slack Webhooks & PowerShell Self-Healing
-│   │   └── enterprise_core.go      # Predictive Capacity Forecasting, SLA Penalties, AI Root Cause & Probes
-│   ├── auth/                       # JWT Authentication, Session Tokens & BCrypt Hashing (auth.go)
-│   ├── database/                   # PostgreSQL 18 Connection & Repositories (db.go, migrations.go, repository.go)
-│   ├── models/                     # Strongly-Typed Database Entities & Telemetry Structs (models.go)
-│   ├── ping/                       # High-Speed Raw ICMP Socket Ping Engine (ping.go)
-│   ├── poller/                     # Recurring Background Telemetry Workers (ports.go, snmp.go, worker.go)
-│   ├── scanner/                    # ARP/ICMP Auto-Discovery & IEEE MAC OUI (oui.txt, scanner.go)
-│   ├── service/                    # Windows Service Lifecycle Management (service_windows.go)
-│   └── web/                        # Production Embedded SPA Static Assets Router (web.go, dist/)
-├── migrations/
-│   └── 001_initial_schema.sql      # PostgreSQL DDL Schemas (Tables, Constraints, Indexes)
-├── .env                            # Environment Configuration
-├── go.mod                          # Go Module Dependencies
-└── go.sum                          # Go Module Checksums
+│   ├── alerts/                     # Incident rules engine, hysteresis, SMTP/SMS notifications
+│   ├── api/                        # 18 Domain REST API controllers:
+│   │   ├── routes.go               # Gin router, middleware & route grouping
+│   │   ├── auth.go                 # Login, registration, session & password flows
+│   │   ├── devices.go              # Inventory, ping & polling endpoints
+│   │   ├── alerts.go               # Active incidents & resolution
+│   │   ├── discovery.go            # CIDR subnet auto-discovery scanner
+│   │   ├── personnel.go            # Alert contacts & notification matrix
+│   │   ├── settings.go             # System settings & credentials vault
+│   │   ├── storage.go              # Disk partitions & storage pools
+│   │   ├── users.go                # RBAC user management
+│   │   ├── hardware_os.go          # IPMI/Redfish BMC, daemons, AD/patch & NVMe SMART
+│   │   ├── virtualization.go       # VMware, Hyper-V, Proxmox, XenServer, Docker/K8s, Cloud
+│   │   ├── telecom.go              # NetFlow/IPFIX, VoIP MOS, BGP4 & SNMP traps
+│   │   ├── enterprise_apps.go      # SQL sensors, buffer pools, SAN & IoT Modbus
+│   │   ├── synthetics.go           # TTFB waterfalls, journeys, DNS/NTP & PACS
+│   │   ├── escalations_webhooks.go # Timed escalations, quotas, Teams/Slack webhooks
+│   │   ├── enterprise_core.go      # Capacity forecasting, SLA penalties, AI RCA & probes
+│   │   ├── mibs.go                 # MIB browser & compiler endpoints
+│   │   └── ntp.go                  # NTP server & drift monitoring endpoints
+│   ├── auth/                       # JWT generation/validation (reads JWT_SECRET) & bcrypt
+│   ├── database/                   # PostgreSQL 18 pool, auto-create tantranms DB, migrations, repo
+│   ├── models/                     # Database entities & telemetry structs
+│   ├── ping/                       # Raw ICMP fast-ping engine
+│   ├── poller/                     # Background SNMP/port/probe/syslog/trap workers
+│   ├── scanner/                    # ARP/ICMP discovery & IEEE MAC OUI database
+│   ├── service/                    # Windows Service lifecycle (TantraNMSService)
+│   └── web/                        # Embedded SPA static assets router (web.go, dist/)
+├── migrations/                     # PostgreSQL DDL schemas
+├── mibs/                           # Bundled standard MIB files
+├── go.mod                          # Go module: tantranms (Go 1.27.0)
+└── go.sum
 ```
 
----
-
-### 🎨 2. Frontend Architecture (`frontend/src/`)
-React + TypeScript frontend structured cleanly into domain-specific views:
-
+### 🎨 2. Frontend (`frontend/src/`, React 19 + TypeScript 7 + Vite 8)
 ```
 frontend/src/
-├── assets/                         # SVG Icons, Branding Assets & Logos
-├── components/                     # Reusable Enterprise UI Widgets:
-│   ├── Navbar.tsx                  # Top Header, Live Counters, Audio Mute Toggle & Profile
-│   ├── Sidebar.tsx                 # Multi-Tier Navigation Menu with Badge Counters
-│   ├── ExportButtons.tsx           # 1-Click CSV & JSON Raw Data Exporter
-│   ├── DeviceChartsModal.tsx       # Live Sparklines, Latency & Bandwidth Inspection
-│   ├── VendorLogo.tsx              # Hardware Vendor Logos (Dell, Cisco, HP, Fortinet, etc.)
-│   ├── LoginView.tsx               # Secure Enterprise Portal Authentication
-│   ├── AddDeviceModal.tsx          # Multi-Vendor Manual Node Addition
-│   └── NetworkDiscoveryModal.tsx   # Live Subnet CIDR Scanner Modal
-├── context/                        # Global State Providers (ToastContext, AudioAlertsContext)
-├── data/                           # Verified Telemetry Fallbacks (mockEnterpriseData.ts)
-├── types/                          # TypeScript Interfaces (Device, Alert, Metric, Session)
-├── utils/                          # Audio Synthesizers, Formatters, & Export Utilities
-└── views/                          # Clean Domain Sub-Directories:
-    ├── inventory/                  # 🖥️ Core Compute & Storage:
-    │   ├── DashboardView.tsx       # Executive Dashboard & Top 10 Live Leaderboards
-    │   ├── TreeView.tsx            # Hierarchical Infrastructure Tree Inspection
-    │   ├── DevicesView.tsx         # Node Inventory Grid & Category Filters
-    │   ├── PortsView.tsx           # Switch Ports & Physical Interfaces
-    │   ├── SensorsView.tsx         # Disk Partitions (Amber child styling), IPMI BMC, Daemons, Patch & SMART
-    │   └── NocWallboardView.tsx    # 📺 NOC Wallboard, 42U Rack, Analog Speedometers & QR Codes
-    ├── alerts/                     # 🚨 Incidents & Routing:
-    │   ├── AlertsView.tsx          # Incidents, Multi-Stage Escalations & Webhook Cards
-    │   ├── RoutingView.tsx         # NetFlow Top Talkers, VoIP MOS Quality, BGP & SNMP Traps
-    │   ├── WirelessView.tsx        # Wireless APs & Controllers
-    │   └── MplsBillingView.tsx     # 95th Percentile Burstable WAN Billing
-    ├── system/                     # ⚙️ Infrastructure & Application Engines:
-    │   ├── VirtualizationView.tsx  # VMware, Hyper-V, Proxmox, XenServer, Docker/K8s & Cloud
-    │   ├── ApplicationsView.tsx    # Relational Databases, Buffer Pools, SAN Storage & Web Journeys
-    │   ├── TopologyView.tsx        # Interactive LLDP Network Topology Map
-    │   ├── PollersView.tsx         # Distributed Remote Poller Engine Status
-    │   ├── LogsView.tsx            # Live Syslog UDP & System Application Logs
-    │   ├── SlaQosView.tsx          # Cisco IP SLA, CBQoS & Custom SNMP OIDs
-    │   └── SettingsView.tsx        # System Administration & Secret Credentials Vault
-    ├── personnel/                  # 👥 On-Call & RBAC:
-    │   ├── AlertContactsView.tsx   # Alert Persons Directory & Contact Directory
-    │   └── AlertMatrixView.tsx     # Device-to-Engineer Notification Routing Matrix
-    └── reports/                    # 📊 Intelligence & Forecasting:
-        └── ReportsView.tsx         # SLA Heatmap Grid, Capacity Forecasting & AI Root Cause
+├── assets/                         # Icons & branding assets
+├── components/                     # Reusable UI widgets:
+│   ├── AddDeviceModal.tsx          # Manual node addition
+│   ├── ChangePasswordModal.tsx     # Authenticated password change
+│   ├── DeviceChartsModal.tsx       # Sparklines, latency & bandwidth modal
+│   ├── ExportButtons.tsx           # 1-click CSV/JSON/PDF export
+│   ├── ForgotPasswordModal.tsx     # Password recovery dialog
+│   ├── InfrastructureSnapshot.tsx  # Health summary snapshot
+│   ├── LoginView.tsx               # Enterprise login screen
+│   ├── Navbar.tsx                  # Header bar, counters, theme & audio toggle
+│   ├── NetworkDiscoveryModal.tsx   # Live CIDR subnet scanner modal
+│   ├── OsBadge.tsx                 # OS platform badges
+│   ├── PageHeader.tsx              # Consistent view header
+│   ├── PrtgGroupChartsPanel.tsx    # PRTG-style multi-sensor charts
+│   ├── Sidebar.tsx                 # Collapsible multi-tier navigation
+│   ├── SwitchFaceplate3D.tsx       # Interactive 3D switch port faceplate
+│   └── VendorLogo.tsx              # Hardware vendor logos
+├── context/                        # Global providers
+├── data/                           # Feature registry & fallback profiles
+├── utils/                          # Audio alerts, formatters & export helpers
+├── types.ts                        # Shared TypeScript interfaces
+└── views/                          # Domain view modules:
+    ├── inventory/                  # DashboardView, TreeView, DevicesView, PortsView,
+    │                               # SensorsView, NtpView, NocWallboardView
+    ├── alerts/                     # AlertsView, RoutingView, WirelessView, MplsBillingView
+    ├── system/                     # VirtualizationView, ApplicationsView, TopologyView,
+    │                               # PollersView, LogsView, SlaQosView, SettingsView
+    ├── personnel/                  # AlertContactsView, AlertMatrixView
+    └── reports/                    # ReportsView, FeaturesMasterView
 ```
 
 ---
 
-## 🏆 Enterprise 100-Feature Roadmap Summary
+## 📥 Download & Quick Install (Windows)
 
-| Domain Suite | Feature Highlights |
+Grab the latest installers from **[GitHub Releases](https://github.com/Deepakksah/TantraNMS/releases)**:
+
+| Artifact | Best For |
 |---|---|
-| **1. Core Architecture & Probes** | Distributed Remote Probes (`vnms-probe`), Offline SQLite Caching, Auto-Update, Parent-Child Suppression (`gw-1`), Maintenance Windows, Active-Passive Failover VIP |
-| **2. Deep Flow & NetFlow** | NetFlow v9/IPFIX/sFlow UDP Collector, Top Talkers Leaderboard, VoIP MOS Quality (ITU-T G.107), Cisco IP SLA / CBQoS, SNMP UDP 162 Traps, BGP Peer States, IEEE MAC OUI (33,266 vendors) |
-| **3. Hardware, IPMI & OS Telemetry** | Out-of-band Dell iDRAC9, HPE iLO 5, Supermicro IPMI (UDP 623), DMTF Redfish REST v1.14, Windows Update patch compliance, AD SYSVOL/FSMO sync, Service Daemons with auto-restart, NVMe SMART wear % |
-| **4. Virtualization & Cloud** | VMware vSphere ESXi 8.0, Hyper-V Failover Clusters, Proxmox VE 8.1, Citrix XenServer / XCP-ng, Docker & K8s containers, AWS CloudWatch, Azure SQL DTU, M365 SaaS, TLS Expiry & DNSBL |
-| **5. Databases & Storage Fabric** | Custom SQL Query Execution Sensors (MSSQL, PostgreSQL, MySQL, Oracle), Buffer Cache Hit %, Page Life Expectancy (PLE), NetApp ONTAP SnapMirror, Dell EMC PowerVault, Synology SHR-2, IoT Modbus CRAC climate |
-| **6. Synthetics & Web SLAs** | TTFB Web Waterfall, Multi-Step Synthetic User Journeys, Anti-Defacement Regex, Authoritative DNS Query Timing, NTP Stratum-1 Drift, RADIUS 802.1X SLA, DICOM PACS `C-ECHO`, Healthcare HL7 MLLP |
-| **7. Advanced Alerting & Escalations** | Multi-Stage Timed Escalation (0m Siren -> 5m Email -> 15m SMS/Teams -> 60m PagerDuty), Web Audio API audible sirens, Sustained Speed Windows, Volume Quotas, Teams/Slack Webhooks, PowerShell Self-Healing |
-| **8. NOC Wallboards & Studio** | Freeform Map Designer, 42U Server Rack Elevation Overlay, Concentric Sunburst Health Chart, Analog Speedometer Needle Gauges, Red/Amber/Green Stoplights, Multi-Metric Comparator, QR Codes, Public TV Links |
-| **9. Reporting & Predictive AI** | Scheduled Headless Reports, Contractual SLA Compliance & Penalty Calculator, Multi-Timeframe Historical Rollup, 1-Click CSV/JSON Export, Predictive Linear Regression Capacity Forecasting, AI Root-Cause Analysis |
-| **10. Security, Multi-Tenancy & Automation** | Active Directory & LDAP User Sync, SAML 2.0 / Azure AD SSO, Multi-Tenant Client Portal Isolation, Custom Script Sensor Runners (PS1/PY/SH), Interactive OpenAPI 3.0 Swagger UI, In-Browser MIB Compiler |
+| `TantraNMS-Enterprise-Setup-v2.1.0.exe` | **All-in-One Offline Setup** (bundles PostgreSQL 18 + MSI + self-contained .NET runtime) |
+| `TantraNMS-v2.1.0.msi` | **Lightweight MSI** (if PostgreSQL 16/18 is already installed) |
+| `TantraNMS-v2.1.0-windows-x64-portable.zip` | **Portable server** (no installer required) |
+| `SHA256SUMS.txt` | Verify file integrity with `Get-FileHash` |
 
 ---
 
-## 📡 Device Monitoring Prerequisites & Real Telemetry Standards
+## 📡 Device Monitoring Prerequisites
 
-> [!IMPORTANT]
-> **Zero Dummy Data Standard**: TantraNMS guarantees 100% genuine hardware telemetry measurements. All synthetic, hardcoded, or random fallback metrics have been eliminated. If a remote server does not have SNMP enabled or is unmonitored, it will truthfully display `--` until configured.
+See **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)** for full Windows, Linux, and Switch/Firewall SNMP setup instructions.
 
-For comprehensive step-by-step setup commands across Windows, Linux, and Network Switches, see:
-👉 **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)**
-
-### Quick Prerequisites Summary:
-- **Local Host (`172.168.1.11`)**: Direct Windows Kernel APIs (`GetSystemTimes`, `GlobalMemoryStatusEx`, `GetDiskFreeSpaceExW`). Zero configuration required.
-- **Remote Windows Servers (`.12`, `.13`, `.14`, `.15`, `.16`, `.22`)**: 
-  - Install Windows Feature `SNMP-Service` (`Install-WindowsFeature SNMP-Service -IncludeManagementTools`)
-  - Community String: `public` (READ ONLY) in Registry `HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities`
-  - Allow TantraNMS Host IP `172.168.1.11` in `PermittedManagers`
-  - Allow Inbound UDP Port `161` in Windows Firewall
-  - Set SNMP Service to Automatic & Running
-- **Remote Linux Nodes (`.17`, `.18`, `.19`, `.20`, `.21`)**:
-  - Install `snmpd` (`yum install -y net-snmp` or `apt-get install -y snmpd`)
-  - Set `rocommunity public 172.168.1.0/24` in `/etc/snmp/snmpd.conf`
-  - Allow Inbound UDP Port `161` in Firewall
-  - Enable and restart service: `systemctl enable snmpd && systemctl restart snmpd`
-- **Network Switches / Firewalls**:
-  - Enable SNMP v2c agent with community string `public` (Read-Only) and permit TantraNMS server IP `172.168.1.11`.
+Quick summary:
+- **Local Host**: Direct Windows Kernel APIs (`GetSystemTimes`, `GlobalMemoryStatusEx`, `GetDiskFreeSpaceExW`).
+- **Remote Windows Servers**: Enable `SNMP-Service`, set Read-Only community `public`, allow your TantraNMS server IP, and allow inbound UDP `161`.
+- **Remote Linux Servers**: Install `net-snmp` / `snmpd`, configure `rocommunity public <YOUR_SUBNET>`, allow UDP `161`, and restart `snmpd`.
+- **Switches / Firewalls**: Enable SNMP v2c read-only agent permitting the TantraNMS server IP.
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Building & Running From Source
 
 ### 1. Prerequisites
-- **Go**: 1.24+ (or Go 1.27)
-- **Node.js**: 18+ (Node.js 20+ or 22+ recommended)
-- **PostgreSQL**: 16+ or 18 running on port `5432` (`postgres://postgres:root@127.0.0.1:5432/vnms`)
+- **Go**: 1.27+
+- **Node.js**: 20.19+ or 22.12+ (with npm)
+- **PostgreSQL**: 16+ or 18 on port `5432`
 
-### 2. Database Setup
-Create database `vnms` in PostgreSQL:
+### 2. Database Configuration
+TantraNMS auto-creates the `tantranms` database and tables on startup, or you can create it manually:
 ```sql
-CREATE DATABASE vnms;
+CREATE DATABASE tantranms;
 ```
-Apply schema migrations from `backend/migrations/001_initial_schema.sql`.
+Set your connection string and secret in `config.env` (or `backend/.env`):
+```env
+PORT=8081
+DATABASE_URL=postgres://postgres:<YOUR_PASSWORD>@127.0.0.1:5432/tantranms?sslmode=disable
+JWT_SECRET=<LONG_RANDOM_SECRET>
+```
 
-### 3. Development Server
+### 3. Development Mode
 - **Backend:**
-  ```bash
+  ```powershell
   cd backend
   go run ./cmd/server
   ```
   Runs API on `http://127.0.0.1:8081`.
-
 - **Frontend:**
-  ```bash
+  ```powershell
   cd frontend
   npm install
   npm run dev
   ```
   Runs Vite dev server on `http://localhost:5173`.
+- Or use the launcher scripts: `.\run.ps1` / `run.bat` (and `stop.bat` to stop).
 
 ### 4. Production Build & Windows Service Deployment
-To compile the frontend and embed it into the single self-contained Go server binary:
-
 ```powershell
 # 1. Build Frontend
 npm --prefix frontend run build
 
-# 2. Copy compiled assets to backend web embed directory
-Copy-Item -Path 'frontend\dist\*' -Destination 'backend\internal\web\dist' -Recurse -Force
+# 2. Copy compiled assets into Go embed directory
+Copy-Item -Path 'frontend\dist\*' -Destination 'backend\internal\web\dist' -Recurse -Force -Exclude 'ProjectDocument'
 
 # 3. Build Go Server Binary
 cd backend
-go build -o vnms-server.exe ./cmd/server
+go build -ldflags="-s -w" -o tantranms-server.exe ./cmd/server
 
-# 4. Deploy to Windows Service (VNMSService)
-Stop-Service VNMSService
-Copy-Item vnms-server.exe 'C:\Program Files\TantraNMS\vnms-server.exe' -Force
-Start-Service VNMSService
+# 4. Deploy to Windows Service (TantraNMSService)
+Stop-Service TantraNMSService -ErrorAction SilentlyContinue
+Copy-Item tantranms-server.exe 'C:\Program Files\TantraNMS\tantranms-server.exe' -Force
+Start-Service TantraNMSService
 ```
-
----
-
-## 🛡️ Code Cleanliness & Health Verification
-
-- **Zero Stray Files:** All source code is organized strictly in domain packages (`backend/internal/api/` and `frontend/src/views/`); no temporary or test artifacts in root.
-- **Git Working Tree:** 100% clean repository tracked on `main` branch.
-- **100/100 Enterprise Features In-Place:** All 10 domain suites have dedicated backend controllers and dedicated frontend views.
-- **TantraNMS Windows Service:** `VNMSService` actively running from `C:\Program Files\TantraNMS\vnms-server.exe` on port `8081` with live PostgreSQL 18 connection.
-- **Clean Identity:** 100% native **TantraNMS Enterprise NOC** branding across all routes, UI views, and metadata.
 
 ---
 
@@ -228,11 +190,22 @@ Start-Service VNMSService
 
 | Username | Password | Role |
 | :--- | :--- | :--- |
-| `deepak.sah` | `admin123` | **SuperAdmin** |
 | `admin` | `admin123` | **SuperAdmin** |
 | `operator` | `operator123` | **Operator** |
+
+> **Security Reminder:** Change all default passwords and set a strong `JWT_SECRET` in `config.env` immediately after first login.
+
+---
+
+## 🤝 Contributing
+
+Contributions from network engineers, developers, and community users are warmly welcome!
+- Read **[CONTRIBUTING.md](CONTRIBUTING.md)** to get started.
+- Report bugs or suggest features via [GitHub Issues](https://github.com/Deepakksah/TantraNMS/issues).
+- Submit Pull Requests for features, fixes, vendor MIBs, or documentation.
 
 ---
 
 ## 📄 License
-This project is licensed under the MIT License.
+
+This project is licensed under the [MIT License](LICENSE).

@@ -220,7 +220,7 @@
   <!-- Header Banner -->
   <div class="header-banner">
     <div>
-      <div class="brand-title">VERACITY NETWORK MANAGEMENT SYSTEM (TantraNMS)</div>
+      <div class="brand-title">TantraNMS ENTERPRISE NOC</div>
       <div class="brand-subtitle">Comprehensive 20-Condition Diagnostic Guide: Missing Telemetry & Polling Failures</div>
     </div>
     <div class="meta-badge">
@@ -473,10 +473,10 @@ sudo chronyc makestep</pre>
     <li><strong>Resolution:</strong> Renew expired certificates and ensure modern TLS 1.2+ cipher support.</li>
   </ul>
 
-  <h3>Condition 7.1: <code>VNMSService</code> Inactive or Terminated</h3>
+  <h3>Condition 7.1: <code>TantraNMSService</code> Inactive or Terminated</h3>
   <ul>
     <li><strong>Resolution Command (Windows PowerShell):</strong>
-      <pre>Get-Service -Name VNMSService | Restart-Service</pre>
+      <pre>Get-Service -Name TantraNMSService | Restart-Service</pre>
     </li>
   </ul>
 
@@ -630,9 +630,9 @@ sudo chronyc makestep</pre>
       <tr>
         <td><strong>19</strong></td>
         <td><strong>Web UI Unreachable</strong></td>
-        <td><code>VNMSService</code> process crashed</td>
+        <td><code>TantraNMSService</code> process crashed</td>
         <td>App</td>
-        <td><code>Restart-Service -Name VNMSService</code></td>
+        <td><code>Restart-Service -Name TantraNMSService</code></td>
       </tr>
       <tr>
         <td><strong>20</strong></td>

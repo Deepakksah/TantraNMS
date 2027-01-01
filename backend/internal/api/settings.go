@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 	"time"
-	"v-nms/internal/alerts"
+	"tantranms/internal/alerts"
 
 	"github.com/gin-gonic/gin"
 )

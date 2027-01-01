@@ -22,7 +22,7 @@ flowchart TD
     CheckSNMP -- "NO (Timeout / Silent Drop)" --> L5["SNMP / MTU / ACL Failure:<br/>Community String, Allowed Hosts ACL, High CPU, or Packet Frag Drop"]
     CheckSNMP -- "YES" --> CheckDB{"Is Data Stored & Displayed in Dashboard?"}
     
-    CheckDB -- "NO" --> L6["Pipeline / Database Issue:<br/>VNMSService Halted, Clock Skew, or PostgreSQL Connection Exhaustion"]
+    CheckDB -- "NO" --> L6["Pipeline / Database Issue:<br/>TantraNMSService Halted, Clock Skew, or PostgreSQL Connection Exhaustion"]
     CheckDB -- "YES" --> AllOK(["System 100% Healthy & Operational!"])
 ```
 
@@ -310,11 +310,11 @@ flowchart TD
 
 ## 8. Category 7: TantraNMS Engine & Pipeline Infrastructure Health
 
-### Condition 7.1: `VNMSService` Process Inactive or Terminated
+### Condition 7.1: `TantraNMSService` Process Inactive or Terminated
 * **Symptom:** The web browser displays `ERR_CONNECTION_REFUSED` when accessing `http://172.168.1.14:8081`.
 * **Resolution:**
   ```powershell
-  Get-Service -Name VNMSService | Restart-Service
+  Get-Service -Name TantraNMSService | Restart-Service
   ```
 
 ---
@@ -350,7 +350,7 @@ flowchart TD
 | **16** | **Services Crash Randomly** | Disk partition full (100% usage) | L7 | Check `df -h /` and purge old logs |
 | **17** | **Timestamp / Chart Gaps** | NTP clock drift exceeding 300 seconds | L7 | `w32tm /resync` / `chronyc makestep` |
 | **18** | **HTTPS / Cockpit Fails** | TLS cipher / expired SSL certificate | L7 | Verify TLS 1.2+ and certificate validity |
-| **19** | **Web UI Unreachable** | `VNMSService` process crashed | App | `Restart-Service -Name VNMSService` |
+| **19** | **Web UI Unreachable** | `TantraNMSService` process crashed | App | `Restart-Service -Name TantraNMSService` |
 | **20** | **DB Ingestion Halts** | PostgreSQL connection pool exhausted | DB | Set `max_connections = 250` in postgresql.conf |
 
 ---

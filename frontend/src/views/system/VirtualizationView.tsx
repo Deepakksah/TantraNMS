@@ -44,7 +44,7 @@ export interface MonitoredProcess {
 }
 
 const DEFAULT_PROCESSES: MonitoredProcess[] = [
-  { id: 1, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 1824, processName: 'vnms-server.exe', descr: 'TantraNMS Gateway Core Service', protocol: 'Windows SCM', cpuPercent: 1.1, memoryMb: 38, user: 'NT AUTHORITY\\SYSTEM', status: 'RUNNING' },
+  { id: 1, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 1824, processName: 'tantranms-server.exe', descr: 'TantraNMS Gateway Core Service', protocol: 'Windows SCM', cpuPercent: 1.1, memoryMb: 38, user: 'NT AUTHORITY\\SYSTEM', status: 'RUNNING' },
   { id: 2, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 3248, processName: 'postgres.exe', descr: 'PostgreSQL Database Engine', protocol: 'Windows Service (Port 5432)', cpuPercent: 1.8, memoryMb: 94, user: 'postgres', status: 'RUNNING' },
   { id: 3, deviceHostname: 'WIN-0KBJVAPST46 (172.168.1.14)', osType: 'windows', pid: 2450, processName: 'MSSQLSERVER', descr: 'Microsoft SQL Server Database Instance', protocol: 'WMI (Win32_Service)', cpuPercent: 2.3, memoryMb: 256, user: 'NT SERVICE\\MSSQLSERVER', status: 'RUNNING' },
   { id: 4, deviceHostname: 'linux-node-17 (172.168.1.17)', osType: 'linux', pid: 842, processName: 'dockerd', descr: 'Docker Engine Container Runtime', protocol: 'Systemd (systemctl)', cpuPercent: 0.9, memoryMb: 68, user: 'root', status: 'RUNNING' },
@@ -82,7 +82,7 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
   // Persisted state for Monitored Windows & Linux Services / Daemons
   const [processes, setProcesses] = useState<MonitoredProcess[]>(() => {
     try {
-      const saved = localStorage.getItem('vnms_monitored_services');
+      const saved = localStorage.getItem('tantranms_monitored_services');
       if (saved) return JSON.parse(saved);
     } catch {}
     return DEFAULT_PROCESSES;

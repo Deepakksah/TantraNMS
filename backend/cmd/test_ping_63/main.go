@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	"time"
-	"v-nms/internal/ping"
+	"tantranms/internal/ping"
 )
 
 func main() {

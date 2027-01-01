@@ -20,7 +20,7 @@ func newProxy(target string) *httputil.ReverseProxy {
 }
 
 func main() {
-	vnmsProxy := newProxy("http://127.0.0.1:8081")
+	tantraProxy := newProxy("http://127.0.0.1:8081")
 	prtgProxy := newProxy("http://127.0.0.1:8085")
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -31,8 +31,8 @@ func main() {
 		}
 		switch host {
 		case "tantranms-dashboard.com", "www.tantranms-dashboard.com",
-			"tantranms-dashboard.com", "tantranms.com", "www.tantranms.com":
-			vnmsProxy.ServeHTTP(w, r)
+			"tantranms.com", "www.tantranms.com":
+			tantraProxy.ServeHTTP(w, r)
 		default:
 			prtgProxy.ServeHTTP(w, r)
 		}

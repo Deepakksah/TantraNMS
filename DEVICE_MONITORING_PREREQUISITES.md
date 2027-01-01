@@ -139,7 +139,7 @@ In privileged EXEC mode (`config t`):
 ```text
 snmp-server community public RO
 snmp-server location Datacenter-Rack
-snmp-server contact noc@veracity.com
+snmp-server contact noc@example.com
 snmp-server host 172.168.1.11 version 2c public
 ```
 

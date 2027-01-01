@@ -1,8 +1,8 @@
 package api
 
 import (
-	"v-nms/internal/auth"
-	"v-nms/internal/web"
+	"tantranms/internal/auth"
+	"tantranms/internal/web"
 
 	"github.com/gin-gonic/gin"
 )

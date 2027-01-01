@@ -3,16 +3,22 @@ package auth
 import (
 	"errors"
 	"net/http"
+	"os"
 	"strings"
 	"time"
-	"v-nms/internal/models"
+	"tantranms/internal/models"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
-var jwtSecret = []byte("vnms-enterprise-supersecret-jwt-key-2026")
+var jwtSecret = func() []byte {
+	if s := os.Getenv("JWT_SECRET"); s != "" {
+		return []byte(s)
+	}
+	return []byte("tantranms-enterprise-supersecret-jwt-key-2026")
+}()
 
 // Claims represents the JWT payload structure
 type Claims struct {

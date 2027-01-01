@@ -27,9 +27,9 @@ $backendDir = Join-Path $root "backend"
 
 # 2. Start Backend
 Write-Host "`n[2/3] Starting Go Backend Server on http://127.0.0.1:8081 ..." -ForegroundColor Cyan
-$backendExe = Join-Path $backendDir "vnms-server.exe"
+$backendExe = Join-Path $backendDir "tantranms-server.exe"
 if (Test-Path $backendExe) {
-    Start-Process cmd -ArgumentList "/k cd /d `"$backendDir`" && vnms-server.exe"
+    Start-Process cmd -ArgumentList "/k cd /d `"$backendDir`" && tantranms-server.exe"
 } else {
     Start-Process cmd -ArgumentList "/k cd /d `"$backendDir`" && go run ./cmd/server"
 }
@@ -46,7 +46,7 @@ Write-Host " API Server:        http://127.0.0.1:8081" -ForegroundColor White
 Write-Host " Web Dashboard:     http://localhost:5173" -ForegroundColor White
 Write-Host ""
 Write-Host " Default Credentials:" -ForegroundColor Yellow
-Write-Host "   SuperAdmin:      deepak.sah / admin123" -ForegroundColor Yellow
+Write-Host "   SuperAdmin:      admin      / admin123" -ForegroundColor Yellow
 Write-Host "   Operator:        operator   / operator123" -ForegroundColor Yellow
 Write-Host "=====================================================================" -ForegroundColor Green
 

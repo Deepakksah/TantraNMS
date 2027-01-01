@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"v-nms/internal/database"
+	"tantranms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )

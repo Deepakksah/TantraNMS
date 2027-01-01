@@ -8,7 +8,7 @@ class SoundAlertManager {
 
   constructor() {
     // Check saved operator preference; default to enabled (unmuted)
-    const saved = localStorage.getItem('vnms_audio_muted');
+    const saved = localStorage.getItem('tantranms_audio_muted');
     this.isMuted = saved === 'true';
   }
 
@@ -32,7 +32,7 @@ class SoundAlertManager {
 
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
-    localStorage.setItem('vnms_audio_muted', muted ? 'true' : 'false');
+    localStorage.setItem('tantranms_audio_muted', muted ? 'true' : 'false');
     if (!muted) {
       // Play a brief pleasant test ping on unmute
       this.playTestBeep();

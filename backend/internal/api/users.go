@@ -3,9 +3,9 @@ package api
 import (
 	"net/http"
 	"strconv"
-	"v-nms/internal/auth"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
+	"tantranms/internal/auth"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
 
 	"github.com/gin-gonic/gin"
 )

@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
-	"v-nms/internal/models"
+	"tantranms/internal/models"
 
 	"github.com/gosnmp/gosnmp"
 )

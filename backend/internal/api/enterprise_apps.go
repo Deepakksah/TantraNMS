@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"v-nms/internal/database"
-	"v-nms/internal/models"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
 
 	"github.com/gin-gonic/gin"
 )

@@ -3,10 +3,10 @@ package poller
 import (
 	"log"
 	"time"
-	"v-nms/internal/alerts"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
-	"v-nms/internal/ping"
+	"tantranms/internal/alerts"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
+	"tantranms/internal/ping"
 )
 
 // StartBackgroundPoller runs continuous polling routines across all registered devices

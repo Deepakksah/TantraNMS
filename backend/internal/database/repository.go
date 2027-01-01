@@ -7,7 +7,7 @@ import (
 	"math"
 	"strings"
 	"time"
-	"v-nms/internal/models"
+	"tantranms/internal/models"
 
 	"golang.org/x/crypto/bcrypt"
 )

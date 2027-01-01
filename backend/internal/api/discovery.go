@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"v-nms/internal/database"
-	"v-nms/internal/scanner"
+	"tantranms/internal/database"
+	"tantranms/internal/scanner"
 
 	"github.com/gin-gonic/gin"
 )

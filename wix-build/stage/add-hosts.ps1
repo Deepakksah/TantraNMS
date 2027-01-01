@@ -15,9 +15,9 @@ if ($current -notmatch "TantraNMS-Dashboard") {
 }
 ipconfig /flushdns | Out-Null
 
-# Ensure VNMSProxy scheduled task exists without duplicate service creation
-$taskName = "VNMSProxy"
-$proxyExe = "C:\Program Files\TantraNMS\vnms-proxy.exe"
+# Ensure TantraNMSProxy scheduled task exists without duplicate service creation
+$taskName = "TantraNMSProxy"
+$proxyExe = "C:\Program Files\TantraNMS\tantranms-proxy.exe"
 if (Test-Path $proxyExe) {
     $existingTask = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
     if (-not $existingTask) {

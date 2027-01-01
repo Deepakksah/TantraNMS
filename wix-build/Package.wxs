@@ -2,46 +2,46 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
      xmlns:firewall="http://wixtoolset.org/schemas/v4/wxs/firewall">
 
-  <Package Name="Veracity Network Management System (V-NMS) v2.0.1"
-           Manufacturer="Veracity Systems"
-           Version="2.0.1.0"
+  <Package Name="TantraNMS Enterprise NOC v2.1.0"
+           Manufacturer="TantraNMS"
+           Version="2.1.0.0"
            UpgradeCode="B68146F2-0C81-4229-BA68-809A7DF3E7C9"
            Scope="perMachine">
-           
+
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="V-NMS">
+      <Directory Id="INSTALLFOLDER" Name="TantraNMS">
         <Component Id="MainExecutable" Guid="98C68631-E082-4EAA-B549-F02A0B71E1A1">
-          <File Id="VnmsServerExe" Source="payload\vnms-server.exe" KeyPath="yes" />
-          
-          <ServiceInstall Id="VNMSServiceInstall"
-                          Name="VNMSService"
-                          DisplayName="Veracity Network Management System (V-NMS)"
+          <File Id="TantraNmsServerExe" Source="payload\tantranms-server.exe" KeyPath="yes" />
+
+          <ServiceInstall Id="TantraNMSServiceInstall"
+                          Name="TantraNMSService"
+                          DisplayName="TantraNMS Enterprise NOC"
                           Description="Enterprise NOC real-time telemetry, SNMP polling, automated subnet discovery, and incident notification engine."
                           Type="ownProcess"
                           Start="auto"
                           ErrorControl="normal" />
-                          
-          <ServiceControl Id="VNMSServiceControl"
-                          Name="VNMSService"
+
+          <ServiceControl Id="TantraNMSServiceControl"
+                          Name="TantraNMSService"
                           Start="install"
                           Stop="both"
                           Remove="uninstall"
                           Wait="no" />
 
           <firewall:FirewallException Id="FW8081"
-                                     Name="V-NMS Enterprise NOC"
-                                     Description="Allow inbound TCP port 8081 for V-NMS NOC Dashboard and API"
+                                     Name="TantraNMS Enterprise NOC"
+                                     Description="Allow inbound TCP port 8081 for TantraNMS NOC Dashboard and API"
                                      Port="8081"
                                      Protocol="tcp"
                                      Scope="any"
                                      IgnoreFailure="yes" />
 
           <firewall:FirewallException Id="FW80"
-                                     Name="V-NMS HTTP Web Gateway"
-                                     Description="Allow inbound TCP port 80 for V-NMS direct browser access"
+                                     Name="TantraNMS HTTP Web Gateway"
+                                     Description="Allow inbound TCP port 80 for TantraNMS direct browser access"
                                      Port="80"
                                      Protocol="tcp"
                                      Scope="any"
@@ -54,22 +54,22 @@
 
         <Component Id="BrandAssets" Guid="3F848B01-44B9-4552-8750-61F78D54A3B4">
           <File Id="AppLogo" Source="payload\Logo.ico" KeyPath="yes" />
-          <File Id="BrandLogo" Source="payload\Veracity_logo.png" />
+          <File Id="BrandLogo" Source="payload\logo.png" />
         </Component>
       </Directory>
     </StandardDirectory>
 
     <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ApplicationProgramsFolder" Name="V-NMS">
+      <Directory Id="ApplicationProgramsFolder" Name="TantraNMS">
         <Component Id="ApplicationShortcut" Guid="C2938814-D442-47C0-896B-D976A70A11F3">
           <Shortcut Id="ApplicationStartMenuShortcut"
-                    Name="V-NMS NOC Dashboard"
-                    Description="Open Veracity Network Management System in browser"
-                    Target="[#VnmsServerExe]"
+                    Name="TantraNMS NOC Dashboard"
+                    Description="Launch TantraNMS Enterprise NOC"
+                    Target="[#TantraNmsServerExe]"
                     WorkingDirectory="INSTALLFOLDER"
                     Icon="AppIcon" />
           <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall" />
-          <RegistryValue Root="HKCU" Key="Software\Veracity\V-NMS" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+          <RegistryValue Root="HKCU" Key="Software\TantraNMS" Name="installed" Type="integer" Value="1" KeyPath="yes" />
         </Component>
       </Directory>
     </StandardDirectory>
@@ -77,26 +77,26 @@
     <StandardDirectory Id="DesktopFolder">
       <Component Id="DesktopShortcutComp" Guid="71B898A1-E72F-43BB-A0D1-1C30E4E77041">
         <Shortcut Id="AppDesktopShortcut"
-                  Name="V-NMS NOC Dashboard"
-                  Description="Open Veracity Network Management System in browser"
-                  Target="[#VnmsServerExe]"
+                  Name="TantraNMS NOC Dashboard"
+                  Description="Launch TantraNMS Enterprise NOC"
+                  Target="[#TantraNmsServerExe]"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="AppIcon" />
-        <RegistryValue Root="HKCU" Key="Software\Veracity\V-NMS" Name="desktop_shortcut" Type="integer" Value="1" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\TantraNMS" Name="desktop_shortcut" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
 
     <Icon Id="AppIcon" SourceFile="payload\Logo.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
-    <Property Id="ARPHELPLINK" Value="http://v-nms.com:8081" />
-    <Property Id="ARPURLINFOABOUT" Value="http://v-nms.com:8081" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Deepakksah/TantraNMS" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Deepakksah/TantraNMS" />
 
     <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
     <WixVariable Id="WixUIBannerBmp" Value="Banner.bmp" />
     <WixVariable Id="WixUIDialogBmp" Value="Dialog.bmp" />
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
 
-    <Feature Id="MainFeature" Title="V-NMS Enterprise Suite" Level="1">
+    <Feature Id="MainFeature" Title="TantraNMS Enterprise NOC" Level="1">
       <ComponentRef Id="MainExecutable" />
       <ComponentRef Id="ConfigFile" />
       <ComponentRef Id="BrandAssets" />

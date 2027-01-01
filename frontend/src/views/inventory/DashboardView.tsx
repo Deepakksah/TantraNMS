@@ -1413,7 +1413,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     Metric_Value: `${t.value} ${t.unit}`,
                     Status: t.device.status ? 'ONLINE' : 'OFFLINE'
                   }))}
-                  filenamePrefix={`vnms_leaderboard_${leaderboardTab}`}
+                  filenamePrefix={`tantranms_leaderboard_${leaderboardTab}`}
                   title={`Top 10 ${leaderboardTab.toUpperCase()}`}
                 />
               </div>

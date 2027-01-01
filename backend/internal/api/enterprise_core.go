@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"time"
-	"v-nms/internal/database"
+	"tantranms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )

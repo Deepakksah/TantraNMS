@@ -8,21 +8,21 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>V-NMS-Enterprise-Setup</AssemblyName>
-    <AssemblyTitle>Veracity Network Management System (V-NMS) Enterprise Setup</AssemblyTitle>
-    <Product>Veracity Network Management System</Product>
-    <Company>Veracity Systems</Company>
-    <AssemblyVersion>2.0.0.0</AssemblyVersion>
-    <FileVersion>2.0.0.0</FileVersion>
-    <Version>2.0.0</Version>
+    <AssemblyName>TantraNMS-Enterprise-Setup</AssemblyName>
+    <AssemblyTitle>TantraNMS Enterprise NOC Setup</AssemblyTitle>
+    <Product>TantraNMS Enterprise NOC</Product>
+    <Company>TantraNMS</Company>
+    <AssemblyVersion>2.1.0.0</AssemblyVersion>
+    <FileVersion>2.1.0.0</FileVersion>
+    <Version>2.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="C:\Users\Administrator\Downloads\postgresql-18.7-1-windows-x64.exe">
       <LogicalName>postgresql-18.7-1-windows-x64.exe</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="..\..\production\V-NMS.msi">
-      <LogicalName>V-NMS.msi</LogicalName>
+    <EmbeddedResource Include="..\..\release\TantraNMS-v2.1.0\TantraNMS-v2.1.0.msi">
+      <LogicalName>TantraNMS.msi</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="app.ico">
       <LogicalName>app.ico</LogicalName>

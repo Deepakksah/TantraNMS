@@ -12,7 +12,7 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
-const ServiceName = "VNMSService"
+const ServiceName = "TantraNMSService"
 const ServiceDisplayName = "TantraNMS"
 const ServiceDescription = "Enterprise NOC real-time telemetry, SNMP polling, automated subnet discovery, and incident notification engine."
 
@@ -33,7 +33,7 @@ func (s *ServiceRunner) Execute(args []string, r <-chan svc.ChangeRequest, chang
 
 	// 3. Immediately report Running to SCM
 	changes <- svc.Status{State: svc.Running, Accepts: cmdsAccepted}
-	log.Println("[Windows Service] VNMSService reported RUNNING to Service Control Manager.")
+	log.Println("[Windows Service] TantraNMSService reported RUNNING to Service Control Manager.")
 
 	// 4. Start the server engine in a goroutine
 	if s.onStart != nil {

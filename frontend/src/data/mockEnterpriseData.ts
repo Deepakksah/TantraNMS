@@ -307,7 +307,7 @@ export const MOCK_VMS: VmRecord[] = [
 ];
 
 export const MOCK_PROCESSES: OsProcessRecord[] = [
-  { id: 1, deviceHostname: 'WIN-TBI5QJB6P82', pid: 1824, processName: 'vnms-server.exe', cpuPercent: 1.2, memoryMb: 42, user: 'Administrator' },
+  { id: 1, deviceHostname: 'WIN-TBI5QJB6P82', pid: 1824, processName: 'tantranms-server.exe', cpuPercent: 1.2, memoryMb: 42, user: 'Administrator' },
   { id: 2, deviceHostname: 'WIN-TBI5QJB6P82', pid: 3248, processName: 'postgres.exe', cpuPercent: 2.4, memoryMb: 128, user: 'postgres' },
   { id: 3, deviceHostname: 'WIN-TBI5QJB6P82', pid: 4892, processName: 'node.exe (Vite)', cpuPercent: 0.8, memoryMb: 85, user: 'Administrator' },
 ];
@@ -354,7 +354,7 @@ export const MOCK_EVENT_LOGS: EventLogRecord[] = [
 ];
 
 export const MOCK_MONITORED_APPS: MonitoredAppRecord[] = [
-  { id: 1, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'PostgreSQL 18 Enterprise', version: '18.7-1', status: 'UP', metrics: { 'Active Conns': 5, 'Port': 5432, 'Database': 'vnms', 'Status': 'Healthy' } },
+  { id: 1, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'PostgreSQL 18 Enterprise', version: '18.7-1', status: 'UP', metrics: { 'Active Conns': 5, 'Port': 5432, 'Database': 'tantranms', 'Status': 'Healthy' } },
   { id: 2, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'TantraNMS Go Core Poller', version: '1.0.0-Go1.27', status: 'UP', metrics: { 'Goroutines': 42, 'Poller Interval': '30s', 'Monitored Hosts': 32 } },
   { id: 3, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'Vite React Dashboard', version: '8.3.5', status: 'UP', metrics: { 'Port': 5173, 'Client Engine': 'React 19 / TypeScript' } },
 ];

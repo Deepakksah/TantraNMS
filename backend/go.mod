@@ -1,4 +1,4 @@
-module v-nms
+module tantranms
 
 go 1.27.0
 

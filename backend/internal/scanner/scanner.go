@@ -15,9 +15,9 @@ import (
 	"strings"
 	"sync"
 	"time"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
-	"v-nms/internal/ping"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
+	"tantranms/internal/ping"
 )
 
 //go:embed oui.txt

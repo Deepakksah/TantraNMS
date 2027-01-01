@@ -29,7 +29,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 }) => {
   const [internalTheme, setInternalTheme] = useState<'light' | 'dark'>(() => {
     try {
-      return (localStorage.getItem('vnms_theme') as 'light' | 'dark') || 'light';
+      return (localStorage.getItem('tantranms_theme') as 'light' | 'dark') || 'light';
     } catch {
       return 'light';
     }
@@ -45,7 +45,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       const next = isDark ? 'light' : 'dark';
       setInternalTheme(next);
       try {
-        localStorage.setItem('vnms_theme', next);
+        localStorage.setItem('tantranms_theme', next);
         document.documentElement.setAttribute('data-theme', next);
       } catch { }
     }

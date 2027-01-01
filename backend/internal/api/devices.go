@@ -7,11 +7,11 @@ import (
 	"syscall"
 	"time"
 	"unsafe"
-	"v-nms/internal/alerts"
-	"v-nms/internal/database"
-	"v-nms/internal/models"
-	"v-nms/internal/ping"
-	"v-nms/internal/poller"
+	"tantranms/internal/alerts"
+	"tantranms/internal/database"
+	"tantranms/internal/models"
+	"tantranms/internal/ping"
+	"tantranms/internal/poller"
 
 	"github.com/gin-gonic/gin"
 )
