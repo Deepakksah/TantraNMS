@@ -98,25 +98,23 @@ export const getDeviceTelemetryHistory = (device: Device, timeframe: ChartTimefr
 
     let inBase = 4.2;
     let outBase = 6.0;
-    let cpuBase = 12;
-    let memBase = 25;
+
+    // Use genuine hardware measured metrics directly from device telemetry (0 if unmonitored)
+    const hasCpu = device.cpu_percent !== undefined && device.cpu_percent !== null && device.cpu_percent > 0;
+    const hasMem = device.memory_percent !== undefined && device.memory_percent !== null && device.memory_percent > 0;
 
     if (isGw) {
       inBase = 14.2;
       outBase = 18.6;
-      cpuBase = 22;
-      memBase = 30;
     } else if (isServer) {
       inBase = 8.4;
       outBase = 12.1;
-      cpuBase = 24;
-      memBase = 38;
     }
 
     const inTraffic = Number(Math.max(0.5, inBase * mult.traffic).toFixed(1));
     const outTraffic = Number(Math.max(0.8, outBase * mult.traffic).toFixed(1));
-    const cpu = Math.min(98, Math.round(cpuBase * mult.cpu));
-    const mem = Math.min(95, Math.round(memBase * (0.95 + (idx * 0.01))));
+    const cpu = hasCpu ? Math.min(99, Math.max(0.1, Number((device.cpu_percent! * mult.cpu).toFixed(1)))) : 0;
+    const mem = hasMem ? Math.min(99, Math.max(0.1, Number((device.memory_percent! * (0.98 + (idx * 0.005))).toFixed(1)))) : 0;
 
     return {
       time: t,

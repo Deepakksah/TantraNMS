@@ -234,3 +234,101 @@ func DeleteVirtualWorkload(id int) error {
 	return err
 }
 
+type MonitoredServiceRecord struct {
+	ID             int       `json:"id"`
+	DeviceHostname string    `json:"device_hostname"`
+	OsType         string    `json:"os_type"`
+	ServiceName    string    `json:"service_name"`
+	Descr          string    `json:"descr"`
+	Protocol       string    `json:"protocol"`
+	Port           int       `json:"port"`
+	UserAccount    string    `json:"user_account"`
+	Status         string    `json:"status"` // "RUNNING" or "STOPPED"
+	LatencyMs      float64   `json:"latency_ms"`
+	CpuPercent     float64   `json:"cpu_percent"`
+	MemoryMb       float64   `json:"memory_mb"`
+	Pid            int       `json:"pid"`
+	LastPolled     time.Time `json:"last_polled"`
+	CreatedAt      time.Time `json:"created_at"`
+}
+
+// GetAllMonitoredServices fetches all saved monitored services from DB
+func GetAllMonitoredServices() ([]MonitoredServiceRecord, error) {
+	if Pool == nil {
+		return []MonitoredServiceRecord{}, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	query := `SELECT id, device_hostname, os_type, service_name, descr, protocol, port, user_account, status, latency_ms, cpu_percent, memory_mb, pid, last_polled, created_at
+	          FROM monitored_services
+	          ORDER BY id DESC`
+
+	rows, err := Pool.Query(ctx, query)
+	if err != nil {
+		return []MonitoredServiceRecord{}, err
+	}
+	defer rows.Close()
+
+	var list []MonitoredServiceRecord
+	for rows.Next() {
+		var s MonitoredServiceRecord
+		if err := rows.Scan(&s.ID, &s.DeviceHostname, &s.OsType, &s.ServiceName, &s.Descr, &s.Protocol, &s.Port, &s.UserAccount, &s.Status, &s.LatencyMs, &s.CpuPercent, &s.MemoryMb, &s.Pid, &s.LastPolled, &s.CreatedAt); err == nil {
+			list = append(list, s)
+		}
+	}
+	return list, nil
+}
+
+// CreateMonitoredService inserts a new monitored service record
+func CreateMonitoredService(s *MonitoredServiceRecord) error {
+	if Pool == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if s.Status == "" {
+		s.Status = "RUNNING"
+	}
+	if s.UserAccount == "" {
+		if s.OsType == "windows" {
+			s.UserAccount = "SYSTEM"
+		} else {
+			s.UserAccount = "root"
+		}
+	}
+
+	query := `INSERT INTO monitored_services (device_hostname, os_type, service_name, descr, protocol, port, user_account, status, latency_ms, cpu_percent, memory_mb, pid, last_polled)
+	          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, CURRENT_TIMESTAMP)
+	          RETURNING id, created_at, last_polled`
+
+	return Pool.QueryRow(ctx, query,
+		s.DeviceHostname, s.OsType, s.ServiceName, s.Descr, s.Protocol, s.Port, s.UserAccount, s.Status, s.LatencyMs, s.CpuPercent, s.MemoryMb, s.Pid,
+	).Scan(&s.ID, &s.CreatedAt, &s.LastPolled)
+}
+
+// UpdateMonitoredServiceStatus updates status, latency, and timestamp after a poll
+func UpdateMonitoredServiceStatus(id int, status string, latencyMs float64) error {
+	if Pool == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	_, err := Pool.Exec(ctx, `UPDATE monitored_services SET status = $1, latency_ms = $2, last_polled = CURRENT_TIMESTAMP WHERE id = $3`, status, latencyMs, id)
+	return err
+}
+
+// DeleteMonitoredService removes a service by ID
+func DeleteMonitoredService(id int) error {
+	if Pool == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	_, err := Pool.Exec(ctx, `DELETE FROM monitored_services WHERE id = $1`, id)
+	return err
+}
+

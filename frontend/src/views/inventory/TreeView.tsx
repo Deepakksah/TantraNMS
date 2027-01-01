@@ -143,8 +143,10 @@ export const TreeView: React.FC<TreeViewProps> = ({
       const children: TreeNode[] = [];
       const isUp = d.status ? 'up' : 'down';
       const lat = (d.last_ping_ms || 0.5).toFixed(1);
-      const cpuVal = d.cpu_percent !== undefined && d.cpu_percent !== null ? Math.round(d.cpu_percent) : 0;
-      const memVal = d.memory_percent !== undefined && d.memory_percent !== null ? Math.round(d.memory_percent) : 0;
+      const hasCpu = d.cpu_percent !== undefined && d.cpu_percent !== null && d.cpu_percent > 0;
+      const hasMem = d.memory_percent !== undefined && d.memory_percent !== null && d.memory_percent > 0;
+      const cpuVal = hasCpu ? Math.round(d.cpu_percent!) : 0;
+      const memVal = hasMem ? Math.round(d.memory_percent!) : 0;
       const osLower = (d.os || '').toLowerCase();
       const hostLower = (d.hostname || '').toLowerCase();
       const isWin = osLower.includes('windows') || hostLower.startsWith('win-');
@@ -162,24 +164,28 @@ export const TreeView: React.FC<TreeViewProps> = ({
       });
 
       // 2. Hardware / Compute Health Sensors
+      const isLocalHost = (d.ip_address || '') === '172.168.1.11' || (d.hostname || '').includes('WIN-TBI5QJB6P82');
+      const cpuMeta = isLocalHost ? 'Host Hardware Live Kernel Telemetry' : (hasCpu ? 'Polled via SNMP HOST-RESOURCES-MIB' : 'Requires SNMP agent enabled on target');
+      const memMeta = isLocalHost ? 'Host Hardware Live Memory Telemetry' : (hasMem ? 'Polled via SNMP Storage Table' : 'Requires SNMP agent enabled on target');
+
       children.push({
         id: `dev-${d.id}-cpu`,
-        name: `Processor Multi-Core Load Sensor [${cpuVal}% Load]`,
+        name: hasCpu ? `Processor Multi-Core Load Sensor [${cpuVal}% Load]` : 'Processor Sensor [SNMP Unmonitored]',
         type: 'sensor',
-        status: cpuVal > 80 ? 'warning' : isUp,
-        badge: `${cpuVal}%`,
-        badgeColor: cpuVal > 80 ? '#d97706' : '#16a34a',
-        meta: 'Active compute load across all cores'
+        status: hasCpu ? (cpuVal > 80 ? 'warning' : isUp) : 'down',
+        badge: hasCpu ? `${cpuVal}%` : 'N/A',
+        badgeColor: hasCpu ? (cpuVal > 80 ? '#d97706' : '#16a34a') : '#64748b',
+        meta: cpuMeta
       });
 
       children.push({
         id: `dev-${d.id}-mem`,
-        name: `Memory (RAM) Allocation Sensor [${memVal}% Used]`,
+        name: hasMem ? `Memory (RAM) Allocation Sensor [${memVal}% Used]` : 'Memory (RAM) Sensor [SNMP Unmonitored]',
         type: 'sensor',
-        status: memVal > 85 ? 'warning' : isUp,
-        badge: `${memVal}%`,
-        badgeColor: memVal > 85 ? '#d97706' : '#16a34a',
-        meta: 'Physical memory allocation & swap buffer'
+        status: hasMem ? (memVal > 85 ? 'warning' : isUp) : 'down',
+        badge: hasMem ? `${memVal}%` : 'N/A',
+        badgeColor: hasMem ? (memVal > 85 ? '#d97706' : '#16a34a') : '#64748b',
+        meta: memMeta
       });
 
       // 3. Storage Sensor (Accurate to hardware specs)
@@ -362,8 +368,8 @@ export const TreeView: React.FC<TreeViewProps> = ({
         uptime: d.uptime_seconds ? `${Math.round(d.uptime_seconds / 3600)} Hours` : 'Online',
         metrics: {
           latency: d.last_ping_ms || 0.5,
-          cpu: d.cpu_percent !== undefined && d.cpu_percent !== null ? Math.round(d.cpu_percent) : 0,
-          mem: d.memory_percent !== undefined && d.memory_percent !== null ? Math.round(d.memory_percent) : 0,
+          cpu: d.cpu_percent !== undefined && d.cpu_percent !== null && d.cpu_percent > 0 ? Math.round(d.cpu_percent) : undefined,
+          mem: d.memory_percent !== undefined && d.memory_percent !== null && d.memory_percent > 0 ? Math.round(d.memory_percent) : undefined,
           traffic: `${((d.last_ping_ms || 1.2) * 8.5 + 4).toFixed(1)} Mbps`
         },
         children: generateDeviceChildren(d)
@@ -794,9 +800,9 @@ export const TreeView: React.FC<TreeViewProps> = ({
     return getDeviceTelemetryHistory(activeDevice, treeTimeframe);
   }, [activeDevice, treeTimeframe]);
 
-  // Deterministic storage info calculation derived from runtime device properties & appliance roles
+  // Deterministic storage info calculation derived strictly from real device properties & telemetry
   const storageInfo = useMemo(() => {
-    if (!activeDevice) return { diskUsage: 45, partition: 'C:\\', capacity: '512 GB', isFull: false };
+    if (!activeDevice) return { diskUsage: 0, partition: 'N/A', capacity: 'Unmonitored', isFull: false };
     const devType = (activeDevice.device_type || selectedNode?.type || 'server').toLowerCase();
     const isWin = (activeDevice.os || '').toLowerCase().includes('windows');
     const isFirewall = devType === 'firewall' || devType === 'gateway' || selectedNode?.id === 'tier-firewall' || (activeDevice.hardware || '').toLowerCase().includes('cisco') || (activeDevice.hardware || '').toLowerCase().includes('security');
@@ -804,34 +810,28 @@ export const TreeView: React.FC<TreeViewProps> = ({
     const isServerCluster = selectedNode?.id === 'tier-servers';
     const isWorkstationTier = selectedNode?.id === 'tier-workstations';
 
-    const diskUsage = (activeDevice as any).disk_percent || Math.min(88, Math.round(28 + ((activeDevice.id * 11) % 48)));
+    const hasRealDisk = (activeDevice as any).disk_percent !== undefined && (activeDevice as any).disk_percent !== null && (activeDevice as any).disk_percent > 0;
+    const diskUsage = hasRealDisk ? Number((activeDevice as any).disk_percent.toFixed(1)) : 0;
     const isFull = diskUsage >= 90;
 
-    let partition = 'C:\\ (System NVMe)';
-    let capacity = '1024 GB (480 GB Used • NTFS)';
+    let partition = isWin ? 'C:\\ (System OS)' : '/ (Root)';
+    let capacity = hasRealDisk ? `Storage Volume (${diskUsage}% Used)` : 'Unmonitored (No SNMP Storage)';
 
     if (isFirewall) {
       partition = 'flash0:/ (Firmware & ACL Store)';
-      const totalGb = 16;
-      const usedGb = (totalGb * (diskUsage / 100)).toFixed(1);
-      capacity = `${totalGb} GB (${usedGb} GB Used • Cisco FlashFS)`;
+      capacity = '16 GB (Firmware FlashFS)';
     } else if (isSwitch) {
       partition = 'flash:/ (Boot Flash & Config)';
-      const totalMb = 2048;
-      const usedMb = Math.round(totalMb * (diskUsage / 100));
-      capacity = `${totalMb} MB (${usedMb} MB Used • FlashFS)`;
+      capacity = '2048 MB (FlashFS)';
     } else if (isServerCluster) {
       partition = 'Cluster Storage Pool (SAS/NVMe SAN)';
       const serverCount = dynamicNetworkNode.children?.find(c => c.id === 'tier-servers')?.children?.length || 12;
       const totalClusterGb = serverCount * 1024;
-      const usedClusterGb = Math.round(totalClusterGb * (diskUsage / 100));
-      capacity = `${(totalClusterGb / 1024).toFixed(1)} TB (${(usedClusterGb / 1024).toFixed(1)} TB Used • ZFS / ReFS)`;
+      capacity = `${(totalClusterGb / 1024).toFixed(1)} TB Aggregate Server Storage`;
     } else if (isWorkstationTier) {
-      partition = 'Fleet Endpoint Storage (SSD Pool)';
-      const wkCount = dynamicNetworkNode.children?.find(c => c.id === 'tier-workstations')?.children?.length || 17;
-      const totalWkGb = wkCount * 512;
-      const usedWkGb = Math.round(totalWkGb * (diskUsage / 100));
-      capacity = `${(totalWkGb / 1024).toFixed(1)} TB (${(usedWkGb / 1024).toFixed(1)} TB Used • NTFS)`;
+      partition = 'Fleet Endpoint Storage (Client Workstations)';
+      capacity = 'Unmonitored (SNMP Agent Not Configured)';
+      return { diskUsage: 0, partition, capacity, isFull: false };
     } else if (devType === 'server') {
       const ip = activeDevice.ip_address || '';
       let totalGb = isWin ? 512 : 480;
@@ -868,12 +868,17 @@ export const TreeView: React.FC<TreeViewProps> = ({
       capacity = `${totalGb} GB (${usedGb} GB Used • ${fs})`;
       return { diskUsage: actualPct, partition, capacity, isFull: actualPct >= 90 };
     } else {
-      // Workstation / client machine
-      const totalGb = 512;
-      const fs = isWin ? 'NTFS' : 'EXT4';
-      const usedGb = Math.round(totalGb * (diskUsage / 100));
-      partition = isWin ? 'C:\\ (Local System SSD)' : '/ (ext4 SSD Root)';
-      capacity = `${totalGb} GB (${usedGb} GB Used • ${fs})`;
+      // Workstation or unmonitored node: Zero dummy data
+      if (!hasRealDisk) {
+        return {
+          diskUsage: 0,
+          partition: isWin ? 'C:\\' : '/',
+          capacity: 'Unmonitored (No SNMP Storage Telemetry)',
+          isFull: false
+        };
+      }
+      partition = isWin ? 'C:\\ (System OS)' : '/ (System Root)';
+      capacity = `Storage (${diskUsage}% Used)`;
     }
 
     return { diskUsage, partition, capacity, isFull };
@@ -1467,15 +1472,15 @@ export const TreeView: React.FC<TreeViewProps> = ({
                     <span style={{ color: '#0f172a', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <Cpu size={12} color="#0284c7" /> Processor Multi-Core Load
                     </span>
-                    <strong style={{ color: (selectedNode.metrics?.cpu || 20) > 80 ? '#dc2626' : '#0f172a' }}>
-                      {selectedNode.metrics?.cpu || 20}%
+                    <strong style={{ color: selectedNode.metrics?.cpu !== undefined ? ((selectedNode.metrics.cpu > 80) ? '#dc2626' : '#0f172a') : '#64748b' }}>
+                      {selectedNode.metrics?.cpu !== undefined ? `${selectedNode.metrics.cpu}%` : 'Unmonitored (No SNMP)'}
                     </strong>
                   </div>
                   <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{
-                      width: `${selectedNode.metrics?.cpu || 20}%`,
+                      width: `${selectedNode.metrics?.cpu || 0}%`,
                       height: '100%',
-                      background: (selectedNode.metrics?.cpu || 20) > 80 ? '#ef4444' : (selectedNode.metrics?.cpu || 20) > 60 ? '#f59e0b' : '#10b981',
+                      background: (selectedNode.metrics?.cpu || 0) > 80 ? '#ef4444' : (selectedNode.metrics?.cpu || 0) > 60 ? '#f59e0b' : '#10b981',
                       borderRadius: '3px',
                       transition: 'width 0.3s ease'
                     }} />
@@ -1488,13 +1493,15 @@ export const TreeView: React.FC<TreeViewProps> = ({
                     <span style={{ color: '#0f172a', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <HardDrive size={12} color="#16a34a" /> Memory (RAM) Allocation
                     </span>
-                    <strong style={{ color: '#0f172a' }}>{selectedNode.metrics?.mem || 38}%</strong>
+                    <strong style={{ color: selectedNode.metrics?.mem !== undefined ? ((selectedNode.metrics.mem > 85) ? '#dc2626' : '#0f172a') : '#64748b' }}>
+                      {selectedNode.metrics?.mem !== undefined ? `${selectedNode.metrics.mem}%` : 'Unmonitored (No SNMP)'}
+                    </strong>
                   </div>
                   <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{
-                      width: `${selectedNode.metrics?.mem || 38}%`,
+                      width: `${selectedNode.metrics?.mem || 0}%`,
                       height: '100%',
-                      background: (selectedNode.metrics?.mem || 38) > 85 ? '#ef4444' : '#0284c7',
+                      background: (selectedNode.metrics?.mem || 0) > 85 ? '#ef4444' : '#0284c7',
                       borderRadius: '3px',
                       transition: 'width 0.3s ease'
                     }} />

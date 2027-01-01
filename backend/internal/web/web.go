@@ -57,6 +57,9 @@ func RegisterWebRoutes(r *gin.Engine) {
 
 		// Fallback to index.html for SPA client-side routes
 		if len(indexHTML) > 0 {
+			c.Header("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0")
+			c.Header("Pragma", "no-cache")
+			c.Header("Expires", "0")
 			c.Data(http.StatusOK, "text/html; charset=utf-8", indexHTML)
 			return
 		}

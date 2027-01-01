@@ -136,6 +136,32 @@ frontend/src/
 
 ---
 
+## 📡 Device Monitoring Prerequisites & Real Telemetry Standards
+
+> [!IMPORTANT]
+> **Zero Dummy Data Standard**: V-NMS guarantees 100% genuine hardware telemetry measurements. All synthetic, hardcoded, or random fallback metrics have been eliminated. If a remote server does not have SNMP enabled or is unmonitored, it will truthfully display `--` until configured.
+
+For comprehensive step-by-step setup commands across Windows, Linux, and Network Switches, see:
+👉 **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)**
+
+### Quick Prerequisites Summary:
+- **Local Host (`172.168.1.11`)**: Direct Windows Kernel APIs (`GetSystemTimes`, `GlobalMemoryStatusEx`, `GetDiskFreeSpaceExW`). Zero configuration required.
+- **Remote Windows Servers (`.12`, `.13`, `.14`, `.15`, `.16`, `.22`)**: 
+  - Install Windows Feature `SNMP-Service` (`Install-WindowsFeature SNMP-Service -IncludeManagementTools`)
+  - Community String: `public` (READ ONLY) in Registry `HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities`
+  - Allow V-NMS Host IP `172.168.1.11` in `PermittedManagers`
+  - Allow Inbound UDP Port `161` in Windows Firewall
+  - Set SNMP Service to Automatic & Running
+- **Remote Linux Nodes (`.17`, `.18`, `.19`, `.20`, `.21`)**:
+  - Install `snmpd` (`yum install -y net-snmp` or `apt-get install -y snmpd`)
+  - Set `rocommunity public 172.168.1.0/24` in `/etc/snmp/snmpd.conf`
+  - Allow Inbound UDP Port `161` in Firewall
+  - Enable and restart service: `systemctl enable snmpd && systemctl restart snmpd`
+- **Network Switches / Firewalls**:
+  - Enable SNMP v2c agent with community string `public` (Read-Only) and permit V-NMS server IP `172.168.1.11`.
+
+---
+
 ## 🚀 Getting Started
 
 ### 1. Prerequisites

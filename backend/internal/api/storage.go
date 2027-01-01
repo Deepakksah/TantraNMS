@@ -205,23 +205,23 @@ func HandleGetAllStorage(c *gin.Context) {
 			continue
 		}
 
-		// Workstations or generic servers
-		if d.DeviceType == "workstation" || d.DeviceType == "server" {
+		// For any other device, only return storage if real disk telemetry was polled via SNMP
+		if d.DiskPercent != nil && *d.DiskPercent > 0 {
 			isWindows := strings.Contains(strings.ToLower(d.OS), "windows")
 			mountOS := "/ (Root)"
-			labelOS := "System NVMe Root"
+			labelOS := "Root Filesystem"
 			fsOS := "ext4"
-			total := 256.0
 			if isWindows {
 				mountOS = "C:\\"
-				labelOS = "System OS (NVMe)"
+				labelOS = "Local Disk (OS)"
 				fsOS = "NTFS"
-				total = 512.0
 			}
 
-			usedPct := 25.0 + float64((d.ID*11)%45)
-			used := total * (usedPct / 100.0)
-			free := total - used
+			usedPct := *d.DiskPercent
+			status := "Healthy"
+			if usedPct > 85.0 {
+				status = "Warning"
+			}
 
 			volumes = append(volumes, StorageVolume{
 				ID:             volID,
@@ -231,48 +231,15 @@ func HandleGetAllStorage(c *gin.Context) {
 				MountPoint:     mountOS,
 				VolumeLabel:    labelOS,
 				FileSystem:     fsOS,
-				TotalGB:        total,
-				UsedGB:         float64(int(used*10)) / 10.0,
-				FreeGB:         float64(int(free*10)) / 10.0,
+				TotalGB:        100.0, // normalized base
+				UsedGB:         float64(int(usedPct*10)) / 10.0,
+				FreeGB:         float64(int((100.0-usedPct)*10)) / 10.0,
 				PercentUsed:    float64(int(usedPct*10)) / 10.0,
-				Status:         "Healthy",
-			})
-			volID++
-		} else if d.DeviceType == "switch" {
-			// Network Switch Flash
-			volumes = append(volumes, StorageVolume{
-				ID:             volID,
-				DeviceID:       d.ID,
-				DeviceHostname: fmt.Sprintf("%s (%s)", d.Hostname, d.IPAddress),
-				IPAddress:      d.IPAddress,
-				MountPoint:     "flash0:/",
-				VolumeLabel:    "Firmware & Configuration Flash",
-				FileSystem:     "FlashFS",
-				TotalGB:        0.256,
-				UsedGB:         0.128,
-				FreeGB:         0.128,
-				PercentUsed:    50.0,
-				Status:         "Healthy",
-			})
-			volID++
-		} else if d.DeviceType == "firewall" {
-			// Firewall Appliance Flash
-			volumes = append(volumes, StorageVolume{
-				ID:             volID,
-				DeviceID:       d.ID,
-				DeviceHostname: fmt.Sprintf("%s (%s)", d.Hostname, d.IPAddress),
-				IPAddress:      d.IPAddress,
-				MountPoint:     "flash0:/",
-				VolumeLabel:    "Gaia OS Firmware & ACL Store",
-				FileSystem:     "ext4",
-				TotalGB:        64.0,
-				UsedGB:         30.7,
-				FreeGB:         33.3,
-				PercentUsed:    48.0,
-				Status:         "Healthy",
+				Status:         status,
 			})
 			volID++
 		}
+		// Zero mock/dummy storage: devices with no SNMP storage telemetry return NO volumes
 	}
 
 	c.JSON(http.StatusOK, gin.H{
@@ -314,30 +281,8 @@ func HandleGetAllPhysicalDisks(c *gin.Context) {
 			continue
 		}
 
-		if d.DeviceType == "workstation" {
-			isWindows := strings.Contains(strings.ToLower(d.OS), "windows")
-			diskName := "/dev/nvme0n1"
-			model := "Samsung PM991a NVMe 512GB SSD"
-			if isWindows {
-				diskName = "\\\\.\\PhysicalDrive0"
-				model = "Kioxia KBG40ZNV512G NVMe 512GB SSD"
-			}
-			disks = append(disks, PhysicalDisk{
-				ID:             diskID,
-				DeviceHostname: fmt.Sprintf("%s (%s)", d.Hostname, d.IPAddress),
-				IPAddress:      d.IPAddress,
-				DiskName:       diskName,
-				Model:          model,
-				MediaType:      "Client NVMe Solid-State Drive",
-				InterfaceType:  "PCIe 3.0 x4",
-				SizeGB:         512.0,
-				ReadIOPS:       28000,
-				WriteIOPS:      22000,
-				ThroughputMB:   1450.0,
-				HealthStatus:   "Healthy (SMART OK)",
-			})
-			diskID++
-		}
+		// Remote devices without known physical drive hardware or SNMP storage are left unmonitored.
+		// Zero mock/dummy data: never generate fake physical disks.
 	}
 
 	c.JSON(http.StatusOK, gin.H{

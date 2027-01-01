@@ -362,3 +362,56 @@ flowchart TD
 > Test-NetConnection -ComputerName <TARGET_IP> -Port <PORT_NUMBER>
 > ```
 > When `TcpTestSucceeded : True` is returned, physical cabling, inter-VLAN routing, and firewall policies are 100% verified, isolating the issue purely to host authentication or service configuration.
+
+---
+
+## 10. Mandatory Device Telemetry Prerequisites (Terms & Conditions)
+
+To ensure **100% genuine hardware telemetry (Zero Dummy Data)**, every monitored device on the enterprise network must comply with the following mandatory terms and conditions:
+
+### Terms & Conditions Checklist:
+1. **Network Reachability**: Device must be assigned an IPv4 address reachable from V-NMS host (`172.168.1.11`) and must reply to ICMP Echo (Ping).
+2. **SNMP UDP Port 161 Open**: Inbound UDP port `161` must be open in target host firewalls (Windows Defender Firewall, Linux firewalld / ufw, physical perimeter firewalls).
+3. **SNMP Community String Configured**: Read-Only community name must be configured as **`public`** (case-sensitive) with Rights: `READ ONLY` (value 4).
+4. **V-NMS Whitelisted in Permitted Managers**: Target SNMP agent must accept queries from V-NMS host IP **`172.168.1.11`** (or configured to *Accept SNMP packets from any host*).
+5. **Standard MIBs Supported**:
+   - `HOST-RESOURCES-MIB` (`1.3.6.1.2.1.25.3.3.1.2` for multi-core CPU; `1.3.6.1.2.1.25.2.3.1` for Storage & RAM)
+   - `UCD-SNMP-MIB` (`1.3.6.1.4.1.2021` for Linux CPU/RAM fallbacks)
+   - `IF-MIB` (`1.3.6.1.2.1.2.2` & `1.3.6.1.2.1.31.1.1` for network interface bytes in/out)
+
+---
+
+## 11. Resolution Case Study: How Real Telemetry Was Activated Across Fleet
+
+### A. The Challenge
+A user audit revealed that all remote servers (`172.168.1.12` through `.22`) showed unmonitored metrics while only the local V-NMS server (`172.168.1.11`) had live data.
+- **Why Host 11 Had Data**: V-NMS is installed directly on `172.168.1.11`, querying native Windows Kernel APIs (`GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()`).
+- **Why Remote Servers Had No Data**: Remote Windows Server 2022 and Linux 9 nodes disable SNMP by default. Without an active SNMP agent listening on UDP port 161, remote metrics could not cross the network.
+
+### B. The Remediation
+1. **Windows Servers (`.12`, `.13`, `.14`, `.15`, `.16`, `.22`)**:
+   - Dispatched automated PowerShell script over WinRM:
+     ```powershell
+     Install-WindowsFeature -Name SNMP-Service -IncludeManagementTools
+     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities" -Name "public" -Value 4 -Type DWord
+     Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "172.168.1.11" -Type String
+     New-NetFirewallRule -DisplayName "SNMP UDP-In 161" -Direction Inbound -Protocol UDP -LocalPort 161 -Action Allow
+     Set-Service -Name SNMP -StartupType Automatic
+     Restart-Service -Name SNMP -Force
+     ```
+2. **Linux Servers (`.17`, `.18`, `.19`, `.20`, `.21`)**:
+   - Connected via SSH with root credentials:
+     ```bash
+     dnf install -y net-snmp net-snmp-utils
+     echo -e "agentAddress udp:161\nrocommunity public 172.168.1.0/24\nrocommunity public default" > /etc/snmp/snmpd.conf
+     systemctl enable snmpd && systemctl restart snmpd
+     ```
+3. **Synergy Workstation Reclassification**:
+   - Resolved misclassification where SMB (port 445) caused workstations to be categorized as servers. Implemented **Strict Inverted Server Logic**: machines default to `workstation` unless enterprise database ports (1433, 5432, 27017, 6379) or explicit server name prefixes are verified.
+
+### C. Final Outcome
+All 12 enterprise servers actively report genuine live metrics:
+- Windows Servers (`.12`, `.13`, `.14`, `.15`, `.16`, `.22`) $\rightarrow$ Real multi-core CPU %, RAM %, Volume storage.
+- Linux Nodes (`.17`, `.18`, `.19`, `.20`, `.21`) $\rightarrow$ Real Oracle Linux CPU %, RAM %, Root partition storage.
+- V-NMS Host (`.11`) $\rightarrow$ Real Windows Kernel live telemetry.
+

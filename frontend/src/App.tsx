@@ -10,10 +10,10 @@ import { useToast } from './context/ToastContext';
 
 // Nav-Wise Module Views
 // 1. Core Operations & Inventory
-import { DashboardView, NocWallboardView, TreeView, DevicesView, PortsView, SensorsView } from './views/inventory';
+import { DashboardView, NocWallboardView, TreeView, DevicesView, PortsView, SensorsView, NtpView } from './views/inventory';
 
 // 2. Routing, Faults & Alert Incidents
-import { AlertsView, RoutingView, WirelessView, MplsBillingView } from './views/alerts';
+import { AlertsView, RoutingView, MplsBillingView } from './views/alerts';
 
 // 3. Infrastructure & System Engine Tools
 import { VirtualizationView, ApplicationsView, PollersView, TopologyView, LogsView, SlaQosView, SettingsView } from './views/system';
@@ -44,6 +44,12 @@ export default function App() {
   });
 
   const [activeTab, setActiveTab] = useState<string>('dashboard');
+  const [snapshotFilter, setSnapshotFilter] = useState<{ id: string; name: string } | null>(null);
+
+  const handleNavigateToTab = (tab: string, snapshotCat?: { id: string; name: string }) => {
+    setSnapshotFilter(snapshotCat || null);
+    setActiveTab(tab);
+  };
   const [globalSearch, setGlobalSearch] = useState<string>('');
   const [devices, setDevices] = useState<Device[]>([]);
   const [alerts, setAlerts] = useState<any[]>([]);
@@ -289,8 +295,8 @@ export default function App() {
       display: 'flex',
       flexDirection: 'column',
       minHeight: '100vh',
-      backgroundColor: theme === 'dark' ? '#0b1120' : '#f8fafc',
-      color: theme === 'dark' ? '#f8fafc' : '#0f172a'
+      backgroundColor: 'var(--bg-page)',
+      color: 'var(--text-main)'
     }}>
       {/* Top Clean Navigation Bar */}
       <Navbar
@@ -318,21 +324,22 @@ export default function App() {
         {/* Left Clean Light Sidebar */}
         <Sidebar
           activeTab={activeTab}
-          setActiveTab={setActiveTab}
+          setActiveTab={(tab) => handleNavigateToTab(tab)}
           alertsCount={criticalAlertsCount}
           devices={devices}
           isCollapsed={isSidebarCollapsed}
           onToggleCollapse={toggleSidebarCollapse}
+          theme={theme}
         />
 
         {/* Center Main View Area */}
         <main style={{
           flex: 1,
-          padding: activeTab === 'topology' ? '8px 14px' : '24px 32px',
+          padding: '8px 12px',
           overflowY: activeTab === 'topology' ? 'hidden' : 'auto',
           height: 'calc(100vh - 65px)',
           maxHeight: 'calc(100vh - 65px)',
-          backgroundColor: theme === 'dark' ? '#0b1120' : '#f8fafc',
+          backgroundColor: 'var(--bg-page)',
           display: activeTab === 'topology' ? 'flex' : 'block',
           flexDirection: 'column'
         }}>
@@ -347,15 +354,17 @@ export default function App() {
               pollingId={pollingId}
               telemetry={telemetry}
               alerts={alerts}
-              onNavigateToTab={setActiveTab}
+              onNavigateToTab={handleNavigateToTab}
               onOpenDiscovery={() => setShowDiscoveryModal(true)}
+              theme={theme}
+              onToggleTheme={toggleTheme}
             />
           )}
 
           {activeTab === 'wallboard' && (
             <NocWallboardView
               devices={devices}
-              onNavigateTab={setActiveTab}
+              onNavigateTab={(tab) => handleNavigateToTab(tab)}
             />
           )}
 
@@ -442,7 +451,7 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'printers' && (
+          {activeTab === 'wireless' && (
             <DevicesView
               devices={devices}
               selectedDevice={selectedDevice}
@@ -454,23 +463,17 @@ export default function App() {
               onOpenAddDevice={handleOpenAddModal}
               onOpenDiscovery={() => setShowDiscoveryModal(true)}
               onClearAllDevices={handleClearAllDevices}
-              categoryFilter="printer"
+              categoryFilter="access_point"
             />
           )}
 
           {activeTab === 'ntp' && (
-            <DevicesView
+            <NtpView
               devices={devices}
-              selectedDevice={selectedDevice}
-              setSelectedDevice={setSelectedDevice}
-              onPing={handlePing}
-              onPoll={handlePoll}
-              pingingId={pingingId}
-              pollingId={pollingId}
-              onOpenAddDevice={handleOpenAddModal}
-              onOpenDiscovery={() => setShowDiscoveryModal(true)}
-              onClearAllDevices={handleClearAllDevices}
-              categoryFilter="ntp"
+              onNavigateToDevice={(d) => {
+                setSelectedDevice(d);
+                setActiveTab('devices');
+              }}
             />
           )}
 
@@ -487,6 +490,8 @@ export default function App() {
               onOpenDiscovery={() => setShowDiscoveryModal(true)}
               onClearAllDevices={handleClearAllDevices}
               categoryFilter="all"
+              snapshotCategoryFilter={snapshotFilter}
+              onClearSnapshotFilter={() => setSnapshotFilter(null)}
             />
           )}
 
@@ -521,7 +526,6 @@ export default function App() {
             />
           )}
           {activeTab === 'users' && <SettingsView apiBase={API_BASE} />}
-          {activeTab === 'wireless' && <WirelessView devices={devices} />}
           {activeTab === 'mpls_billing' && <MplsBillingView />}
           {activeTab === 'virtualization' && <VirtualizationView devices={devices} />}
           {activeTab === 'applications' && <ApplicationsView apiBase={API_BASE} />}

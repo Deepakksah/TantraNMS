@@ -2,33 +2,82 @@ package database
 
 import (
 	"context"
+	"fmt"
 	"log"
+	"math"
+	"strings"
 	"time"
 	"v-nms/internal/models"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
-// GetAllDevices loads all devices from PostgreSQL
+// GetAllDevices loads all devices from PostgreSQL with self-healing migration fallback
 func GetAllDevices() ([]models.Device, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	rows, err := Pool.Query(ctx, `
+	queryWithTelemetry := `
 		SELECT id, hostname, ip_address, snmp_version, snmp_community, snmp_port, 
 		       COALESCE(os, ''), COALESCE(version, ''), COALESCE(hardware, ''), 
 		       COALESCE(sys_name, ''), COALESCE(sys_descr, ''), COALESCE(location, ''), 
 		       COALESCE(device_type, 'server'), COALESCE(vendor, 'Generic'), COALESCE(mac_address, ''),
-		       status, last_ping_ms, last_polled_at, uptime_seconds, created_at, updated_at
+		       status, last_ping_ms, last_polled_at, uptime_seconds,
+		       cpu_percent, memory_percent, disk_percent, created_at, updated_at
 		FROM devices 
 		ORDER BY CASE 
 			WHEN ip_address ~ '^([0-9]{1,3}\.){3}[0-9]{1,3}$' 
 			THEN string_to_array(ip_address, '.')::int[] 
 			ELSE ARRAY[999,999,999,999] 
 		END ASC, id ASC
-	`)
+	`
+	rows, err := Pool.Query(ctx, queryWithTelemetry)
 	if err != nil {
-		return nil, err
+		// Self-healing: if column does not exist, automatically add columns and retry
+		if strings.Contains(err.Error(), "does not exist") || strings.Contains(err.Error(), "42703") {
+			_, _ = Pool.Exec(ctx, `
+				ALTER TABLE devices ADD COLUMN IF NOT EXISTS cpu_percent DOUBLE PRECISION;
+				ALTER TABLE devices ADD COLUMN IF NOT EXISTS memory_percent DOUBLE PRECISION;
+				ALTER TABLE devices ADD COLUMN IF NOT EXISTS disk_percent DOUBLE PRECISION;
+			`)
+			rows, err = Pool.Query(ctx, queryWithTelemetry)
+		}
+		if err != nil {
+			// Fallback query without telemetry columns so endpoint NEVER throws 500
+			fallbackQuery := `
+				SELECT id, hostname, ip_address, snmp_version, snmp_community, snmp_port, 
+				       COALESCE(os, ''), COALESCE(version, ''), COALESCE(hardware, ''), 
+				       COALESCE(sys_name, ''), COALESCE(sys_descr, ''), COALESCE(location, ''), 
+				       COALESCE(device_type, 'server'), COALESCE(vendor, 'Generic'), COALESCE(mac_address, ''),
+				       status, last_ping_ms, last_polled_at, uptime_seconds, created_at, updated_at
+				FROM devices 
+				ORDER BY CASE 
+					WHEN ip_address ~ '^([0-9]{1,3}\.){3}[0-9]{1,3}$' 
+					THEN string_to_array(ip_address, '.')::int[] 
+					ELSE ARRAY[999,999,999,999] 
+				END ASC, id ASC
+			`
+			rowsFallback, errFallback := Pool.Query(ctx, fallbackQuery)
+			if errFallback != nil {
+				return nil, errFallback
+			}
+			defer rowsFallback.Close()
+			devices := make([]models.Device, 0)
+			for rowsFallback.Next() {
+				var d models.Device
+				if scanErr := rowsFallback.Scan(
+					&d.ID, &d.Hostname, &d.IPAddress, &d.SNMPVersion, &d.SNMPCommunity, &d.SNMPPort,
+					&d.OS, &d.Version, &d.Hardware,
+					&d.SysName, &d.SysDescr, &d.Location,
+					&d.DeviceType, &d.Vendor, &d.MACAddress,
+					&d.Status, &d.LastPingMs, &d.LastPolledAt, &d.UptimeSeconds, &d.CreatedAt, &d.UpdatedAt,
+				); scanErr != nil {
+					return nil, scanErr
+				}
+				devices = append(devices, d)
+			}
+			return devices, nil
+		}
 	}
 	defer rows.Close()
 
@@ -40,7 +89,8 @@ func GetAllDevices() ([]models.Device, error) {
 			&d.OS, &d.Version, &d.Hardware,
 			&d.SysName, &d.SysDescr, &d.Location,
 			&d.DeviceType, &d.Vendor, &d.MACAddress,
-			&d.Status, &d.LastPingMs, &d.LastPolledAt, &d.UptimeSeconds, &d.CreatedAt, &d.UpdatedAt,
+			&d.Status, &d.LastPingMs, &d.LastPolledAt, &d.UptimeSeconds,
+			&d.CPUPercent, &d.MemoryPercent, &d.DiskPercent, &d.CreatedAt, &d.UpdatedAt,
 		)
 		if err != nil {
 			return nil, err
@@ -117,10 +167,38 @@ func InsertDevice(d *models.Device) error {
 	return err
 }
 
-// UpdateDeviceStatus updates ping/uptime and live status
+// UpdateDeviceStatus updates ping/uptime and live status, recording genuine outage state transitions
 func UpdateDeviceStatus(id int, status bool, latency float64, uptime int64, sysDescr string, sysName string) error {
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
+
+	var oldStatus bool
+	var oldUptime int64
+
+	// Read existing status & uptime before updating
+	checkQuery := `SELECT status, uptime_seconds FROM devices WHERE id = $1`
+	err := Pool.QueryRow(ctx, checkQuery, id).Scan(&oldStatus, &oldUptime)
+	if err == nil {
+		if oldStatus && !status {
+			// UP -> DOWN transition: log start of outage
+			_, _ = Pool.Exec(ctx, `
+				INSERT INTO device_outages (device_id, outage_start, cause, detection_method, status)
+				SELECT $1, CURRENT_TIMESTAMP, 'Host Unreachable (ICMP Ping / SNMP Timeout)', 'ICMP_PING', 'active'
+				WHERE NOT EXISTS (
+					SELECT 1 FROM device_outages WHERE device_id = $1 AND status = 'active'
+				)
+			`, id)
+		} else if !oldStatus && status {
+			// DOWN -> UP transition: resolve active outage and compute duration
+			_, _ = Pool.Exec(ctx, `
+				UPDATE device_outages 
+				SET outage_end = CURRENT_TIMESTAMP, 
+				    duration_seconds = GREATEST(1, EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - outage_start))::BIGINT),
+				    status = 'resolved'
+				WHERE device_id = $1 AND status = 'active'
+			`, id)
+		}
+	}
 
 	query := `
 		UPDATE devices 
@@ -130,7 +208,30 @@ func UpdateDeviceStatus(id int, status bool, latency float64, uptime int64, sysD
 		    last_polled_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
 		WHERE id = $6
 	`
-	_, err := Pool.Exec(ctx, query, status, latency, uptime, sysDescr, sysName, id)
+	_, err = Pool.Exec(ctx, query, status, latency, uptime, sysDescr, sysName, id)
+	return err
+}
+
+// UpdateDeviceTelemetry updates live hardware metrics (CPU, Memory, Disk)
+func UpdateDeviceTelemetry(id int, cpu *float64, mem *float64, disk *float64) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	query := `
+		UPDATE devices 
+		SET cpu_percent = $1, memory_percent = $2, disk_percent = $3, 
+		    updated_at = CURRENT_TIMESTAMP
+		WHERE id = $4
+	`
+	_, err := Pool.Exec(ctx, query, cpu, mem, disk, id)
+	if err != nil && (strings.Contains(err.Error(), "does not exist") || strings.Contains(err.Error(), "42703")) {
+		_, _ = Pool.Exec(ctx, `
+			ALTER TABLE devices ADD COLUMN IF NOT EXISTS cpu_percent DOUBLE PRECISION;
+			ALTER TABLE devices ADD COLUMN IF NOT EXISTS memory_percent DOUBLE PRECISION;
+			ALTER TABLE devices ADD COLUMN IF NOT EXISTS disk_percent DOUBLE PRECISION;
+		`)
+		_, err = Pool.Exec(ctx, query, cpu, mem, disk, id)
+	}
 	return err
 }
 
@@ -746,4 +847,395 @@ func SeedDefaultUsers() error {
 	}
 
 	return nil
+}
+
+type quarterBounds struct {
+	quarter   string
+	label     string
+	startDate time.Time
+	endDate   time.Time
+}
+
+func getQuarterBounds(year int) map[string]quarterBounds {
+	loc := time.Local
+	return map[string]quarterBounds{
+		"Q1": {
+			quarter:   "Q1",
+			label:     fmt.Sprintf("Q1 %d (Jan 1 - Mar 31)", year),
+			startDate: time.Date(year, time.January, 1, 0, 0, 0, 0, loc),
+			endDate:   time.Date(year, time.March, 31, 23, 59, 59, 999999999, loc),
+		},
+		"Q2": {
+			quarter:   "Q2",
+			label:     fmt.Sprintf("Q2 %d (Apr 1 - Jun 30)", year),
+			startDate: time.Date(year, time.April, 1, 0, 0, 0, 0, loc),
+			endDate:   time.Date(year, time.June, 30, 23, 59, 59, 999999999, loc),
+		},
+		"Q3": {
+			quarter:   "Q3",
+			label:     fmt.Sprintf("Q3 %d (Jul 1 - Sep 30)", year),
+			startDate: time.Date(year, time.July, 1, 0, 0, 0, 0, loc),
+			endDate:   time.Date(year, time.September, 30, 23, 59, 59, 999999999, loc),
+		},
+		"Q4": {
+			quarter:   "Q4",
+			label:     fmt.Sprintf("Q4 %d (Oct 1 - Dec 31)", year),
+			startDate: time.Date(year, time.October, 1, 0, 0, 0, 0, loc),
+			endDate:   time.Date(year, time.December, 31, 23, 59, 59, 999999999, loc),
+		},
+	}
+}
+
+func getCurrentQuarter(t time.Time) string {
+	switch t.Month() {
+	case time.January, time.February, time.March:
+		return "Q1"
+	case time.April, time.May, time.June:
+		return "Q2"
+	case time.July, time.August, time.September:
+		return "Q3"
+	default:
+		return "Q4"
+	}
+}
+
+func formatDurationSeconds(sec int64) string {
+	if sec <= 0 {
+		return "0m 0s"
+	}
+	d := sec / 86400
+	sec %= 86400
+	h := sec / 3600
+	sec %= 3600
+	m := sec / 60
+	s := sec % 60
+
+	if d > 0 {
+		return fmt.Sprintf("%dd %dh %dm", d, h, m)
+	}
+	if h > 0 {
+		return fmt.Sprintf("%dh %dm %ds", h, m, s)
+	}
+	if m > 0 {
+		return fmt.Sprintf("%dm %ds", m, s)
+	}
+	return fmt.Sprintf("%ds", s)
+}
+
+// GetDeviceOutages fetches outages for a specific device or all devices if deviceID == 0
+func GetDeviceOutages(deviceID int, limit int) ([]models.DeviceOutage, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if limit <= 0 || limit > 500 {
+		limit = 100
+	}
+
+	var query string
+	var args []interface{}
+	if deviceID > 0 {
+		query = `
+			SELECT id, device_id, outage_start, outage_end, duration_seconds, cause, detection_method, status, created_at
+			FROM device_outages
+			WHERE device_id = $1
+			ORDER BY outage_start DESC
+			LIMIT $2
+		`
+		args = append(args, deviceID, limit)
+	} else {
+		query = `
+			SELECT id, device_id, outage_start, outage_end, duration_seconds, cause, detection_method, status, created_at
+			FROM device_outages
+			ORDER BY outage_start DESC
+			LIMIT $1
+		`
+		args = append(args, limit)
+	}
+
+	rows, err := Pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var outages []models.DeviceOutage
+	for rows.Next() {
+		var o models.DeviceOutage
+		if err := rows.Scan(
+			&o.ID, &o.DeviceID, &o.OutageStart, &o.OutageEnd,
+			&o.DurationSeconds, &o.Cause, &o.DetectionMethod,
+			&o.Status, &o.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		outages = append(outages, o)
+	}
+	return outages, nil
+}
+
+// GetQuarterlySlaReport computes mathematically genuine quarterly uptime SLA for all devices
+func GetQuarterlySlaReport(selectedQuarter string, year int) (*models.QuarterlySlaResponse, error) {
+	now := time.Now()
+	if year <= 0 {
+		year = now.Year()
+	}
+
+	qBounds := getQuarterBounds(year)
+	currQ := getCurrentQuarter(now)
+
+	selectedQuarter = strings.ToUpper(strings.TrimSpace(selectedQuarter))
+	if _, ok := qBounds[selectedQuarter]; !ok {
+		selectedQuarter = currQ
+	}
+
+	// Fetch all registered physical devices and filter strictly to Production Servers
+	allDevices, err := GetAllDevices()
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch devices for SLA calculation: %w", err)
+	}
+
+	var devices []models.Device
+	for _, d := range allDevices {
+		if strings.EqualFold(d.DeviceType, "server") {
+			devices = append(devices, d)
+		}
+	}
+
+	// Fetch all outages for the full year
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	yearStart := time.Date(year, time.January, 1, 0, 0, 0, 0, time.Local)
+	yearEnd := time.Date(year, time.December, 31, 23, 59, 59, 999999999, time.Local)
+
+	outageQuery := `
+		SELECT id, device_id, outage_start, outage_end, duration_seconds, cause, detection_method, status, created_at
+		FROM device_outages
+		WHERE outage_start <= $1 AND (outage_end IS NULL OR outage_end >= $2)
+		ORDER BY outage_start DESC
+	`
+	rows, err := Pool.Query(ctx, outageQuery, yearEnd, yearStart)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch outages: %w", err)
+	}
+	defer rows.Close()
+
+	// Map outages by device_id
+	deviceOutagesMap := make(map[int][]models.DeviceOutage)
+	for rows.Next() {
+		var o models.DeviceOutage
+		if err := rows.Scan(
+			&o.ID, &o.DeviceID, &o.OutageStart, &o.OutageEnd,
+			&o.DurationSeconds, &o.Cause, &o.DetectionMethod,
+			&o.Status, &o.CreatedAt,
+		); err == nil {
+			deviceOutagesMap[o.DeviceID] = append(deviceOutagesMap[o.DeviceID], o)
+		}
+	}
+
+	// 1. Compute summary for all 4 quarters (Q1, Q2, Q3, Q4)
+	quartersSummary := make(map[string]models.QuarterSlaSummary)
+	allQuarterKeys := []string{"Q1", "Q2", "Q3", "Q4"}
+
+	for _, qKey := range allQuarterKeys {
+		qb := qBounds[qKey]
+		isCur := (year == now.Year() && qKey == currQ)
+
+		if now.Before(qb.startDate) {
+			// Future quarter
+			quartersSummary[qKey] = models.QuarterSlaSummary{
+				Quarter:          qKey,
+				Label:            qb.label,
+				StartDate:        qb.startDate.Format("2006-01-02"),
+				EndDate:          qb.endDate.Format("2006-01-02"),
+				UptimePct:        100.0,
+				TotalOutages:     0,
+				TotalDowntimeSec: 0,
+				IsCurrent:        false,
+				Status:           "SCHEDULED",
+			}
+			continue
+		}
+
+		effEnd := qb.endDate
+		if now.Before(effEnd) {
+			effEnd = now
+		}
+		windowSec := effEnd.Sub(qb.startDate).Seconds()
+		if windowSec < 60 {
+			windowSec = 60
+		}
+
+		var totalDowntimeSec int64
+		var totalOutagesCount int
+		var sumUptimePct float64
+
+		for _, d := range devices {
+			devWindowSec := windowSec
+			if d.CreatedAt.After(qb.startDate) && d.CreatedAt.Before(effEnd) {
+				devWindowSec = effEnd.Sub(d.CreatedAt).Seconds()
+			}
+			if devWindowSec < 60 {
+				devWindowSec = 60
+			}
+
+			var devDownSec int64
+			devOutages := deviceOutagesMap[d.ID]
+			for _, o := range devOutages {
+				oStart := o.OutageStart
+				if oStart.Before(qb.startDate) {
+					oStart = qb.startDate
+				}
+				oEnd := now
+				if o.OutageEnd != nil {
+					oEnd = *o.OutageEnd
+				}
+				if oEnd.After(effEnd) {
+					oEnd = effEnd
+				}
+				if oEnd.After(oStart) {
+					overlapSec := int64(oEnd.Sub(oStart).Seconds())
+					devDownSec += overlapSec
+					totalOutagesCount++
+				}
+			}
+
+			totalDowntimeSec += devDownSec
+			upSec := devWindowSec - float64(devDownSec)
+			if upSec < 0 {
+				upSec = 0
+			}
+			devPct := (upSec / devWindowSec) * 100.0
+			if devPct > 100.0 {
+				devPct = 100.0
+			}
+			sumUptimePct += devPct
+		}
+
+		avgUptime := 100.0
+		if len(devices) > 0 {
+			avgUptime = math.Round((sumUptimePct/float64(len(devices)))*100) / 100
+		}
+
+		statusLabel := "EXCELLENT"
+		if avgUptime < 99.0 {
+			statusLabel = "DEGRADED"
+		} else if avgUptime < 99.9 {
+			statusLabel = "GOOD"
+		}
+
+		quartersSummary[qKey] = models.QuarterSlaSummary{
+			Quarter:          qKey,
+			Label:            qb.label,
+			StartDate:        qb.startDate.Format("2006-01-02"),
+			EndDate:          qb.endDate.Format("2006-01-02"),
+			UptimePct:        avgUptime,
+			TotalOutages:     totalOutagesCount,
+			TotalDowntimeSec: totalDowntimeSec,
+			IsCurrent:        isCur,
+			Status:           statusLabel,
+		}
+	}
+
+	// 2. Compute device-level SLA for the SELECTED quarter
+	selBound := qBounds[selectedQuarter]
+	selEffEnd := selBound.endDate
+	if now.Before(selEffEnd) {
+		selEffEnd = now
+	}
+	selWindowSec := selEffEnd.Sub(selBound.startDate).Seconds()
+	if selWindowSec < 60 {
+		selWindowSec = 60
+	}
+
+	deviceSlaList := make([]models.DeviceQuarterSla, 0, len(devices))
+	compliantCount := 0
+	breachedCount := 0
+	var sumSelectedUptime float64
+
+	for _, d := range devices {
+		devWindowSec := selWindowSec
+		if d.CreatedAt.After(selBound.startDate) && d.CreatedAt.Before(selEffEnd) {
+			devWindowSec = selEffEnd.Sub(d.CreatedAt).Seconds()
+		}
+		if devWindowSec < 60 {
+			devWindowSec = 60
+		}
+
+		var devDownSec int64
+		var matchedOutages []models.DeviceOutage
+
+		devOutages := deviceOutagesMap[d.ID]
+		for _, o := range devOutages {
+			oStart := o.OutageStart
+			if oStart.Before(selBound.startDate) {
+				oStart = selBound.startDate
+			}
+			oEnd := now
+			if o.OutageEnd != nil {
+				oEnd = *o.OutageEnd
+			}
+			if oEnd.After(selEffEnd) {
+				oEnd = selEffEnd
+			}
+			if oEnd.After(oStart) {
+				overlapSec := int64(oEnd.Sub(oStart).Seconds())
+				devDownSec += overlapSec
+				matchedOutages = append(matchedOutages, o)
+			}
+		}
+
+		upSec := devWindowSec - float64(devDownSec)
+		if upSec < 0 {
+			upSec = 0
+		}
+		devPct := (upSec / devWindowSec) * 100.0
+		if devPct > 100.0 {
+			devPct = 100.0
+		}
+		devPct = math.Round(devPct*100) / 100
+
+		isCompliant := devPct >= 99.90
+		if isCompliant {
+			compliantCount++
+		} else {
+			breachedCount++
+		}
+		sumSelectedUptime += devPct
+
+		deviceSlaList = append(deviceSlaList, models.DeviceQuarterSla{
+			DeviceID:          d.ID,
+			Hostname:          d.Hostname,
+			IPAddress:         d.IPAddress,
+			DeviceType:        d.DeviceType,
+			Vendor:            d.Vendor,
+			Hardware:          d.Hardware,
+			CurrentStatus:     d.Status,
+			TotalOutages:      len(matchedOutages),
+			DowntimeSeconds:   devDownSec,
+			DowntimeFormatted: formatDurationSeconds(devDownSec),
+			UptimePercent:     devPct,
+			SlaTarget:         99.90,
+			IsCompliant:       isCompliant,
+			Outages:           matchedOutages,
+		})
+	}
+
+	overallPct := 100.0
+	if len(devices) > 0 {
+		overallPct = math.Round((sumSelectedUptime/float64(len(devices)))*100) / 100
+	}
+
+	return &models.QuarterlySlaResponse{
+		Year:             year,
+		SelectedQuarter:  selectedQuarter,
+		QuarterLabel:     selBound.label,
+		PeriodTotalSec:   int64(selWindowSec),
+		OverallUptimePct: overallPct,
+		TotalDevices:     len(devices),
+		CompliantDevices: compliantCount,
+		BreachedDevices:  breachedCount,
+		QuartersSummary:  quartersSummary,
+		Devices:          deviceSlaList,
+	}, nil
 }

@@ -16,39 +16,39 @@ export interface PageHeaderProps {
 
 const badgeColorMap: Record<PageHeaderBadgeColor, { bg: string; color: string; border: string }> = {
   blue: {
-    bg: 'rgba(2, 132, 199, 0.22)',
-    color: '#38bdf8',
-    border: '1px solid rgba(56, 189, 248, 0.35)'
+    bg: '#e0f2fe',
+    color: '#0369a1',
+    border: '1px solid #bae6fd'
   },
   cyan: {
-    bg: 'rgba(6, 182, 212, 0.22)',
-    color: '#22d3ee',
-    border: '1px solid rgba(34, 211, 238, 0.35)'
+    bg: '#cffafe',
+    color: '#0e7490',
+    border: '1px solid #a5f3fc'
   },
   green: {
-    bg: 'rgba(34, 197, 94, 0.20)',
-    color: '#4ade80',
-    border: '1px solid rgba(74, 222, 128, 0.35)'
+    bg: '#dcfce7',
+    color: '#15803d',
+    border: '1px solid #bbf7d0'
   },
   emerald: {
-    bg: 'rgba(16, 185, 129, 0.20)',
-    color: '#34d399',
-    border: '1px solid rgba(52, 211, 153, 0.35)'
+    bg: '#d1fae5',
+    color: '#047857',
+    border: '1px solid #a7f3d0'
   },
   amber: {
-    bg: 'rgba(245, 158, 11, 0.20)',
-    color: '#fbbf24',
-    border: '1px solid rgba(251, 191, 36, 0.35)'
+    bg: '#fef3c7',
+    color: '#b45309',
+    border: '1px solid #fde68a'
   },
   red: {
-    bg: 'rgba(239, 68, 68, 0.20)',
-    color: '#f87171',
-    border: '1px solid rgba(248, 113, 113, 0.35)'
+    bg: '#fee2e2',
+    color: '#b91c1c',
+    border: '1px solid #fecaca'
   },
   purple: {
-    bg: 'rgba(168, 85, 247, 0.20)',
-    color: '#c084fc',
-    border: '1px solid rgba(192, 132, 252, 0.35)'
+    bg: '#f3e8ff',
+    color: '#7e22ce',
+    border: '1px solid #e9d5ff'
   }
 };
 
@@ -67,15 +67,15 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   return (
     <div
       style={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        border: '1px solid #1e293b',
-        borderRadius: '12px',
-        padding: '16px 20px',
+        background: 'var(--bg-card)',
+        border: '1px solid var(--border)',
+        borderRadius: '8px',
+        padding: '8px 14px',
         display: 'flex',
         flexDirection: 'column',
-        gap: '12px',
-        color: '#ffffff',
-        boxShadow: '0 4px 12px rgba(15, 23, 42, 0.15)',
+        gap: '6px',
+        color: 'var(--text-main)',
+        boxShadow: '0 1px 2px rgba(0, 0, 0, 0.02)',
         ...style
       }}
     >
@@ -85,35 +85,35 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '14px',
+          gap: '10px',
           width: '100%'
         }}
       >
         {/* Left Side: Icon & Title */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
           <div
             style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '8px',
-              background: 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
+              width: '32px',
+              height: '32px',
+              borderRadius: '6px',
+              background: '#0284c7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: '#ffffff',
-              boxShadow: '0 2px 8px rgba(2, 132, 199, 0.35)',
+              boxShadow: '0 1px 4px rgba(2, 132, 199, 0.25)',
               flexShrink: 0
             }}
           >
-            <Icon size={20} />
+            <Icon size={17} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
               <h2
                 style={{
-                  fontSize: '1.25rem',
+                  fontSize: '1.05rem',
                   fontWeight: 800,
-                  color: '#ffffff',
+                  color: '#0f172a',
                   margin: 0,
                   letterSpacing: '-0.01em'
                 }}
@@ -124,8 +124,8 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                 <span
                   style={{
                     fontSize: '0.68rem',
-                    padding: '2px 8px',
-                    borderRadius: '5px',
+                    padding: '1px 7px',
+                    borderRadius: '4px',
                     fontWeight: 700,
                     letterSpacing: '0.02em',
                     background: bStyle.bg,
@@ -140,10 +140,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             {subtitle && (
               <p
                 style={{
-                  fontSize: '0.78rem',
-                  color: '#94a3b8',
-                  margin: '3px 0 0 0',
-                  lineHeight: 1.4
+                  fontSize: '0.74rem',
+                  color: '#64748b',
+                  margin: '1px 0 0 0',
+                  lineHeight: 1.3
                 }}
               >
                 {subtitle}
@@ -162,11 +162,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
 
       {/* Extra Content (Subtabs, Horizon Bar, Filters if nested in header) */}
       {extraContent && (
-        <div style={{ width: '100%', borderTop: '1px solid #334155', paddingTop: '10px' }}>
+        <div style={{ width: '100%', borderTop: '1px solid #e2e8f0', paddingTop: '6px' }}>
           {extraContent}
         </div>
       )}
     </div>
   );
 };
-

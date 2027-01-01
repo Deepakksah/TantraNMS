@@ -293,6 +293,18 @@ export const DeviceTypeBadge: React.FC<DeviceTypeBadgeProps> = ({ type, size = '
           <span>WORKSTATION</span>
         </span>
       );
+    case 'appliance':
+    case 'web':
+      return (
+        <span style={{ ...badgeStyle, background: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          <span>WEB APPLIANCE</span>
+        </span>
+      );
     case 'router':
       return (
         <span style={{ ...badgeStyle, background: '#faf5ff', color: '#7e22ce', border: '1px solid #e9d5ff' }}>
@@ -321,6 +333,84 @@ export const DeviceTypeBadge: React.FC<DeviceTypeBadgeProps> = ({ type, size = '
             <polyline points="12 6 12 12 16 14" />
           </svg>
           <span>NTP CLOCK</span>
+        </span>
+      );
+    case 'access_point':
+    case 'wifi':
+      return (
+        <span style={{ ...badgeStyle, background: '#f5f3ff', color: '#6d28d9', border: '1px solid #ddd6fe' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#6d28d9" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <line x1="12" y1="20" x2="12.01" y2="20" />
+          </svg>
+          <span>ACCESS POINT</span>
+        </span>
+      );
+    case 'nvr':
+    case 'dvr':
+      return (
+        <span style={{ ...badgeStyle, background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <circle cx="8" cy="12" r="2" />
+            <circle cx="16" cy="12" r="2" />
+            <line x1="10" y1="12" x2="14" y2="12" />
+          </svg>
+          <span>NVR / DVR</span>
+        </span>
+      );
+    case 'camera':
+      return (
+        <span style={{ ...badgeStyle, background: '#fff1f2', color: '#e11d48', border: '1px solid #fecdd3' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#e11d48" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+            <circle cx="12" cy="13" r="4" />
+          </svg>
+          <span>IP CAMERA</span>
+        </span>
+      );
+    case 'storage':
+    case 'nas':
+      return (
+        <span style={{ ...badgeStyle, background: '#f0fdfa', color: '#0f766e', border: '1px solid #ccfbf1' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#0f766e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="22" y1="12" x2="2" y2="12" />
+            <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" />
+            <line x1="6" y1="16" x2="6.01" y2="16" />
+            <line x1="10" y1="16" x2="10.01" y2="16" />
+          </svg>
+          <span>NAS / SAN</span>
+        </span>
+      );
+    case 'printer':
+      return (
+        <span style={{ ...badgeStyle, background: '#fff7ed', color: '#c2410c', border: '1px solid #ffedd5' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#c2410c" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          <span>PRINTER</span>
+        </span>
+      );
+    case 'ups':
+      return (
+        <span style={{ ...badgeStyle, background: '#fefce8', color: '#854d0e', border: '1px solid #fef08a' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#854d0e" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>SMART UPS</span>
+        </span>
+      );
+    case 'voip':
+      return (
+        <span style={{ ...badgeStyle, background: '#fdf4ff', color: '#a21caf', border: '1px solid #f5d0fe' }}>
+          <svg style={svgStyle} viewBox="0 0 24 24" fill="none" stroke="#a21caf" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span>VOIP / PBX</span>
         </span>
       );
     case 'switch':

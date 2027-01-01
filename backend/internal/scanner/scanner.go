@@ -278,7 +278,109 @@ func isNetworkVendor(vendor string) bool {
 		strings.Contains(v, "fortinet") ||
 		strings.Contains(v, "mikrotik") ||
 		strings.Contains(v, "tp-link") ||
-		strings.Contains(v, "d-link")
+		strings.Contains(v, "d-link") ||
+		strings.Contains(v, "juniper") ||
+		strings.Contains(v, "arista") ||
+		strings.Contains(v, "aruba") ||
+		strings.Contains(v, "extreme") ||
+		strings.Contains(v, "huawei") ||
+		strings.Contains(v, "netgear") ||
+		strings.Contains(v, "draytek") ||
+		strings.Contains(v, "ruckus")
+}
+
+func isSurveillanceVendor(vendor string) bool {
+	v := strings.ToLower(vendor)
+	return strings.Contains(v, "hikvision") ||
+		strings.Contains(v, "dahua") ||
+		strings.Contains(v, "uniview") ||
+		strings.Contains(v, "unv") ||
+		strings.Contains(v, "axis") ||
+		strings.Contains(v, "hanwha") ||
+		strings.Contains(v, "samsung techwin") ||
+		strings.Contains(v, "cp plus") ||
+		strings.Contains(v, "matrix comsec") ||
+		strings.Contains(v, "bosch security") ||
+		strings.Contains(v, "tiandy") ||
+		strings.Contains(v, "vivotek") ||
+		strings.Contains(v, "lorex") ||
+		strings.Contains(v, "reolink") ||
+		strings.Contains(v, "amcrest") ||
+		strings.Contains(v, "tvt") ||
+		strings.Contains(v, "prama") ||
+		strings.Contains(v, "flir")
+}
+
+func isStorageVendor(vendor string) bool {
+	v := strings.ToLower(vendor)
+	return strings.Contains(v, "synology") ||
+		strings.Contains(v, "qnap") ||
+		strings.Contains(v, "netapp") ||
+		strings.Contains(v, "emc") ||
+		strings.Contains(v, "pure storage") ||
+		strings.Contains(v, "truenas") ||
+		strings.Contains(v, "ixsystems") ||
+		strings.Contains(v, "asustor") ||
+		strings.Contains(v, "buffalo") ||
+		strings.Contains(v, "terramaster")
+}
+
+func isUpsVendor(vendor string) bool {
+	v := strings.ToLower(vendor)
+	return strings.Contains(v, "american power conversion") ||
+		strings.Contains(v, "apc") ||
+		strings.Contains(v, "schneider") ||
+		strings.Contains(v, "cyberpower") ||
+		strings.Contains(v, "eaton") ||
+		strings.Contains(v, "vertiv") ||
+		strings.Contains(v, "liebert") ||
+		strings.Contains(v, "tripp lite") ||
+		strings.Contains(v, "riello") ||
+		strings.Contains(v, "socomec") ||
+		strings.Contains(v, "delta electronics")
+}
+
+func isVoipVendor(vendor string) bool {
+	v := strings.ToLower(vendor)
+	return strings.Contains(v, "grandstream") ||
+		strings.Contains(v, "yealink") ||
+		strings.Contains(v, "polycom") ||
+		strings.Contains(v, "poly") ||
+		strings.Contains(v, "snom") ||
+		strings.Contains(v, "fanvil") ||
+		strings.Contains(v, "avaya") ||
+		strings.Contains(v, "mitel") ||
+		strings.Contains(v, "sangoma")
+}
+
+func isExplicitSwitch(sysDescr, hostname string) bool {
+	s := strings.ToLower(sysDescr + " " + hostname)
+	return strings.Contains(s, "dgs-") ||
+		strings.Contains(s, "des-") ||
+		strings.Contains(s, "dxs-") ||
+		strings.Contains(s, "switch") ||
+		strings.Contains(s, "catalyst") ||
+		strings.Contains(s, "nexus") ||
+		strings.Contains(s, "procurve") ||
+		strings.Contains(s, "jetstream") ||
+		strings.Contains(s, "sg300") ||
+		strings.Contains(s, "sg350") ||
+		strings.Contains(s, "c2960") ||
+		strings.Contains(s, "c9300")
+}
+
+func isWifiVendor(vendor string) bool {
+	v := strings.ToLower(vendor)
+	return strings.Contains(v, "ubiquiti") ||
+		strings.Contains(v, "tp-link") ||
+		strings.Contains(v, "d-link") ||
+		strings.Contains(v, "aruba") ||
+		strings.Contains(v, "ruckus") ||
+		strings.Contains(v, "cambium") ||
+		strings.Contains(v, "meraki") ||
+		strings.Contains(v, "engenius") ||
+		strings.Contains(v, "netgear") ||
+		strings.Contains(v, "linksys")
 }
 
 func isPrinterVendor(vendor string) bool {
@@ -447,7 +549,7 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 	var wg sync.WaitGroup
 	semaphore := make(chan struct{}, 40) // 40 concurrent probes
 
-	portsToScan := []int{22, 53, 80, 123, 161, 443, 445, 515, 631, 3389, 5432, 6379, 8000, 8080, 8081, 9090, 9100, 27017}
+	portsToScan := []int{21, 22, 23, 53, 80, 123, 161, 443, 445, 515, 554, 631, 2049, 3260, 3389, 5000, 5432, 6379, 8000, 8080, 8081, 8291, 8443, 8899, 9090, 9100, 27017, 37777}
 
 	for _, ip := range targets {
 		wg.Add(1)
@@ -461,16 +563,18 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 			// Fast ICMP Ping
 			pRes := ping.FastPing(targetIP, 500*time.Millisecond)
 
-			// Probe ports
+			// Probe ports only if device is pingable or physically present in ARP
 			var openPorts []int
-			for _, port := range portsToScan {
-				if CheckPort(targetIP, port, 150*time.Millisecond) {
-					openPorts = append(openPorts, port)
+			if pRes.Alive || mac != "" {
+				for _, port := range portsToScan {
+					if CheckPort(targetIP, port, 150*time.Millisecond) {
+						openPorts = append(openPorts, port)
+					}
 				}
 			}
 
-			// If device responded to ping OR has open ports OR is in ARP cache
-			if pRes.Alive || len(openPorts) > 0 || mac != "" {
+			// Genuine physical device check: MUST be alive on ping OR active in local ARP
+			if pRes.Alive || (mac != "" && len(openPorts) > 0) {
 				latency := pRes.LatencyMs
 				if latency <= 0 && len(openPorts) > 0 {
 					latency = 0.8
@@ -512,10 +616,21 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 				hasNTP := false
 				hasSNMP := false
 				hasPrinter := false
+				hasRTSP := false
+				hasHikvision := false
+				hasDahua := false
+				hasONVIF := false
+				hasSIP := false
+				hasNFS := false
+				hasISCSI := false
+				hasDSM := false
+				hasWinbox := false
+				hasTelnet := false
+				hasAltWeb := false
 
 				for _, p := range openPorts {
 					switch p {
-					case 80, 443, 8080, 8000:
+					case 80, 443, 8080, 8081:
 						hasWeb = true
 					case 445:
 						hasSMB = true
@@ -523,6 +638,8 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 						hasRDP = true
 					case 22:
 						hasSSH = true
+					case 23:
+						hasTelnet = true
 					case 5432:
 						hasPostgres = true
 					case 6379:
@@ -539,44 +656,150 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 						hasSNMP = true
 					case 515, 631, 9100:
 						hasPrinter = true
+					case 554:
+						hasRTSP = true
+					case 8000:
+						hasHikvision = true
+					case 37777:
+						hasDahua = true
+					case 8899:
+						hasONVIF = true
+					case 5060:
+						hasSIP = true
+					case 2049:
+						hasNFS = true
+					case 3260:
+						hasISCSI = true
+					case 5000:
+						hasDSM = true
+					case 8291:
+						hasWinbox = true
+					case 8443:
+						hasAltWeb = true
 					}
 				}
 
-				isGateway := strings.HasSuffix(targetIP, ".1")
+				isGateway := strings.HasSuffix(targetIP, ".1") || strings.HasSuffix(targetIP, ".254")
 				isNetVen := isNetworkVendor(vendor)
-
+				upperHost := strings.ToUpper(hostname)
+				upperVen := strings.ToUpper(vendor)
 				lastOctet := targetIP
 				if parts := strings.Split(targetIP, "."); len(parts) == 4 {
 					lastOctet = parts[3]
 				}
 
-				// 1. Firewalls, Routers, and Switches
-				if isGateway || isNetVen || (hasSNMP && (hasWeb || hasDNS)) {
-					if isGateway || strings.Contains(strings.ToLower(vendor), "fortinet") || strings.Contains(strings.ToLower(vendor), "check point") {
-						deviceType = "firewall"
-						role = "Perimeter Security & Gateway"
+				// 1. CCTV Surveillance / NVR / DVR / IP Cameras
+				if hasRTSP || hasHikvision || hasDahua || hasONVIF || isSurveillanceVendor(vendor) || strings.Contains(upperHost, "CAM") || strings.Contains(upperHost, "NVR") || strings.Contains(upperHost, "DVR") || strings.Contains(upperHost, "CCTV") {
+					isNVR := hasHikvision || hasDahua || strings.Contains(upperHost, "NVR") || strings.Contains(upperHost, "DVR") || strings.Contains(upperVen, "NVR") || strings.Contains(upperVen, "DVR")
+					if isNVR {
+						deviceType = "nvr"
+						hardware = fmt.Sprintf("%s Network Video Recorder (NVR)", vendor)
+						osName = "Embedded Surveillance Linux NVR OS"
+						role = "CCTV NVR / Video Management Server"
+						if hostname == "" {
+							hostname = fmt.Sprintf("nvr-%s", lastOctet)
+						}
+					} else {
+						deviceType = "camera"
+						hardware = fmt.Sprintf("%s High-Definition IP Camera", vendor)
+						osName = "Embedded IP Camera Firmware"
+						role = "IP Security Camera"
+						if hostname == "" {
+							hostname = fmt.Sprintf("cam-%s", lastOctet)
+						}
+					}
+				} else if hasNFS || hasISCSI || (hasDSM && isStorageVendor(vendor)) || isStorageVendor(vendor) || strings.Contains(upperHost, "NAS") || strings.Contains(upperHost, "SAN") || strings.Contains(upperHost, "STORAGE") {
+					// 2. Storage / SAN / NAS
+					deviceType = "storage"
+					hardware = fmt.Sprintf("%s Network Attached Storage (NAS)", vendor)
+					osName = "Storage Array OS / TrueNAS / DSM"
+					role = "Network Storage Array"
+					if hostname == "" {
+						hostname = fmt.Sprintf("nas-%s", lastOctet)
+					}
+				} else if hasSIP || (isVoipVendor(vendor) && hasWeb) || strings.Contains(upperHost, "VOIP") || strings.Contains(upperHost, "PBX") || strings.Contains(upperHost, "PHONE") {
+					// 3. VoIP / IP Telephony & PBX
+					deviceType = "voip"
+					hardware = fmt.Sprintf("%s IP Telephony / PBX System", vendor)
+					osName = "Embedded VoIP Firmware"
+					role = "IP Telephony Voice Node"
+					if hostname == "" {
+						hostname = fmt.Sprintf("voip-%s", lastOctet)
+					}
+				} else if isUpsVendor(vendor) || strings.Contains(upperHost, "UPS") || strings.Contains(upperHost, "PDU") || strings.Contains(upperHost, "POWER") {
+					// 4. Power & Environmental (UPS / PDU)
+					deviceType = "ups"
+					hardware = fmt.Sprintf("%s Smart-UPS / Power Management", vendor)
+					osName = "Network Management Card Firmware"
+					role = "Uninterruptible Power Supply"
+					if hostname == "" {
+						hostname = fmt.Sprintf("ups-%s", lastOctet)
+					}
+				} else if isGateway || strings.Contains(strings.ToLower(vendor), "fortinet") || strings.Contains(strings.ToLower(vendor), "check point") || strings.Contains(strings.ToLower(vendor), "palo alto") || strings.Contains(strings.ToLower(vendor), "sophos") || strings.Contains(strings.ToLower(vendor), "sonicwall") || strings.Contains(strings.ToLower(vendor), "watchguard") || strings.HasPrefix(cleanMAC, "7c:5a:1c") || strings.HasPrefix(cleanMAC, "00:1a:8c") || strings.HasPrefix(cleanMAC, "c8:4f:86") {
+					// 5. Firewalls & Perimeter Security Gateways
+					deviceType = "firewall"
+					role = "Perimeter Security & Gateway"
+					if strings.Contains(strings.ToLower(vendor), "sophos") || strings.HasPrefix(cleanMAC, "7c:5a:1c") || strings.HasPrefix(cleanMAC, "00:1a:8c") || strings.HasPrefix(cleanMAC, "c8:4f:86") {
+						vendor = "Sophos"
+						hardware = "Sophos Next-Gen Firewall / Security Gateway"
+						osName = "Sophos Firewall OS (SFOS)"
+						if hostname == "" || strings.HasPrefix(hostname, "linux-node-") {
+							hostname = fmt.Sprintf("sophos-fw-%s", lastOctet)
+						}
+					} else {
 						if vendor == "Generic Network Device" {
 							vendor = "Gateway"
 						}
 						hardware = fmt.Sprintf("%s Security Gateway", vendor)
 						osName = "Next-Gen Firewall OS"
-						if hostname == "" {
+						if hostname == "" || strings.HasPrefix(hostname, "linux-node-") {
 							hostname = fmt.Sprintf("gw-%s", lastOctet)
 						}
-					} else {
-						deviceType = "switch"
-						role = "Network Core/Distribution Switch"
-						if vendor == "Generic Network Device" {
-							vendor = "Switch"
-						}
-						hardware = fmt.Sprintf("%s Managed Switch", vendor)
-						osName = "Network Switch OS"
-						if hostname == "" {
-							hostname = fmt.Sprintf("switch-%s", lastOctet)
-						}
+					}
+				} else if isExplicitSwitch("", hostname) || (hasSNMP && isWifiVendor(vendor)) {
+					// 6. Explicit Managed Network Switches (DGS-, DES-, Catalyst, Switch, etc.) — checked BEFORE WiFi AP vendors
+					deviceType = "switch"
+					role = "Network Core/Distribution Switch"
+					if vendor == "Generic Network Device" || vendor == "" {
+						vendor = "Switch"
+					}
+					hardware = fmt.Sprintf("%s Managed Switch", vendor)
+					osName = "Network Switch OS"
+					if hostname == "" || strings.HasPrefix(hostname, "WiFi-AP-") {
+						hostname = fmt.Sprintf("switch-%s", lastOctet)
+					}
+				} else if isWifiVendor(vendor) || strings.Contains(upperHost, "AP-") || strings.Contains(upperHost, "WIFI") || strings.Contains(upperHost, "AIRONET") || strings.Contains(upperHost, "UNIFI") || (hasAltWeb && isWifiVendor(vendor)) {
+					// 6. Wireless Access Points & Wi-Fi Controllers
+					deviceType = "access_point"
+					role = "Wireless Access Point & Edge Router"
+					hardware = fmt.Sprintf("%s Wireless Access Point / Router", vendor)
+					osName = "Embedded AP/Router Firmware"
+					if hostname == "" {
+						hostname = fmt.Sprintf("WiFi-AP-%s", lastOctet)
+					}
+				} else if hasWinbox || (strings.Contains(strings.ToLower(vendor), "mikrotik") || strings.Contains(strings.ToLower(vendor), "draytek")) || strings.Contains(upperHost, "ROUTER") || strings.Contains(upperHost, "RT-") {
+					// 7. Routers & WAN Gateways
+					deviceType = "router"
+					role = "WAN & Inter-VLAN Routing"
+					hardware = fmt.Sprintf("%s Enterprise Router / WAN Gateway", vendor)
+					osName = "RouterOS / Router Firmware"
+					if hostname == "" {
+						hostname = fmt.Sprintf("router-%s", lastOctet)
+					}
+				} else if isNetVen || hasTelnet || (hasSNMP && (hasWeb || hasDNS)) {
+					// 8. Network Switches (L2/L3 Managed)
+					deviceType = "switch"
+					role = "Network Core/Distribution Switch"
+					if vendor == "Generic Network Device" {
+						vendor = "Switch"
+					}
+					hardware = fmt.Sprintf("%s Managed Switch", vendor)
+					osName = "Network Switch OS"
+					if hostname == "" {
+						hostname = fmt.Sprintf("switch-%s", lastOctet)
 					}
 				} else if hasNTP || strings.Contains(strings.ToLower(hostname), "ntp") || strings.Contains(strings.ToLower(hostname), "time") {
-					// 2. NTP Time Servers
+					// 9. NTP Time Servers
 					deviceType = "ntp"
 					role = "NTP Time Reference Source"
 					hardware = fmt.Sprintf("%s Time Server", vendor)
@@ -584,8 +807,20 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 					if hostname == "" {
 						hostname = fmt.Sprintf("ntp-clock-%s", lastOctet)
 					}
+				} else if hasPrinter || isPrinterVendor(vendor) || strings.Contains(strings.ToUpper(hostname), "PRINT") || strings.Contains(strings.ToUpper(hostname), "PRN") || strings.Contains(strings.ToUpper(hostname), "LASERJET") {
+					// 10. Network Printers & Multi-Function Imaging Devices
+					deviceType = "printer"
+					if vendor == "Generic Network Device" || vendor == "" {
+						vendor = "Printer"
+					}
+					hardware = fmt.Sprintf("%s Multi-Function Network Printer", vendor)
+					osName = "Embedded Print Server OS"
+					role = "Network Printer / Imaging"
+					if hostname == "" {
+						hostname = fmt.Sprintf("printer-%s", lastOctet)
+					}
 				} else if hasSSH && !hasRDP && !hasSMB {
-					// 3. Real Linux Servers
+					// 11. Real Linux Servers
 					deviceType = "server"
 					if vendor == "Generic Network Device" {
 						vendor = "Linux"
@@ -608,25 +843,14 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 					if hostname == "" {
 						hostname = fmt.Sprintf("linux-node-%s", lastOctet)
 					}
-				} else if hasPrinter || isPrinterVendor(vendor) || strings.Contains(strings.ToUpper(hostname), "PRINT") || strings.Contains(strings.ToUpper(hostname), "PRN") || strings.Contains(strings.ToUpper(hostname), "LASERJET") {
-					// 4. Network Printers & Multi-Function Imaging Devices
-					deviceType = "printer"
-					if vendor == "Generic Network Device" || vendor == "" {
-						vendor = "Printer"
-					}
-					hardware = fmt.Sprintf("%s Network Printer", vendor)
-					osName = "Embedded Print Server OS"
-					role = "Network Printer / Imaging"
-					if hostname == "" {
-						hostname = fmt.Sprintf("printer-%s", lastOctet)
-					}
 				} else if hasSMB || hasRDP {
-					// 5. Windows Servers & Workstations
+					// 12. Windows Servers & Workstations
 					upperHost := strings.ToUpper(hostname)
-					isDesktopName := strings.HasPrefix(upperHost, "DESKTOP-") || strings.HasPrefix(upperHost, "LAPTOP-") || strings.HasPrefix(upperHost, "PC-") || upperHost == "BELPC" || strings.HasPrefix(upperHost, "WIN-CLIENT-") || upperHost == "ADMIN"
-					isServerSign := strings.HasPrefix(upperHost, "WIN-") || strings.HasPrefix(upperHost, "WIN-NODE-") || strings.HasPrefix(upperHost, "LINUX-") || strings.HasPrefix(upperHost, "SRV") || strings.Contains(upperHost, "SERVER") || strings.Contains(upperHost, "SQL") || strings.Contains(upperHost, "VPS") || strings.Contains(upperHost, "SOLUS") || strings.Contains(upperHost, "DC") || strings.Contains(upperHost, "HOST") || strings.HasPrefix(upperHost, "NODE-")
+					isDesktopName := strings.HasPrefix(upperHost, "DESKTOP-") || strings.HasPrefix(upperHost, "LAPTOP-") || strings.HasPrefix(upperHost, "PC-") || upperHost == "BELPC" || strings.HasPrefix(upperHost, "WIN-CLIENT-") || upperHost == "ADMIN" || upperHost == "SYNERGY"
+					isServerSign := strings.HasPrefix(upperHost, "WIN-SRV") || strings.HasPrefix(upperHost, "WIN-SERVER") || strings.HasPrefix(upperHost, "SRV") || strings.Contains(upperHost, "SERVER") || strings.Contains(upperHost, "SQL") || strings.Contains(upperHost, "VPS") || strings.Contains(upperHost, "SOLUS") || strings.Contains(upperHost, "DC") || strings.Contains(upperHost, "HOST") || strings.HasPrefix(upperHost, "NODE-") || (strings.HasPrefix(upperHost, "WIN-") && (hasPostgres || hasMongo || hasRedis))
 
-					if !isDesktopName && (isServerSign || hasPostgres || hasMongo || hasRedis || hasSMB || hasRDP) {
+					hasServerServices := hasPostgres || hasMongo || hasRedis
+					if !isDesktopName && (isServerSign || hasServerServices) {
 						deviceType = "server"
 						if vendor == "Generic Network Device" || vendor == "Windows" {
 							vendor = "Microsoft"
@@ -647,29 +871,16 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 						hostname = fmt.Sprintf("win-node-%s", lastOctet)
 					}
 				} else if hasWeb {
-					// 6. Web Devices / Endpoints / Cameras / Appliances
-					upperVen := strings.ToUpper(vendor)
-					isCamera := strings.Contains(upperVen, "HIKVISION") || strings.Contains(upperVen, "DAHUA") || strings.Contains(upperVen, "AXIS") || strings.Contains(upperVen, "CP PLUS")
-
-					if isCamera {
-						deviceType = "workstation"
-						hardware = fmt.Sprintf("%s IP Camera", vendor)
-						osName = "Embedded Surveillance OS"
-						role = "IP Security Camera"
-						if hostname == "" {
-							hostname = fmt.Sprintf("cam-%s", lastOctet)
-						}
-					} else {
-						deviceType = "workstation"
-						hardware = fmt.Sprintf("%s Web Appliance", vendor)
-						osName = "Embedded Device OS"
-						role = "Web-Managed Device"
-						if hostname == "" {
-							hostname = fmt.Sprintf("web-node-%s", lastOctet)
-						}
+					// 13. Web Devices / Endpoints / Appliances
+					deviceType = "appliance"
+					hardware = fmt.Sprintf("%s Web Appliance", vendor)
+					osName = "Embedded Device OS"
+					role = "Web-Managed Device"
+					if hostname == "" {
+						hostname = fmt.Sprintf("web-node-%s", lastOctet)
 					}
 				} else {
-					// 6. Generic active node
+					// 14. Generic active node
 					deviceType = "workstation"
 					hardware = fmt.Sprintf("%s Client", vendor)
 					osName = "Network Node"

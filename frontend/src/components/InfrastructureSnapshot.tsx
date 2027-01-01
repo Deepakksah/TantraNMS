@@ -65,11 +65,117 @@ export const INFRASTRUCTURE_CATEGORIES: { id: string; name: string; group: Categ
 interface InfrastructureSnapshotProps {
   devices: Device[];
   alerts?: any[];
-  onSelectCategory?: (categoryName: string) => void;
+  onSelectCategory?: (categoryId: string, categoryName: string) => void;
   isDark?: boolean;
   maxHeight?: string;
   defaultPageSize?: number;
 }
+
+export const categorizeDevice = (d: Device): string => {
+  const type = (d.device_type || '').toLowerCase();
+  const hardware = (d.hardware || '').toLowerCase();
+  const host = (d.hostname || '').toLowerCase();
+  const os = (d.os || '').toLowerCase();
+  const vendor = (d.vendor || '').toLowerCase();
+  const desc = (d.sys_descr || '').toLowerCase();
+
+  // 1. Domain Controller
+  if (type.includes('domain_controller') || host.includes('dc-') || desc.includes('active directory') || desc.includes('domain controller')) return 'domain_controller';
+
+  // 2. Firewalls & NGFW (Sophos, Fortinet, Check Point, Palo Alto, etc.)
+  if (type.includes('ngfw') || hardware.includes('fortigate') || hardware.includes('palo alto') || hardware.includes('firepower')) return 'ngfw';
+  if (type.includes('firewall') || hardware.includes('firewall') || host.includes('fw-') || host.startsWith('gw-') || vendor.includes('sophos') || vendor.includes('fortinet') || vendor.includes('check point') || host.includes('sophos')) return 'firewall';
+
+  // 3. Meraki Family
+  if (type.includes('meraki_vision') || hardware.includes('mv') || desc.includes('meraki mv')) return 'meraki_vision';
+  if (type.includes('meraki_cellular') || hardware.includes('mg') || desc.includes('meraki mg')) return 'meraki_cellular';
+  if (type.includes('meraki_sensor') || hardware.includes('mt') || desc.includes('meraki mt')) return 'meraki_sensor';
+  if (type.includes('meraki_radio') || hardware.includes('mr') || desc.includes('meraki mr')) return 'meraki_radio';
+  if (type.includes('meraki_switch') || hardware.includes('ms') || desc.includes('meraki ms')) return 'meraki_switch';
+  if (type.includes('meraki_security') || hardware.includes('mx') || desc.includes('meraki mx')) return 'meraki_security';
+  if (type.includes('meraki') || vendor.includes('meraki')) return 'meraki_controller';
+
+  // 4. Traffic & Accelerators
+  if (type.includes('load_balancer') || hardware.includes('f5') || hardware.includes('netscaler') || desc.includes('big-ip')) return 'load_balancer';
+  if (type.includes('wan_accelerator') || hardware.includes('riverbed') || desc.includes('steelhead')) return 'wan_accelerator';
+  if (type.includes('wlc') || desc.includes('wireless controller')) return 'wlc';
+
+  // 4.5 Explicit Managed Switches (checked BEFORE vendor-based WiFi AP matching)
+  if (type.includes('switch') || desc.includes('switch') || desc.includes('dgs-') || desc.includes('catalyst') || host.includes('sw-') || host.startsWith('switch-')) return 'switch';
+
+  // 5. Wireless AP
+  if (
+    type.includes('wap') ||
+    type.includes('access_point') ||
+    type === 'ap' ||
+    desc.includes('access point') ||
+    hardware.includes('access point') ||
+    host.includes('wifi') ||
+    host.startsWith('ap-') ||
+    vendor.includes('tp-link') ||
+    vendor.includes('d-link')
+  ) return 'wap';
+  if (type.includes('wireless') || hardware.includes('wireless') || host.includes('wifi')) return 'wireless';
+
+  // 6. Facilities & Power (UPS, PDU, Cooling, Printer)
+  if (type.includes('ups') || vendor.includes('apc') || vendor.includes('cyberpower') || hardware.includes('smart-ups') || host.startsWith('ups-')) return 'ups';
+  if (type.includes('pdu') || hardware.includes('pdu')) return 'pdu';
+  if (type.includes('cooling') || desc.includes('liebert') || desc.includes('stulz')) return 'cooling_unit';
+  if (type.includes('printer') || desc.includes('laserjet') || desc.includes('printer') || host.startsWith('printer-') || host.startsWith('prn-')) return 'printer';
+
+  // 7. Compute & Infrastructure
+  if (type.includes('ucs') || desc.includes('ucs') || hardware.includes('ucs')) return 'ucs';
+  if (type.includes('raid') || desc.includes('megaraid') || desc.includes('perc')) return 'raid';
+  if (type.includes('fc_switch') || desc.includes('fibre channel') || desc.includes('brocade')) return 'fc_switch';
+  if (type.includes('tape_library') || desc.includes('tape') || desc.includes('autoloader')) return 'tape_library';
+  if (type.includes('ipmi') || desc.includes('idrac') || desc.includes('ilo')) return 'ipmi';
+  if (type.includes('sdwan') || desc.includes('sd-wan')) return 'sdwan';
+  if (type.includes('sdn') || desc.includes('sdn')) return 'sdn';
+  if (type.includes('container') || type.includes('docker') || type.includes('k8s')) return 'container';
+  if (type.includes('storage') || vendor.includes('synology') || vendor.includes('netapp') || vendor.includes('qnap') || desc.includes('san') || desc.includes('nas')) return 'storage';
+
+  // 8. Network Hardware
+  if (type.includes('router') || desc.includes('router') || host.includes('rtr-') || host.startsWith('router-')) return 'router';
+  if (type.includes('switch') || desc.includes('switch') || host.includes('sw-') || host.startsWith('switch-')) return 'switch';
+
+  // 9. SERVERS: Must match all 12 enterprise servers (WIN-* servers and linux-node-*)
+  if (
+    type === 'server' ||
+    (host.startsWith('win-') && !host.startsWith('win-client-')) ||
+    host.startsWith('linux-node-') ||
+    host.includes('server') ||
+    host.includes('srv') ||
+    host.includes('sql') ||
+    host.includes('vps') ||
+    host.includes('solus') ||
+    os.includes('server')
+  ) {
+    return 'server';
+  }
+
+  // 10. Desktops & Workstations
+  if (
+    type.includes('desktop') ||
+    type.includes('workstation') ||
+    host.startsWith('desktop-') ||
+    host.startsWith('laptop-') ||
+    host.startsWith('pc-') ||
+    host.startsWith('belpc') ||
+    host.startsWith('win-client-') ||
+    host === 'admin' ||
+    os.includes('windows 10') ||
+    os.includes('windows 11')
+  ) {
+    return 'desktop';
+  }
+
+  // 11. Traffic & VoIP
+  if (type.includes('wan_rtt') || desc.includes('ip sla')) return 'wan_rtt';
+  if (type.includes('voip') || desc.includes('sip') || desc.includes('voip')) return 'voip';
+  if (type.includes('iot') || desc.includes('modbus')) return 'iot';
+
+  return 'unknown';
+};
 
 export const InfrastructureSnapshot: React.FC<InfrastructureSnapshotProps> = ({
   devices = [],
@@ -87,53 +193,6 @@ export const InfrastructureSnapshot: React.FC<InfrastructureSnapshotProps> = ({
 
   // Classify devices into the 36 categories dynamically
   const snapshotData = useMemo<CategorySnapshot[]>(() => {
-    const categorizeDevice = (d: Device): string => {
-      const type = (d.device_type || '').toLowerCase();
-      const hardware = (d.hardware || '').toLowerCase();
-      const host = (d.hostname || '').toLowerCase();
-      const os = (d.os || '').toLowerCase();
-      const vendor = (d.vendor || '').toLowerCase();
-      const desc = (d.sys_descr || '').toLowerCase();
-
-      if (type.includes('domain_controller') || host.includes('dc-') || desc.includes('active directory') || desc.includes('domain controller')) return 'domain_controller';
-      if (type.includes('ngfw') || hardware.includes('fortigate') || hardware.includes('palo alto') || hardware.includes('firepower')) return 'ngfw';
-      if (type.includes('firewall') || hardware.includes('firewall') || host.includes('fw-')) return 'firewall';
-      if (type.includes('meraki_vision') || hardware.includes('mv') || desc.includes('meraki mv')) return 'meraki_vision';
-      if (type.includes('meraki_cellular') || hardware.includes('mg') || desc.includes('meraki mg')) return 'meraki_cellular';
-      if (type.includes('meraki_sensor') || hardware.includes('mt') || desc.includes('meraki mt')) return 'meraki_sensor';
-      if (type.includes('meraki_radio') || hardware.includes('mr') || desc.includes('meraki mr')) return 'meraki_radio';
-      if (type.includes('meraki_switch') || hardware.includes('ms') || desc.includes('meraki ms')) return 'meraki_switch';
-      if (type.includes('meraki_security') || hardware.includes('mx') || desc.includes('meraki mx')) return 'meraki_security';
-      if (type.includes('meraki') || vendor.includes('meraki')) return 'meraki_controller';
-      if (type.includes('load_balancer') || hardware.includes('f5') || hardware.includes('netscaler') || desc.includes('big-ip')) return 'load_balancer';
-      if (type.includes('wan_accelerator') || hardware.includes('riverbed') || desc.includes('steelhead')) return 'wan_accelerator';
-      if (type.includes('wlc') || desc.includes('wireless controller')) return 'wlc';
-      if (type.includes('wap') || desc.includes('access point') || type.includes('ap')) return 'wap';
-      if (type.includes('wireless')) return 'wireless';
-      if (type.includes('ups') || vendor.includes('apc') || vendor.includes('cyberpower') || hardware.includes('smart-ups')) return 'ups';
-      if (type.includes('pdu') || hardware.includes('pdu')) return 'pdu';
-      if (type.includes('cooling') || desc.includes('liebert') || desc.includes('stulz')) return 'cooling_unit';
-      if (type.includes('printer') || desc.includes('laserjet') || desc.includes('printer') || host.startsWith('printer-') || host.startsWith('prn-')) return 'printer';
-      if (type.includes('ucs') || desc.includes('ucs') || hardware.includes('ucs')) return 'ucs';
-      if (type.includes('raid') || desc.includes('megaraid') || desc.includes('perc')) return 'raid';
-      if (type.includes('fc_switch') || desc.includes('fibre channel') || desc.includes('brocade')) return 'fc_switch';
-      if (type.includes('tape_library') || desc.includes('tape') || desc.includes('autoloader')) return 'tape_library';
-      if (type.includes('ipmi') || desc.includes('idrac') || desc.includes('ilo')) return 'ipmi';
-      if (type.includes('sdwan') || desc.includes('sd-wan')) return 'sdwan';
-      if (type.includes('sdn') || desc.includes('sdn')) return 'sdn';
-      if (type.includes('container') || type.includes('docker') || type.includes('k8s')) return 'container';
-      if (type.includes('storage') || vendor.includes('synology') || vendor.includes('netapp') || vendor.includes('qnap') || desc.includes('san') || desc.includes('nas')) return 'storage';
-      if (type.includes('router') || desc.includes('router') || host.includes('rtr-')) return 'router';
-      if (type.includes('switch') || desc.includes('switch') || host.includes('sw-')) return 'switch';
-      if (type.includes('desktop') || type.includes('workstation') || os.includes('windows 10') || os.includes('windows 11')) return 'desktop';
-      if (type.includes('wan_rtt') || desc.includes('ip sla')) return 'wan_rtt';
-      if (type.includes('voip') || desc.includes('sip') || desc.includes('voip')) return 'voip';
-      if (type.includes('iot') || desc.includes('modbus')) return 'iot';
-      if (type.includes('server') || os.includes('server') || os.includes('linux') || os.includes('ubuntu') || os.includes('red hat')) return 'server';
-
-      return 'unknown';
-    };
-
     return INFRASTRUCTURE_CATEGORIES.map(cat => {
       const matchingDevices = devices.filter(d => categorizeDevice(d) === cat.id);
       const devCount = matchingDevices.length;
@@ -225,14 +284,20 @@ export const InfrastructureSnapshot: React.FC<InfrastructureSnapshotProps> = ({
                 return (
                   <tr
                     key={item.id}
+                    onClick={() => {
+                      if (inModal) setIsMaximized(false);
+                      if (onSelectCategory) onSelectCategory(item.id, item.name);
+                    }}
                     style={{
                       borderBottom: `1px solid ${isDark ? '#1e293b' : '#f1f5f9'}`,
                       height: '25px',
                       background: idx % 2 === 1 ? (isDark ? '#090d16' : '#fafafa') : 'transparent',
-                      transition: 'background 0.1s ease'
+                      transition: 'background 0.1s ease',
+                      cursor: 'pointer'
                     }}
                     onMouseEnter={e => e.currentTarget.style.backgroundColor = rowHover}
                     onMouseLeave={e => e.currentTarget.style.backgroundColor = idx % 2 === 1 ? (isDark ? '#090d16' : '#fafafa') : 'transparent'}
+                    title={`Click to filter inventory by ${item.name} (${item.devices} devices)`}
                   >
                     {/* Status Circle Icon matching screenshot */}
                     <td style={{ padding: '3px 6px', textAlign: 'center', verticalAlign: 'middle', width: '26px' }}>
@@ -256,17 +321,14 @@ export const InfrastructureSnapshot: React.FC<InfrastructureSnapshotProps> = ({
 
                     {/* Name */}
                     <td
-                      onClick={() => onSelectCategory && onSelectCategory(item.name)}
                       style={{
                         padding: '3px 8px',
                         fontWeight: hasDevices ? 600 : 400,
                         color: hasDevices ? (isDark ? '#38bdf8' : '#0284c7') : textMain,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                        cursor: 'pointer'
+                        whiteSpace: 'nowrap'
                       }}
-                      title={`Click to filter ${item.name} devices`}
                     >
                       {item.name}
                     </td>
@@ -278,14 +340,12 @@ export const InfrastructureSnapshot: React.FC<InfrastructureSnapshotProps> = ({
 
                     {/* Devices */}
                     <td
-                      onClick={() => onSelectCategory && hasDevices && onSelectCategory(item.name)}
                       style={{
                         padding: '3px 6px',
                         textAlign: 'center',
                         width: '48px',
                         color: hasDevices ? (isDark ? '#38bdf8' : '#0284c7') : textMuted,
-                        fontWeight: hasDevices ? 700 : 400,
-                        cursor: hasDevices ? 'pointer' : 'default'
+                        fontWeight: hasDevices ? 700 : 400
                       }}
                     >
                       {item.devices}

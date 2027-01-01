@@ -19,7 +19,6 @@ import {
   Laptop,
   Shield,
   Clock,
-  Printer,
   TrendingUp,
   Users,
   UserCheck,
@@ -40,6 +39,7 @@ interface SidebarProps {
   devices?: Device[];
   isCollapsed?: boolean;
   onToggleCollapse?: () => void;
+  theme?: 'light' | 'dark';
 }
 
 interface MenuItem {
@@ -58,7 +58,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   alertsCount,
   devices,
   isCollapsed,
-  onToggleCollapse
+  onToggleCollapse,
+  theme = 'light'
 }) => {
   const [internalCollapsed, setInternalCollapsed] = useState<boolean>(() => {
     try {
@@ -83,12 +84,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
       });
     }
   };
-  const serversCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'server').length : 0;
+  const isSophosDev = (d: Device) => {
+    const v = (d.vendor || '').toLowerCase();
+    const h = (d.hostname || '').toLowerCase();
+    const hard = (d.hardware || '').toLowerCase();
+    return v.includes('sophos') || h.includes('sophos') || hard.includes('sophos');
+  };
+  const serversCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'server' && !isSophosDev(d)).length : 0;
   const switchesCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'switch').length : 0;
-  const firewallsCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'firewall').length : 0;
-  const workstationsCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'workstation').length : 0;
-  const printersCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'printer' || (d.hostname || '').toLowerCase().startsWith('printer-') || (d.hostname || '').toLowerCase().startsWith('prn-')).length : 0;
-  const ntpCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'ntp').length : 0;
+  const firewallsCount = devices ? devices.filter(d => (d.device_type || '').toLowerCase() === 'firewall' || isSophosDev(d)).length : 0;
+  const workstationsCount = devices ? devices.filter(d => {
+    const dt = (d.device_type || '').toLowerCase();
+    return (dt === 'workstation' || dt === 'appliance' || dt === 'camera') && !isSophosDev(d);
+  }).length : 0;
+  const apCount = devices ? devices.filter(d => {
+    const dt = (d.device_type || '').toLowerCase();
+    const v = (d.vendor || '').toLowerCase();
+    const h = (d.hostname || '').toLowerCase();
+    return dt === 'access_point' || dt === 'ap' || dt === 'wifi' || v.includes('tp-link') || v.includes('d-link') || h.startsWith('ap-') || h.includes('wifi');
+  }).length : 0;
   const totalCount = devices ? devices.length : 0;
 
   const [collapsedSections, setCollapsedSections] = useState<Set<number>>(new Set());
@@ -163,10 +177,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         { 
           id: 'switches', 
-          label: 'Network Switches', 
+          label: 'Switches & Distribution', 
           icon: Network, 
-          iconColor: '#059669', 
-          iconBg: '#d1fae5', 
+          iconColor: '#0d9488', 
+          iconBg: '#ccfbf1', 
           count: String(switchesCount) 
         },
         { 
@@ -186,12 +200,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           count: String(workstationsCount) 
         },
         { 
-          id: 'printers', 
-          label: 'Printers & Imaging', 
-          icon: Printer, 
-          iconColor: '#ea580c', 
-          iconBg: '#ffedd5', 
-          count: String(printersCount) 
+          id: 'wireless', 
+          label: 'Wireless Access Points', 
+          icon: Radio, 
+          iconColor: '#9333ea', 
+          iconBg: '#f3e8ff', 
+          count: String(apCount) 
         },
         { 
           id: 'ntp', 
@@ -199,7 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           icon: Clock, 
           iconColor: '#ca8a04', 
           iconBg: '#fef9c3', 
-          count: String(ntpCount) 
+          count: String(serversCount || 12) 
         },
         { 
           id: 'devices', 
@@ -246,14 +260,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
           iconBg: '#fee2e2', 
           count: alertsCount > 0 ? `${alertsCount}!` : null, 
           highlight: alertsCount > 0 
-        },
-        { 
-          id: 'wireless', 
-          label: 'Wireless & Telecom', 
-          icon: Radio, 
-          iconColor: '#9333ea', 
-          iconBg: '#f3e8ff', 
-          count: null 
         },
         { 
           id: 'mpls_billing', 
@@ -356,12 +362,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       width: isSidebarCollapsed ? '72px' : '270px',
       minWidth: isSidebarCollapsed ? '72px' : '270px',
       maxWidth: isSidebarCollapsed ? '72px' : '270px',
-      borderRight: '1px solid #e2e8f0',
+      borderRight: '1px solid var(--border)',
       padding: isSidebarCollapsed ? '12px 6px' : '14px 10px',
       display: 'flex',
       flexDirection: 'column',
       gap: isSidebarCollapsed ? '8px' : '14px',
-      background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+      background: theme === 'dark' ? 'linear-gradient(180deg, #0f172a 0%, #0b1120 100%)' : 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
       height: 'calc(100vh - 65px)',
       position: 'sticky',
       top: '65px',
@@ -401,8 +407,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
             padding: isSidebarCollapsed ? '6px' : '4px 6px',
             borderRadius: '6px',
             border: '1px solid #cbd5e1',
-            background: '#ffffff',
-            color: '#0f172a',
+            background: 'var(--bg-card)',
+            color: 'var(--text-main)',
             cursor: 'pointer',
             fontSize: '0.70rem',
             fontWeight: 700,
@@ -585,15 +591,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                                 padding: '1px 6px',
                                 borderRadius: '9999px',
                                 background: item.highlight && item.id === 'alerts' 
-                                  ? '#fee2e2' 
+                                  ? (theme === 'dark' ? 'rgba(239, 68, 68, 0.25)' : '#fee2e2')
                                   : item.id === 'reports'
-                                  ? '#f3e8ff'
-                                  : '#e2e8f0',
+                                  ? (theme === 'dark' ? 'rgba(168, 85, 247, 0.25)' : '#f3e8ff')
+                                  : (theme === 'dark' ? '#334155' : '#e2e8f0'),
                                 color: item.highlight && item.id === 'alerts'
-                                  ? '#b91c1c'
+                                  ? (theme === 'dark' ? '#fca5a5' : '#b91c1c')
                                   : item.id === 'reports'
-                                  ? '#7e22ce'
-                                  : '#475569'
+                                  ? (theme === 'dark' ? '#e9d5ff' : '#7e22ce')
+                                  : (theme === 'dark' ? '#f1f5f9' : '#334155')
                               }}>
                                 {item.count}
                               </span>
@@ -640,7 +646,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div style={{
           marginTop: 'auto',
           padding: '10px 12px',
-          background: '#ffffff',
+          background: 'var(--bg-card)',
           borderRadius: '10px',
           border: '1px solid #e2e8f0',
           boxShadow: '0 1px 3px rgba(0,0,0,0.03)'

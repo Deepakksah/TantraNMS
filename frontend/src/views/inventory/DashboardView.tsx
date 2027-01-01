@@ -33,6 +33,7 @@ import { OsBadge } from '../../components/OsBadge';
 import { DeviceChartsModal } from '../../components/DeviceChartsModal';
 import { ExportButtons } from '../../components/ExportButtons';
 import { InfrastructureSnapshot } from '../../components/InfrastructureSnapshot';
+import { PrtgGroupChartsPanel } from '../../components/PrtgGroupChartsPanel';
 
 interface DashboardViewProps {
   devices: Device[];
@@ -44,8 +45,10 @@ interface DashboardViewProps {
   pollingId: number | null;
   telemetry?: MetricDataPoint[];
   alerts?: any[];
-  onNavigateToTab: (tab: string) => void;
+  onNavigateToTab: (tab: string, snapshotCat?: { id: string; name: string }) => void;
   onOpenDiscovery?: () => void;
+  theme?: 'light' | 'dark';
+  onToggleTheme?: () => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -58,10 +61,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   pollingId,
   alerts = [],
   onNavigateToTab: _onNavigateToTab,
-  onOpenDiscovery
+  onOpenDiscovery,
+  theme: themeProp = 'light',
+  onToggleTheme
 }) => {
   // Theme Mode: Motadata High-Tech Dark NOC vs Daylight Enterprise
-  const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark');
+  const isDark = themeProp === 'dark';
   const [timeRange, setTimeRange] = useState<'1h' | '24h' | '7d' | '30d' | 'custom'>('24h');
   const [diskSearch, setDiskSearch] = useState('');
   const [modalDevice, setModalDevice] = useState<Device | null>(null);
@@ -75,16 +80,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       try {
         const el = dashboardRef.current || document.documentElement;
         if (el && el.requestFullscreen) {
-          el.requestFullscreen().catch(() => {});
+          el.requestFullscreen().catch(() => { });
         }
-      } catch (e) {}
+      } catch (e) { }
     } else {
       setIsFullScreen(false);
       try {
         if (document.fullscreenElement) {
-          document.exitFullscreen?.().catch(() => {});
+          document.exitFullscreen?.().catch(() => { });
         }
-      } catch (e) {}
+      } catch (e) { }
     }
   };
 
@@ -93,7 +98,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       if (e.key === 'Escape' && isFullScreen) {
         setIsFullScreen(false);
         if (document.fullscreenElement) {
-          document.exitFullscreen?.().catch(() => {});
+          document.exitFullscreen?.().catch(() => { });
         }
       }
     };
@@ -111,7 +116,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     };
   }, [isFullScreen]);
 
-  const isDark = themeMode === 'dark';
+  const themeMode = themeProp;
 
   // Compute live operational numbers from active PostgreSQL devices
   const totalDevices = devices.length;
@@ -569,15 +574,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             alerts={alerts}
             isDark={isDark}
             defaultPageSize={100}
-            onSelectCategory={(catName) => {
+            onSelectCategory={(catId, catName) => {
               if (_onNavigateToTab) {
-                const lower = catName.toLowerCase();
-                if (lower === 'printer') _onNavigateToTab('printers');
-                else if (lower === 'server') _onNavigateToTab('servers');
-                else if (lower === 'switch') _onNavigateToTab('switches');
-                else if (lower === 'firewall') _onNavigateToTab('firewalls');
-                else if (lower === 'desktop') _onNavigateToTab('workstations');
-                else _onNavigateToTab('devices');
+                _onNavigateToTab('devices', { id: catId, name: catName });
               }
             }}
           />
@@ -720,7 +719,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           {/* Theme Toggle Button: Dark NOC vs Light Enterprise */}
           <button
-            onClick={() => setThemeMode(isDark ? 'light' : 'dark')}
+            onClick={() => onToggleTheme?.()}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -890,666 +889,666 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           </div>
 
-      {/* ROW 2: Top CPU Monitors, Top Memory Monitors & CPU Distribution (3 Cards) */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-        gap: '14px'
-      }}>
-        {/* Card 4: Top Server Monitor by CPU Percent */}
-        <div style={{
-          background: theme.cardBg,
-          borderRadius: '10px',
-          border: `1px solid ${theme.cardBorder}`,
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
-              Top Server Monitor by CPU Percent
-            </h4>
-            <Cpu size={14} color="#f59e0b" />
-          </div>
-
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
-            <thead>
-              <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
-                <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>CPU %</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topCpuMonitors.map(m => (
-                <tr
-                  key={m.hostname}
-                  onClick={() => setModalDevice(m.device)}
-                  style={{
-                    borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
-                    cursor: 'pointer',
-                    transition: 'background 0.1s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
-                      <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
-                        {m.hostname}
-                      </span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', fontWeight: 700, color: m.cpu > 80 ? '#ef4444' : theme.textMain }}>
-                    {m.cpu.toFixed(2)}%
-                  </td>
-                  <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
-                    <ResponsiveContainer width="100%" height={22}>
-                      <AreaChart data={m.sparkline}>
-                        <defs>
-                          <linearGradient id={`cpuGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.6} />
-                            <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <Area type="monotone" dataKey="v" stroke="#f59e0b" strokeWidth={1.5} fill={`url(#cpuGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Card 5: Top Server Monitor by Memory Used */}
-        <div style={{
-          background: theme.cardBg,
-          borderRadius: '10px',
-          border: `1px solid ${theme.cardBorder}`,
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
-              Top Server Monitor by Memory Used
-            </h4>
-            <Layers size={14} color="#f97316" />
-          </div>
-
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
-            <thead>
-              <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
-                <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>MEM %</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topMemoryMonitors.map(m => (
-                <tr
-                  key={m.hostname}
-                  onClick={() => setModalDevice(m.device)}
-                  style={{
-                    borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
-                    cursor: 'pointer',
-                    transition: 'background 0.1s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
-                      <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
-                        {m.hostname}
-                      </span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', fontWeight: 700, color: m.memory > 90 ? '#ef4444' : theme.textMain }}>
-                    {m.memory.toFixed(2)}%
-                  </td>
-                  <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
-                    <ResponsiveContainer width="100%" height={22}>
-                      <AreaChart data={m.sparkline}>
-                        <defs>
-                          <linearGradient id={`memGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#f97316" stopOpacity={0.6} />
-                            <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <Area type="monotone" dataKey="v" stroke="#f97316" strokeWidth={1.5} fill={`url(#memGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Card 6: Top Server Monitor by CPU User Distribution (Pie / Donut) */}
-        <div style={{
-          background: theme.cardBg,
-          borderRadius: '10px',
-          border: `1px solid ${theme.cardBorder}`,
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
-          <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: '0 0 4px 0' }}>
-            Top Server Monitor by CPU User Percent
-          </h4>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '140px' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={cpuPieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={36}
-                  outerRadius={58}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {cpuPieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: 'none',
-                    borderRadius: '4px',
-                    color: '#ffffff',
-                    fontSize: '11px',
-                    padding: '4px 8px'
-                  }}
-                  formatter={(val: any) => [`${val}%`, 'CPU Share']}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Compact Legend */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', fontSize: '0.62rem', marginTop: '4px' }}>
-            {cpuPieData.map(item => (
-              <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: item.color }} />
-                <span style={{ color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {item.name}: <strong>{item.value}%</strong>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ROW 3: Disk Usage Pie, Disk Operations IOPS & ICMP Latency (3 Cards) */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
-        gap: '14px'
-      }}>
-        {/* Card 7: Top Server Monitor by Disk Usage (Pie / Donut) */}
-        <div style={{
-          background: theme.cardBg,
-          borderRadius: '10px',
-          border: `1px solid ${theme.cardBorder}`,
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
-          <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: '0 0 4px 0' }}>
-            Top Server Monitor by Disk Usage
-          </h4>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '140px' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={diskPieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={36}
-                  outerRadius={58}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {diskPieData.map((entry, index) => (
-                    <Cell key={`disk-cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#0f172a',
-                    border: 'none',
-                    borderRadius: '4px',
-                    color: '#ffffff',
-                    fontSize: '11px',
-                    padding: '4px 8px'
-                  }}
-                  formatter={(val: any) => [`${val}%`, 'Usage']}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', fontSize: '0.62rem', marginTop: '4px' }}>
-            {diskPieData.map(item => (
-              <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: item.color }} />
-                <span style={{ color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {item.name}: <strong>{item.value}%</strong>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Card 8: Top Server Monitor by Disk Operations / s (IOPS) */}
-        <div style={{
-          background: theme.cardBg,
-          borderRadius: '10px',
-          border: `1px solid ${theme.cardBorder}`,
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
-              Top Server Monitor by Disk Operations/s
-            </h4>
-            <HardDrive size={14} color="#ec4899" />
-          </div>
-
-          {/* Quick Search */}
+          {/* ROW 2: Top CPU Monitors, Top Memory Monitors & CPU Distribution (3 Cards) */}
           <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            background: isDark ? '#0f172a' : '#f8fafc',
-            border: `1px solid ${theme.cardBorder}`,
-            borderRadius: '5px',
-            padding: '3px 8px',
-            marginBottom: '6px'
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+            gap: '14px'
           }}>
-            <Search size={11} color={theme.textMuted} />
-            <input
-              type="text"
-              placeholder="Search monitor..."
-              value={diskSearch}
-              onChange={e => setDiskSearch(e.target.value)}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                outline: 'none',
-                fontSize: '0.68rem',
-                color: theme.textMain,
-                width: '100%'
-              }}
-            />
-          </div>
-
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
-            <thead>
-              <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
-                <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>OPS/S</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topDiskMonitors.map(m => (
-                <tr
-                  key={m.hostname}
-                  onClick={() => setModalDevice(m.device)}
-                  style={{
-                    borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
-                    cursor: 'pointer',
-                    transition: 'background 0.1s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
-                      <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
-                        {m.hostname}
-                      </span>
-                    </div>
-                  </td>
-                  <td style={{ padding: '5px 6px', textAlign: 'right', fontWeight: 700, color: theme.textMain }}>
-                    {m.iops}
-                  </td>
-                  <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
-                    <ResponsiveContainer width="100%" height={22}>
-                      <AreaChart data={m.sparkline}>
-                        <defs>
-                          <linearGradient id={`diskGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#ec4899" stopOpacity={0.6} />
-                            <stop offset="100%" stopColor="#ec4899" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <Area type="monotone" dataKey="v" stroke="#ec4899" strokeWidth={1.5} fill={`url(#diskGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Card 9: Top Server Monitor by Latency (RTT) */}
-        <div style={{
-          background: theme.cardBg,
-          borderRadius: '10px',
-          border: `1px solid ${theme.cardBorder}`,
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-            <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
-              Top Server Monitor by Latency (RTT)
-            </h4>
-            <Activity size={14} color="#06b6d4" />
-          </div>
-
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
-            <thead>
-              <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
-                <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>LATENCY</th>
-                <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topLatencyMonitors.map(m => (
-                <tr
-                  key={m.hostname}
-                  onClick={() => setModalDevice(m.device)}
-                  style={{
-                    borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
-                    cursor: 'pointer',
-                    transition: 'background 0.1s ease'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
-                      <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
-                        {m.hostname}
-                      </span>
-                    </div>
-                  </td>
-                  <td style={{
-                    padding: '5px 6px',
-                    textAlign: 'right',
-                    fontWeight: 700,
-                    fontFamily: 'var(--font-mono)',
-                    color: m.latency > 15 ? '#ef4444' : '#06b6d4'
-                  }}>
-                    {m.latency.toFixed(2)} ms
-                  </td>
-                  <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
-                    <ResponsiveContainer width="100%" height={22}>
-                      <AreaChart data={m.sparkline}>
-                        <defs>
-                          <linearGradient id={`latGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.6} />
-                            <stop offset="100%" stopColor="#06b6d4" stopOpacity={0} />
-                          </linearGradient>
-                        </defs>
-                        <Area type="monotone" dataKey="v" stroke="#06b6d4" strokeWidth={1.5} fill={`url(#latGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* Enterprise Live Telemetry Top 10 Leaderboards (Feature 17.8.5) */}
-      <div style={{
-        background: theme.cardBg,
-        borderRadius: '12px',
-        border: `1px solid ${theme.cardBorder}`,
-        padding: '16px 20px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '14px',
-        boxShadow: isDark ? '0 4px 20px -2px rgba(0, 0, 0, 0.4)' : '0 1px 3px rgba(0, 0, 0, 0.05)'
-      }}>
-        {/* Leaderboard Header & Tabs */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Trophy size={16} color="#fbbf24" />
-              <h3 style={{ fontSize: '0.92rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
-                Enterprise Live Telemetry Top 10 Leaderboard
-              </h3>
-              <span style={{
-                fontSize: '0.65rem',
-                fontWeight: 700,
-                padding: '2px 7px',
-                borderRadius: '4px',
-                background: 'rgba(56, 189, 248, 0.15)',
-                color: '#38bdf8',
-                border: '1px solid rgba(56, 189, 248, 0.3)'
-              }}>
-                REAL-TIME RANKED
-              </span>
-            </div>
-            <p style={{ fontSize: '0.72rem', color: theme.textMuted, margin: '2px 0 0 0' }}>
-              Instant operational ranking across compute loads, ping latency, network throughput & link stability
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            {/* Category Tabs */}
+            {/* Card 4: Top Server Monitor by CPU Percent */}
             <div style={{
-              display: 'inline-flex',
-              background: isDark ? '#0f172a' : '#f1f5f9',
-              borderRadius: '7px',
-              padding: '2px',
-              border: `1px solid ${theme.cardBorder}`
+              background: theme.cardBg,
+              borderRadius: '10px',
+              border: `1px solid ${theme.cardBorder}`,
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column'
             }}>
-              {[
-                { id: 'cpu', label: 'Top CPU', icon: Flame, color: '#f59e0b' },
-                { id: 'latency', label: 'Top Latency', icon: Zap, color: '#06b6d4' },
-                { id: 'bandwidth', label: 'Top Bandwidth', icon: Wifi, color: '#3b82f6' },
-                { id: 'uptime', label: 'Shortest Uptime', icon: Clock, color: '#ec4899' },
-                { id: 'memory', label: 'Top Memory', icon: Cpu, color: '#10b981' }
-              ].map(t => {
-                const Icon = t.icon;
-                const active = leaderboardTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    onClick={() => setLeaderboardTab(t.id as any)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '5px',
-                      padding: '4px 10px',
-                      fontSize: '0.70rem',
-                      fontWeight: active ? 700 : 500,
-                      borderRadius: '5px',
-                      border: 'none',
-                      background: active ? (isDark ? '#1e293b' : '#ffffff') : 'transparent',
-                      color: active ? theme.textMain : theme.textMuted,
-                      boxShadow: active ? '0 1px 2px rgba(0,0,0,0.1)' : 'none',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease'
-                    }}
-                  >
-                    <Icon size={12} color={active ? t.color : theme.textMuted} />
-                    <span>{t.label}</span>
-                  </button>
-                );
-              })}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
+                  Top Server Monitor by CPU Percent
+                </h4>
+                <Cpu size={14} color="#f59e0b" />
+              </div>
+
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
+                <thead>
+                  <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
+                    <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>CPU %</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topCpuMonitors.map(m => (
+                    <tr
+                      key={m.hostname}
+                      onClick={() => setModalDevice(m.device)}
+                      style={{
+                        borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
+                        cursor: 'pointer',
+                        transition: 'background 0.1s ease'
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                      <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
+                          <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
+                            {m.hostname}
+                          </span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '5px 6px', textAlign: 'right', fontWeight: 700, color: m.cpu > 80 ? '#ef4444' : theme.textMain }}>
+                        {m.cpu.toFixed(2)}%
+                      </td>
+                      <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
+                        <ResponsiveContainer width="100%" height={22}>
+                          <AreaChart data={m.sparkline}>
+                            <defs>
+                              <linearGradient id={`cpuGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#f59e0b" stopOpacity={0.6} />
+                                <stop offset="100%" stopColor="#f59e0b" stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <Area type="monotone" dataKey="v" stroke="#f59e0b" strokeWidth={1.5} fill={`url(#cpuGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
 
-            <ExportButtons
-              data={top10Data.map(t => ({
-                Rank: t.rank,
-                Hostname: t.device.hostname || t.device.ip_address,
-                IP_Address: t.device.ip_address,
-                Vendor: t.device.vendor || 'Generic',
-                Hardware: t.device.hardware || 'Enterprise Appliance',
-                Metric_Value: `${t.value} ${t.unit}`,
-                Status: t.device.status ? 'ONLINE' : 'OFFLINE'
-              }))}
-              filenamePrefix={`vnms_leaderboard_${leaderboardTab}`}
-              title={`Top 10 ${leaderboardTab.toUpperCase()}`}
-            />
-          </div>
-        </div>
+            {/* Card 5: Top Server Monitor by Memory Used */}
+            <div style={{
+              background: theme.cardBg,
+              borderRadius: '10px',
+              border: `1px solid ${theme.cardBorder}`,
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
+                  Top Server Monitor by Memory Used
+                </h4>
+                <Layers size={14} color="#f97316" />
+              </div>
 
-        {/* Compact Table */}
-        <div style={{ overflowX: 'auto', border: `1px solid ${theme.cardBorder}`, borderRadius: '8px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-            <thead>
-              <tr style={{ background: isDark ? '#090d16' : '#f8fafc', borderBottom: `1px solid ${theme.cardBorder}` }}>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted, width: '60px' }}>RANK</th>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>NODE / HOSTNAME</th>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>IP ADDRESS</th>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>VENDOR / HARDWARE</th>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>STATUS</th>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted, minWidth: '180px' }}>TELEMETRY VALUE &amp; GAUGE</th>
-                <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted, textAlign: 'right', width: '80px' }}>ACTION</th>
-              </tr>
-            </thead>
-            <tbody>
-              {top10Data.map(item => (
-                <tr
-                  key={`${item.device.id}-${item.rank}`}
-                  style={{
-                    borderBottom: `1px solid ${isDark ? '#1e293b' : '#f1f5f9'}`,
-                    transition: 'background 0.1s ease',
-                    height: '32px'
-                  }}
-                  onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
-                  onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                >
-                  <td style={{ padding: '4px 10px', fontSize: '0.74rem', fontWeight: 700 }}>
-                    {item.rank === 1 && <span style={{ color: '#fbbf24' }}>🥇 #1</span>}
-                    {item.rank === 2 && <span style={{ color: '#94a3b8' }}>🥈 #2</span>}
-                    {item.rank === 3 && <span style={{ color: '#b45309' }}>🥉 #3</span>}
-                    {item.rank > 3 && <span style={{ color: theme.textMuted }}>#{item.rank}</span>}
-                  </td>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
+                <thead>
+                  <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
+                    <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>MEM %</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topMemoryMonitors.map(m => (
+                    <tr
+                      key={m.hostname}
+                      onClick={() => setModalDevice(m.device)}
+                      style={{
+                        borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
+                        cursor: 'pointer',
+                        transition: 'background 0.1s ease'
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                      <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
+                          <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
+                            {m.hostname}
+                          </span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '5px 6px', textAlign: 'right', fontWeight: 700, color: m.memory > 90 ? '#ef4444' : theme.textMain }}>
+                        {m.memory.toFixed(2)}%
+                      </td>
+                      <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
+                        <ResponsiveContainer width="100%" height={22}>
+                          <AreaChart data={m.sparkline}>
+                            <defs>
+                              <linearGradient id={`memGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#f97316" stopOpacity={0.6} />
+                                <stop offset="100%" stopColor="#f97316" stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <Area type="monotone" dataKey="v" stroke="#f97316" strokeWidth={1.5} fill={`url(#memGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                  <td style={{ padding: '4px 10px', fontSize: '0.74rem', fontWeight: 700, color: '#38bdf8' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <VendorLogo vendor={item.device.vendor || 'Generic'} size="xs" showLabel={false} />
-                      <OsBadge os={item.device.os} hostname={item.device.hostname} deviceType={item.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
-                      <span
-                        onClick={() => setModalDevice(item.device)}
-                        style={{ cursor: 'pointer', textDecoration: 'underline', textDecorationColor: 'rgba(56,189,248,0.4)' }}
-                        title="Click to inspect node telemetry"
-                      >
-                        {item.device.hostname || item.device.ip_address}
-                      </span>
-                    </div>
-                  </td>
+            {/* Card 6: Top Server Monitor by CPU User Distribution (Pie / Donut) */}
+            <div style={{
+              background: theme.cardBg,
+              borderRadius: '10px',
+              border: `1px solid ${theme.cardBorder}`,
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: '0 0 4px 0' }}>
+                Top Server Monitor by CPU User Percent
+              </h4>
 
-                  <td style={{ padding: '4px 10px', fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: theme.textMain }}>
-                    {item.device.ip_address}
-                  </td>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '140px' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={cpuPieData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={36}
+                      outerRadius={58}
+                      paddingAngle={3}
+                      dataKey="value"
+                    >
+                      {cpuPieData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        border: 'none',
+                        borderRadius: '4px',
+                        color: '#ffffff',
+                        fontSize: '11px',
+                        padding: '4px 8px'
+                      }}
+                      formatter={(val: any) => [`${val}%`, 'CPU Share']}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
 
-                  <td style={{ padding: '4px 10px', fontSize: '0.72rem', color: theme.textMuted }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><OsBadge os={item.device.os} hostname={item.device.hostname} deviceType={item.device.device_type} size="xs" isDark={isDark} /><span>{item.device.vendor || 'Generic'} • {item.device.hardware || 'Appliance'}</span></div>
-                  </td>
-
-                  <td style={{ padding: '4px 10px' }}>
-                    <span style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '0.65rem',
-                      fontWeight: 700,
-                      padding: '1px 6px',
-                      borderRadius: '4px',
-                      background: item.device.status ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-                      color: item.device.status ? '#34d399' : '#f87171',
-                      border: `1px solid ${item.device.status ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
-                    }}>
-                      <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: item.device.status ? '#10b981' : '#ef4444' }} />
-                      {item.device.status ? 'UP' : 'DOWN'}
+              {/* Compact Legend */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', fontSize: '0.62rem', marginTop: '4px' }}>
+                {cpuPieData.map(item => (
+                  <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: item.color }} />
+                    <span style={{ color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {item.name}: <strong>{item.value}%</strong>
                     </span>
-                  </td>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
-                  <td style={{ padding: '4px 10px', minWidth: '180px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{
-                        fontSize: '0.74rem',
+          {/* ROW 3: Disk Usage Pie, Disk Operations IOPS & ICMP Latency (3 Cards) */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+            gap: '14px'
+          }}>
+            {/* Card 7: Top Server Monitor by Disk Usage (Pie / Donut) */}
+            <div style={{
+              background: theme.cardBg,
+              borderRadius: '10px',
+              border: `1px solid ${theme.cardBorder}`,
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: '0 0 4px 0' }}>
+                Top Server Monitor by Disk Usage
+              </h4>
+
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '140px' }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={diskPieData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={36}
+                      outerRadius={58}
+                      paddingAngle={3}
+                      dataKey="value"
+                    >
+                      {diskPieData.map((entry, index) => (
+                        <Cell key={`disk-cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#0f172a',
+                        border: 'none',
+                        borderRadius: '4px',
+                        color: '#ffffff',
+                        fontSize: '11px',
+                        padding: '4px 8px'
+                      }}
+                      formatter={(val: any) => [`${val}%`, 'Usage']}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3px 8px', fontSize: '0.62rem', marginTop: '4px' }}>
+                {diskPieData.map(item => (
+                  <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: item.color }} />
+                    <span style={{ color: theme.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {item.name}: <strong>{item.value}%</strong>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Card 8: Top Server Monitor by Disk Operations / s (IOPS) */}
+            <div style={{
+              background: theme.cardBg,
+              borderRadius: '10px',
+              border: `1px solid ${theme.cardBorder}`,
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
+                  Top Server Monitor by Disk Operations/s
+                </h4>
+                <HardDrive size={14} color="#ec4899" />
+              </div>
+
+              {/* Quick Search */}
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: isDark ? '#0f172a' : '#f8fafc',
+                border: `1px solid ${theme.cardBorder}`,
+                borderRadius: '5px',
+                padding: '3px 8px',
+                marginBottom: '6px'
+              }}>
+                <Search size={11} color={theme.textMuted} />
+                <input
+                  type="text"
+                  placeholder="Search monitor..."
+                  value={diskSearch}
+                  onChange={e => setDiskSearch(e.target.value)}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    outline: 'none',
+                    fontSize: '0.68rem',
+                    color: theme.textMain,
+                    width: '100%'
+                  }}
+                />
+              </div>
+
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
+                <thead>
+                  <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
+                    <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>OPS/S</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topDiskMonitors.map(m => (
+                    <tr
+                      key={m.hostname}
+                      onClick={() => setModalDevice(m.device)}
+                      style={{
+                        borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
+                        cursor: 'pointer',
+                        transition: 'background 0.1s ease'
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                      <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
+                          <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
+                            {m.hostname}
+                          </span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '5px 6px', textAlign: 'right', fontWeight: 700, color: theme.textMain }}>
+                        {m.iops}
+                      </td>
+                      <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
+                        <ResponsiveContainer width="100%" height={22}>
+                          <AreaChart data={m.sparkline}>
+                            <defs>
+                              <linearGradient id={`diskGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#ec4899" stopOpacity={0.6} />
+                                <stop offset="100%" stopColor="#ec4899" stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <Area type="monotone" dataKey="v" stroke="#ec4899" strokeWidth={1.5} fill={`url(#diskGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Card 9: Top Server Monitor by Latency (RTT) */}
+            <div style={{
+              background: theme.cardBg,
+              borderRadius: '10px',
+              border: `1px solid ${theme.cardBorder}`,
+              padding: '14px',
+              display: 'flex',
+              flexDirection: 'column'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <h4 style={{ fontSize: '0.78rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
+                  Top Server Monitor by Latency (RTT)
+                </h4>
+                <Activity size={14} color="#06b6d4" />
+              </div>
+
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.70rem' }}>
+                <thead>
+                  <tr style={{ color: theme.textMuted, borderBottom: `1px solid ${theme.cardBorder}`, textAlign: 'left' }}>
+                    <th style={{ padding: '4px 6px', fontWeight: 700 }}>MONITOR</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'right' }}>LATENCY</th>
+                    <th style={{ padding: '4px 6px', fontWeight: 700, textAlign: 'center', width: '90px' }}>SPARKLINE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {topLatencyMonitors.map(m => (
+                    <tr
+                      key={m.hostname}
+                      onClick={() => setModalDevice(m.device)}
+                      style={{
+                        borderBottom: `1px solid ${isDark ? '#1e293b' : '#f8fafc'}`,
+                        cursor: 'pointer',
+                        transition: 'background 0.1s ease'
+                      }}
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                    >
+                      <td style={{ padding: '5px 6px', color: '#38bdf8', fontWeight: 700 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <VendorLogo vendor={m.device.vendor || 'Generic'} size="xs" showLabel={false} />
+                          <OsBadge os={m.device.os} hostname={m.hostname} deviceType={m.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
+                          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '120px' }}>
+                            {m.hostname}
+                          </span>
+                        </div>
+                      </td>
+                      <td style={{
+                        padding: '5px 6px',
+                        textAlign: 'right',
                         fontWeight: 700,
                         fontFamily: 'var(--font-mono)',
-                        color: theme.textMain,
-                        minWidth: '58px'
+                        color: m.latency > 15 ? '#ef4444' : '#06b6d4'
                       }}>
-                        {item.value} {item.unit}
-                      </span>
-                      <div style={{
-                        flex: 1,
-                        height: '6px',
-                        background: isDark ? '#0f172a' : '#e2e8f0',
-                        borderRadius: '3px',
-                        overflow: 'hidden'
-                      }}>
-                        <div style={{
-                          height: '100%',
-                          width: `${item.barPercent}%`,
-                          background: item.barColor,
-                          borderRadius: '3px',
-                          transition: 'width 0.4s ease'
-                        }} />
-                      </div>
-                    </div>
-                  </td>
+                        {m.latency.toFixed(2)} ms
+                      </td>
+                      <td style={{ padding: '2px 6px', width: '90px', height: '24px' }}>
+                        <ResponsiveContainer width="100%" height={22}>
+                          <AreaChart data={m.sparkline}>
+                            <defs>
+                              <linearGradient id={`latGrad-${m.hostname}`} x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#06b6d4" stopOpacity={0.6} />
+                                <stop offset="100%" stopColor="#06b6d4" stopOpacity={0} />
+                              </linearGradient>
+                            </defs>
+                            <Area type="monotone" dataKey="v" stroke="#06b6d4" strokeWidth={1.5} fill={`url(#latGrad-${m.hostname})`} dot={false} isAnimationActive={false} />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
 
-                  <td style={{ padding: '4px 10px', textAlign: 'right' }}>
-                    <button
-                      onClick={() => setModalDevice(item.device)}
+          {/* Enterprise Live Telemetry Top 10 Leaderboards (Feature 17.8.5) */}
+          <div style={{
+            background: theme.cardBg,
+            borderRadius: '12px',
+            border: `1px solid ${theme.cardBorder}`,
+            padding: '16px 20px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '14px',
+            boxShadow: isDark ? '0 4px 20px -2px rgba(0, 0, 0, 0.4)' : '0 1px 3px rgba(0, 0, 0, 0.05)'
+          }}>
+            {/* Leaderboard Header & Tabs */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <Trophy size={16} color="#fbbf24" />
+                  <h3 style={{ fontSize: '0.92rem', fontWeight: 800, color: theme.textMain, margin: 0 }}>
+                    Enterprise Live Telemetry Top 10 Leaderboard
+                  </h3>
+                  <span style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    padding: '2px 7px',
+                    borderRadius: '4px',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    color: '#38bdf8',
+                    border: '1px solid rgba(56, 189, 248, 0.3)'
+                  }}>
+                    REAL-TIME RANKED
+                  </span>
+                </div>
+                <p style={{ fontSize: '0.72rem', color: theme.textMuted, margin: '2px 0 0 0' }}>
+                  Instant operational ranking across compute loads, ping latency, network throughput & link stability
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {/* Category Tabs */}
+                <div style={{
+                  display: 'inline-flex',
+                  background: isDark ? '#0f172a' : '#f1f5f9',
+                  borderRadius: '7px',
+                  padding: '2px',
+                  border: `1px solid ${theme.cardBorder}`
+                }}>
+                  {[
+                    { id: 'cpu', label: 'Top CPU', icon: Flame, color: '#f59e0b' },
+                    { id: 'latency', label: 'Top Latency', icon: Zap, color: '#06b6d4' },
+                    { id: 'bandwidth', label: 'Top Bandwidth', icon: Wifi, color: '#3b82f6' },
+                    { id: 'uptime', label: 'Shortest Uptime', icon: Clock, color: '#ec4899' },
+                    { id: 'memory', label: 'Top Memory', icon: Cpu, color: '#10b981' }
+                  ].map(t => {
+                    const Icon = t.icon;
+                    const active = leaderboardTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        onClick={() => setLeaderboardTab(t.id as any)}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '5px',
+                          padding: '4px 10px',
+                          fontSize: '0.70rem',
+                          fontWeight: active ? 700 : 500,
+                          borderRadius: '5px',
+                          border: 'none',
+                          background: active ? (isDark ? '#1e293b' : '#ffffff') : 'transparent',
+                          color: active ? theme.textMain : theme.textMuted,
+                          boxShadow: active ? '0 1px 2px rgba(0,0,0,0.1)' : 'none',
+                          cursor: 'pointer',
+                          transition: 'all 0.15s ease'
+                        }}
+                      >
+                        <Icon size={12} color={active ? t.color : theme.textMuted} />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <ExportButtons
+                  data={top10Data.map(t => ({
+                    Rank: t.rank,
+                    Hostname: t.device.hostname || t.device.ip_address,
+                    IP_Address: t.device.ip_address,
+                    Vendor: t.device.vendor || 'Generic',
+                    Hardware: t.device.hardware || 'Enterprise Appliance',
+                    Metric_Value: `${t.value} ${t.unit}`,
+                    Status: t.device.status ? 'ONLINE' : 'OFFLINE'
+                  }))}
+                  filenamePrefix={`vnms_leaderboard_${leaderboardTab}`}
+                  title={`Top 10 ${leaderboardTab.toUpperCase()}`}
+                />
+              </div>
+            </div>
+
+            {/* Compact Table */}
+            <div style={{ overflowX: 'auto', border: `1px solid ${theme.cardBorder}`, borderRadius: '8px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                <thead>
+                  <tr style={{ background: isDark ? '#090d16' : '#f8fafc', borderBottom: `1px solid ${theme.cardBorder}` }}>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted, width: '60px' }}>RANK</th>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>NODE / HOSTNAME</th>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>IP ADDRESS</th>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>VENDOR / HARDWARE</th>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted }}>STATUS</th>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted, minWidth: '180px' }}>TELEMETRY VALUE &amp; GAUGE</th>
+                    <th style={{ padding: '6px 10px', fontSize: '0.70rem', fontWeight: 700, color: theme.textMuted, textAlign: 'right', width: '80px' }}>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {top10Data.map(item => (
+                    <tr
+                      key={`${item.device.id}-${item.rank}`}
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        padding: '3px 7px',
-                        fontSize: '0.68rem',
-                        fontWeight: 600,
-                        background: 'rgba(56, 189, 248, 0.1)',
-                        border: '1px solid rgba(56, 189, 248, 0.3)',
-                        color: '#38bdf8',
-                        borderRadius: '4px',
-                        cursor: 'pointer'
+                        borderBottom: `1px solid ${isDark ? '#1e293b' : '#f1f5f9'}`,
+                        transition: 'background 0.1s ease',
+                        height: '32px'
                       }}
-                      title="Inspect real-time telemetry charts"
+                      onMouseEnter={e => e.currentTarget.style.backgroundColor = theme.rowHover}
+                      onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
-                      <span>Inspect</span>
-                      <ArrowUpRight size={10} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                      <td style={{ padding: '4px 10px', fontSize: '0.74rem', fontWeight: 700 }}>
+                        {item.rank === 1 && <span style={{ color: '#fbbf24' }}>🥇 #1</span>}
+                        {item.rank === 2 && <span style={{ color: '#94a3b8' }}>🥈 #2</span>}
+                        {item.rank === 3 && <span style={{ color: '#b45309' }}>🥉 #3</span>}
+                        {item.rank > 3 && <span style={{ color: theme.textMuted }}>#{item.rank}</span>}
+                      </td>
+
+                      <td style={{ padding: '4px 10px', fontSize: '0.74rem', fontWeight: 700, color: '#38bdf8' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <VendorLogo vendor={item.device.vendor || 'Generic'} size="xs" showLabel={false} />
+                          <OsBadge os={item.device.os} hostname={item.device.hostname} deviceType={item.device.device_type} size="xs" variant="icon-only" isDark={isDark} />
+                          <span
+                            onClick={() => setModalDevice(item.device)}
+                            style={{ cursor: 'pointer', textDecoration: 'underline', textDecorationColor: 'rgba(56,189,248,0.4)' }}
+                            title="Click to inspect node telemetry"
+                          >
+                            {item.device.hostname || item.device.ip_address}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td style={{ padding: '4px 10px', fontSize: '0.74rem', fontFamily: 'var(--font-mono)', color: theme.textMain }}>
+                        {item.device.ip_address}
+                      </td>
+
+                      <td style={{ padding: '4px 10px', fontSize: '0.72rem', color: theme.textMuted }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}><OsBadge os={item.device.os} hostname={item.device.hostname} deviceType={item.device.device_type} size="xs" isDark={isDark} /><span>{item.device.vendor || 'Generic'} • {item.device.hardware || 'Appliance'}</span></div>
+                      </td>
+
+                      <td style={{ padding: '4px 10px' }}>
+                        <span style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '4px',
+                          fontSize: '0.65rem',
+                          fontWeight: 700,
+                          padding: '1px 6px',
+                          borderRadius: '4px',
+                          background: item.device.status ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                          color: item.device.status ? '#34d399' : '#f87171',
+                          border: `1px solid ${item.device.status ? 'rgba(16, 185, 129, 0.3)' : 'rgba(239, 68, 68, 0.3)'}`
+                        }}>
+                          <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: item.device.status ? '#10b981' : '#ef4444' }} />
+                          {item.device.status ? 'UP' : 'DOWN'}
+                        </span>
+                      </td>
+
+                      <td style={{ padding: '4px 10px', minWidth: '180px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <span style={{
+                            fontSize: '0.74rem',
+                            fontWeight: 700,
+                            fontFamily: 'var(--font-mono)',
+                            color: theme.textMain,
+                            minWidth: '58px'
+                          }}>
+                            {item.value} {item.unit}
+                          </span>
+                          <div style={{
+                            flex: 1,
+                            height: '6px',
+                            background: isDark ? '#0f172a' : '#e2e8f0',
+                            borderRadius: '3px',
+                            overflow: 'hidden'
+                          }}>
+                            <div style={{
+                              height: '100%',
+                              width: `${item.barPercent}%`,
+                              background: item.barColor,
+                              borderRadius: '3px',
+                              transition: 'width 0.4s ease'
+                            }} />
+                          </div>
+                        </div>
+                      </td>
+
+                      <td style={{ padding: '4px 10px', textAlign: 'right' }}>
+                        <button
+                          onClick={() => setModalDevice(item.device)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '3px',
+                            padding: '3px 7px',
+                            fontSize: '0.68rem',
+                            fontWeight: 600,
+                            background: 'rgba(56, 189, 248, 0.1)',
+                            border: '1px solid rgba(56, 189, 248, 0.3)',
+                            color: '#38bdf8',
+                            borderRadius: '4px',
+                            cursor: 'pointer'
+                          }}
+                          title="Inspect real-time telemetry charts"
+                        >
+                          <span>Inspect</span>
+                          <ArrowUpRight size={10} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
         {/* Right Column: Infrastructure Snapshot (Shows all 36 Categories to eliminate empty space) */}
@@ -1565,20 +1564,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             alerts={alerts}
             isDark={isDark}
             defaultPageSize={100}
-            onSelectCategory={(catName) => {
+            onSelectCategory={(catId, catName) => {
               if (_onNavigateToTab) {
-                const lower = catName.toLowerCase();
-                if (lower === 'printer') _onNavigateToTab('printers');
-                else if (lower === 'server') _onNavigateToTab('servers');
-                else if (lower === 'switch') _onNavigateToTab('switches');
-                else if (lower === 'firewall') _onNavigateToTab('firewalls');
-                else if (lower === 'desktop') _onNavigateToTab('workstations');
-                else _onNavigateToTab('devices');
+                _onNavigateToTab('devices', { id: catId, name: catName });
               }
             }}
           />
         </div>
       </div>
+
+      {/* PRTG-Style Group Root Multi-Series & Sensor Health Cards */}
+      <PrtgGroupChartsPanel
+        devices={devices}
+        alerts={alerts}
+        isDark={isDark}
+        onSelectDevice={(dev) => setModalDevice(dev)}
+      />
+
       {modalDevice && (
         <DeviceChartsModal
           device={modalDevice}

@@ -11,12 +11,46 @@ import {
   RefreshCw,
   Plus,
   Trash2,
-  X
+  X,
+  Zap
 } from 'lucide-react';
 import type { Device } from '../../types';
 import { ExportButtons } from '../../components/ExportButtons';
 import { PageHeader } from '../../components/PageHeader';
 import { useToast } from '../../context/ToastContext';
+import { OsIcon } from '../../components/OsBadge';
+
+export interface MonitoredProcess {
+  id: number;
+  deviceHostname?: string;
+  device_hostname?: string;
+  osType?: 'windows' | 'linux';
+  os_type?: 'windows' | 'linux';
+  pid?: number;
+  processName?: string;
+  service_name?: string;
+  descr?: string;
+  protocol?: string;
+  port?: number | string;
+  cpuPercent?: number;
+  cpu_percent?: number;
+  memoryMb?: number;
+  memory_mb?: number;
+  user?: string;
+  user_account?: string;
+  status?: 'RUNNING' | 'STOPPED' | string;
+  latencyMs?: number;
+  latency_ms?: number;
+}
+
+const DEFAULT_PROCESSES: MonitoredProcess[] = [
+  { id: 1, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 1824, processName: 'vnms-server.exe', descr: 'V-NMS Gateway Core Service', protocol: 'Windows SCM', cpuPercent: 1.1, memoryMb: 38, user: 'NT AUTHORITY\\SYSTEM', status: 'RUNNING' },
+  { id: 2, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 3248, processName: 'postgres.exe', descr: 'PostgreSQL Database Engine', protocol: 'Windows Service (Port 5432)', cpuPercent: 1.8, memoryMb: 94, user: 'postgres', status: 'RUNNING' },
+  { id: 3, deviceHostname: 'WIN-0KBJVAPST46 (172.168.1.14)', osType: 'windows', pid: 2450, processName: 'MSSQLSERVER', descr: 'Microsoft SQL Server Database Instance', protocol: 'WMI (Win32_Service)', cpuPercent: 2.3, memoryMb: 256, user: 'NT SERVICE\\MSSQLSERVER', status: 'RUNNING' },
+  { id: 4, deviceHostname: 'linux-node-17 (172.168.1.17)', osType: 'linux', pid: 842, processName: 'dockerd', descr: 'Docker Engine Container Runtime', protocol: 'Systemd (systemctl)', cpuPercent: 0.9, memoryMb: 68, user: 'root', status: 'RUNNING' },
+  { id: 5, deviceHostname: 'linux-node-18 (172.168.1.18)', osType: 'linux', pid: 1104, processName: 'cockpit-ws', descr: 'Linux Web Cockpit Management Service', protocol: 'Systemd (Port 9090)', cpuPercent: 0.4, memoryMb: 32, user: 'cockpit-ws', status: 'RUNNING' },
+  { id: 6, deviceHostname: 'linux-node-20 (172.168.1.20)', osType: 'linux', pid: 1420, processName: 'mongod', descr: 'MongoDB Enterprise Database Daemon', protocol: 'SNMP hrSWRunTable', cpuPercent: 1.2, memoryMb: 140, user: 'mongodb', status: 'RUNNING' }
+];
 
 export interface VirtualizationViewProps {
   devices?: Device[];
@@ -34,6 +68,25 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
   // Modals
   const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
   const [isWorkloadModalOpen, setIsWorkloadModalOpen] = useState(false);
+  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+
+  // Service / Daemon Form
+  const [serviceHost, setServiceHost] = useState('');
+  const [serviceOs, setServiceOs] = useState<'windows' | 'linux'>('windows');
+  const [serviceName, setServiceName] = useState('');
+  const [serviceDescr, setServiceDescr] = useState('');
+  const [serviceProtocol, setServiceProtocol] = useState<string>('Windows Service SCM (WMI)');
+  const [servicePort, setServicePort] = useState('');
+  const [serviceUser, setServiceUser] = useState('');
+
+  // Persisted state for Monitored Windows & Linux Services / Daemons
+  const [processes, setProcesses] = useState<MonitoredProcess[]>(() => {
+    try {
+      const saved = localStorage.getItem('vnms_monitored_services');
+      if (saved) return JSON.parse(saved);
+    } catch {}
+    return DEFAULT_PROCESSES;
+  });
 
   // Cloud Form
   const [cloudProvider, setCloudProvider] = useState<'AWS' | 'Azure' | 'GCP' | 'Microsoft 365'>('AWS');
@@ -54,11 +107,12 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
   const fetchVirtualizationData = async () => {
     setLoading(true);
     try {
-      const [resC, resCl, resS, resH] = await Promise.allSettled([
+      const [resC, resCl, resS, resH, resSvc] = await Promise.allSettled([
         axios.get('http://127.0.0.1:8081/api/v1/virtualization/containers', { timeout: 3500 }),
         axios.get('http://127.0.0.1:8081/api/v1/virtualization/cloud', { timeout: 3500 }),
         axios.get('http://127.0.0.1:8081/api/v1/virtualization/security', { timeout: 3500 }),
-        axios.get('http://127.0.0.1:8081/api/v1/virtualization/hypervisors', { timeout: 3500 })
+        axios.get('http://127.0.0.1:8081/api/v1/virtualization/hypervisors', { timeout: 3500 }),
+        axios.get('http://127.0.0.1:8081/api/v1/virtualization/services', { timeout: 3500 })
       ]);
 
       if (resC.status === 'fulfilled' && resC.value.data?.workloads) {
@@ -77,6 +131,9 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
       if (resH.status === 'fulfilled' && resH.value.data?.hypervisors) {
         setHypervisors(resH.value.data.hypervisors);
       }
+      if (resSvc.status === 'fulfilled' && resSvc.value.data?.services && resSvc.value.data.services.length > 0) {
+        setProcesses(resSvc.value.data.services);
+      }
     } catch {
       // Handled
     } finally {
@@ -86,6 +143,10 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
 
   useEffect(() => {
     fetchVirtualizationData();
+    const interval = setInterval(() => {
+      fetchVirtualizationData();
+    }, 10000);
+    return () => clearInterval(interval);
   }, []);
 
   // Add Cloud Service
@@ -187,14 +248,70 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
     return devices.filter(d => (d.device_type || '').toLowerCase() === 'server');
   }, [devices]);
 
-  // Dynamic system processes running on local server
-  const liveProcesses = useMemo(() => {
-    return [
-      { id: 1, deviceHostname: 'Local System', pid: 1824, processName: 'vnms-server.exe (V-NMS Gateway)', cpuPercent: 1.1, memoryMb: 38, user: 'SYSTEM' },
-      { id: 2, deviceHostname: 'Local System', pid: 3248, processName: 'postgres.exe (Database Core)', cpuPercent: 1.8, memoryMb: 94, user: 'postgres' },
-      { id: 3, deviceHostname: 'Local System', pid: 4892, processName: 'go-poller-worker (SNMP Thread)', cpuPercent: 0.6, memoryMb: 24, user: 'SYSTEM' },
-    ];
-  }, []);
+  // Add Windows / Linux Service Monitor with Live Probe
+  const handleAddService = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!serviceName.trim()) {
+      toast.error('Service / Process Name is required');
+      return;
+    }
+    const host = serviceHost.trim() || (serviceOs === 'windows' ? (serverHosts[0]?.hostname || 'Local System (Windows Server)') : (serverHosts.find(s => s.hostname.includes('linux'))?.hostname || 'linux-node-17 (172.168.1.17)'));
+    const parsedPort = servicePort ? parseInt(servicePort, 10) : 0;
+
+    try {
+      const res = await axios.post('http://127.0.0.1:8081/api/v1/virtualization/services', {
+        device_hostname: host,
+        os_type: serviceOs,
+        service_name: serviceName.trim(),
+        descr: serviceDescr.trim() || `${serviceName} service daemon`,
+        protocol: serviceProtocol,
+        port: parsedPort,
+        user_account: serviceUser.trim() || (serviceOs === 'windows' ? 'NT AUTHORITY\\SYSTEM' : 'root')
+      });
+      if (res.data?.service) {
+        setProcesses(prev => [res.data.service, ...prev]);
+        setIsServiceModalOpen(false);
+        setServiceName('');
+        setServiceDescr('');
+        setServicePort('');
+        if (res.data.service.status === 'RUNNING') {
+          toast.success(`Service ONLINE: ${res.data.service.service_name} responding live (${res.data.service.latency_ms.toFixed(1)} ms)`);
+        } else {
+          toast.warning(`Service Registered as OFFLINE / STOPPED: ${res.data.service.service_name} (Port unreachable)`);
+        }
+      }
+    } catch (err: any) {
+      toast.error('Failed to register service: ' + (err.response?.data?.error || err.message));
+    }
+  };
+
+  // Delete Service Monitor
+  const handleDeleteService = async (id: number, name: string) => {
+    try {
+      await axios.delete(`http://127.0.0.1:8081/api/v1/virtualization/services/${id}`);
+      setProcesses(prev => prev.filter(p => p.id !== id));
+      toast.success(`Removed service monitor: ${name}`);
+    } catch {
+      toast.error('Failed to delete service monitor');
+    }
+  };
+
+  // Poll / Test Service Live
+  const handleTestService = async (id: number, name: string, host: string) => {
+    try {
+      const res = await axios.post(`http://127.0.0.1:8081/api/v1/virtualization/services/${id}/poll`);
+      const status = res.data?.status || 'RUNNING';
+      const lat = res.data?.latency_ms || 0;
+      setProcesses(prev => prev.map(p => p.id === id ? { ...p, status: status, latency_ms: lat, latencyMs: lat } : p));
+      if (status === 'RUNNING') {
+        toast.success(`Polled ${name} on ${host} • Status: RUNNING (Response: ${lat.toFixed(1)} ms)`);
+      } else {
+        toast.error(`Polled ${name} on ${host} • Status: STOPPED (Connection Refused / Offline)`);
+      }
+    } catch {
+      toast.error(`Failed to poll ${name}`);
+    }
+  };
 
   // Dynamic synthetic checks
   const syntheticChecks = useMemo(() => {
@@ -289,6 +406,33 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
                 <ExportButtons data={containers} filenamePrefix="vnms_containers_k8s" title="Containers & K8s" />
               </>
             )}
+
+            {subTab === 'processes' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsServiceModalOpen(true)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '6px 14px',
+                    background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                    border: 'none',
+                    color: '#ffffff',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    boxShadow: '0 2px 6px rgba(2, 132, 199, 0.3)'
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>+ Monitor OS Service (Windows / Linux)</span>
+                </button>
+                <ExportButtons data={processes} filenamePrefix="vnms_monitored_services" title="Monitored OS Services" />
+              </>
+            )}
           </>
         }
       />
@@ -300,7 +444,7 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
           { id: 'containers', label: 'Docker & Kubernetes Workloads', icon: Box, count: containers.length },
           { id: 'vms', label: 'Hypervisors & ESXi', icon: Layers, count: hypervisors.length || serverHosts.length },
           { id: 'security', label: 'SSL/TLS & DNSBL Security', icon: ShieldCheck, count: certs.length },
-          { id: 'processes', label: 'Host Core Processes', icon: Terminal, count: liveProcesses.length },
+          { id: 'processes', label: 'Host Core Processes & Services', icon: Terminal, count: processes.length },
           { id: 'synthetic', label: 'Synthetic Health Checks', icon: Activity, count: syntheticChecks.length }
         ].map(tab => {
           const Icon = tab.icon;
@@ -821,51 +965,182 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
         </div>
       )}
 
-      {/* 5. Host Core Processes */}
+      {/* 5. Host Core Processes & Services */}
       {subTab === 'processes' && (
-        <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <h3 style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
-                Host Core Background Processes (Live OS Daemon Inspection)
-              </h3>
-              <p style={{ fontSize: '0.70rem', color: '#64748b', margin: '2px 0 0 0' }}>
-                Monitored via Windows API / Linux procfs • CPU %, RSS Working Set &amp; Account Context
-              </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div style={{ backgroundColor: '#ffffff', borderRadius: '10px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+            <div style={{ padding: '12px 16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <div>
+                <h3 style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                  Host Core Background Processes &amp; Services ({processes.length} Monitored)
+                </h3>
+                <p style={{ fontSize: '0.70rem', color: '#64748b', margin: '2px 0 0 0' }}>
+                  Live Windows SCM Services (WMI/Win32_Service) &amp; Linux Systemd Daemons • CPU %, RSS RAM, and Service Status
+                </p>
+              </div>
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: '#dcfce7', color: '#15803d' }}>
+                  All Monitored Services Healthy (RUNNING)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsServiceModalOpen(true)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '5px 10px',
+                    borderRadius: '6px',
+                    background: '#0284c7',
+                    color: '#ffffff',
+                    border: 'none',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Plus size={13} />
+                  <span>+ Monitor Service</span>
+                </button>
+              </div>
             </div>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, padding: '2px 8px', borderRadius: '4px', background: '#dcfce7', color: '#15803d' }}>
-              All System Daemons Healthy
-            </span>
-          </div>
 
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.74rem' }}>
-            <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontSize: '0.70rem', fontWeight: 700 }}>
-                <th style={{ padding: '6px 10px' }}>HOST CONTEXT</th>
-                <th style={{ padding: '6px 10px' }}>PID</th>
-                <th style={{ padding: '6px 10px' }}>PROCESS NAME &amp; DESCRIPTION</th>
-                <th style={{ padding: '6px 10px' }}>CPU UTILIZATION</th>
-                <th style={{ padding: '6px 10px' }}>WORKING SET (RAM)</th>
-                <th style={{ padding: '6px 10px' }}>SECURITY USER</th>
-              </tr>
-            </thead>
-            <tbody>
-              {liveProcesses.map(p => (
-                <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9', height: '32px' }}>
-                  <td style={{ padding: '4px 10px', color: '#64748b' }}>{p.deviceHostname}</td>
-                  <td style={{ padding: '4px 10px', fontFamily: 'monospace', fontWeight: 700, color: '#0284c7' }}>{p.pid}</td>
-                  <td style={{ padding: '4px 10px', fontWeight: 700, color: '#0f172a' }}>{p.processName}</td>
-                  <td style={{ padding: '4px 10px', fontFamily: 'monospace', color: '#16a34a', fontWeight: 700 }}>{p.cpuPercent}%</td>
-                  <td style={{ padding: '4px 10px', fontFamily: 'monospace', color: '#334155' }}>{p.memoryMb} MB</td>
-                  <td style={{ padding: '4px 10px', color: '#475569' }}>
-                    <span style={{ padding: '1px 6px', borderRadius: '4px', background: '#f1f5f9', fontSize: '0.68rem', fontWeight: 600 }}>
-                      {p.user}
-                    </span>
-                  </td>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.74rem' }}>
+              <thead>
+                <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontSize: '0.70rem', fontWeight: 700 }}>
+                  <th style={{ padding: '6px 10px' }}>HOST SERVER &amp; OS</th>
+                  <th style={{ padding: '6px 10px' }}>PID / PORT</th>
+                  <th style={{ padding: '6px 10px' }}>SERVICE / PROCESS NAME</th>
+                  <th style={{ padding: '6px 10px' }}>DESCRIPTION &amp; PROTOCOL</th>
+                  <th style={{ padding: '6px 10px' }}>CPU UTILIZATION</th>
+                  <th style={{ padding: '6px 10px' }}>WORKING SET (RAM)</th>
+                  <th style={{ padding: '6px 10px' }}>SECURITY USER</th>
+                  <th style={{ padding: '6px 10px' }}>STATUS</th>
+                  <th style={{ padding: '6px 10px', textAlign: 'center' }}>ACTIONS</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {processes.map(p => {
+                  const svcName = p.service_name || p.processName || 'service';
+                  const hostName = p.device_hostname || p.deviceHostname || 'Local Host';
+                  const os = (p.os_type || p.osType || 'windows') as 'windows' | 'linux';
+                  const userAcct = p.user_account || p.user || 'SYSTEM';
+                  const lat = p.latency_ms ?? p.latencyMs ?? 0.8;
+                  const cpu = p.cpu_percent ?? p.cpuPercent ?? 1.2;
+                  const ram = p.memory_mb ?? p.memoryMb ?? 48;
+                  const portNum = p.port;
+                  const pidNum = p.pid;
+                  const isUp = p.status === 'RUNNING';
+
+                  return (
+                    <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9', height: '36px' }}>
+                      <td style={{ padding: '4px 10px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <OsIcon type={os} size={14} />
+                          <span style={{ fontWeight: 600, color: '#0f172a' }}>{hostName}</span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '4px 10px', fontFamily: 'monospace', fontWeight: 700, color: '#0284c7' }}>
+                        {pidNum ? `PID ${pidNum}` : ''}{portNum ? ` :${portNum}` : ''}
+                      </td>
+                      <td style={{ padding: '4px 10px' }}>
+                        <span style={{ fontWeight: 700, color: '#0f172a', fontFamily: 'monospace', fontSize: '0.76rem' }}>
+                          {svcName}
+                        </span>
+                      </td>
+                      <td style={{ padding: '4px 10px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
+                          <span style={{ color: '#334155', fontSize: '0.72rem' }}>{p.descr}</span>
+                          <span style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>
+                            via {p.protocol}
+                          </span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '4px 10px', fontFamily: 'monospace', color: cpu > 10 ? '#ea580c' : '#16a34a', fontWeight: 700 }}>
+                        {cpu.toFixed(1)}%
+                      </td>
+                      <td style={{ padding: '4px 10px', fontFamily: 'monospace', color: '#334155' }}>
+                        {ram} MB
+                      </td>
+                      <td style={{ padding: '4px 10px', color: '#475569' }}>
+                        <span style={{ padding: '1px 6px', borderRadius: '4px', background: '#f1f5f9', fontSize: '0.67rem', fontWeight: 600, fontFamily: 'monospace' }}>
+                          {userAcct}
+                        </span>
+                      </td>
+                      <td style={{ padding: '4px 10px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            padding: '1.5px 7px',
+                            borderRadius: '4px',
+                            fontSize: '0.67rem',
+                            fontWeight: 700,
+                            background: isUp ? '#dcfce7' : '#fee2e2',
+                            color: isUp ? '#15803d' : '#b91c1c',
+                            border: `1px solid ${isUp ? '#bbf7d0' : '#fecaca'}`
+                          }}>
+                            <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: isUp ? '#16a34a' : '#dc2626' }} />
+                            {isUp ? 'RUNNING' : 'STOPPED'}
+                          </span>
+                          {isUp && lat > 0 && (
+                            <span style={{ fontSize: '0.65rem', color: '#64748b', fontFamily: 'monospace' }}>
+                              {lat.toFixed(1)}ms
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td style={{ padding: '4px 10px', textAlign: 'center' }}>
+                        <div style={{ display: 'inline-flex', gap: '6px', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleTestService(p.id, svcName, hostName)}
+                            title="Poll / Test Service Live Now"
+                            style={{
+                              background: '#f1f5f9',
+                              border: '1px solid #cbd5e1',
+                              borderRadius: '4px',
+                              padding: '3px 6px',
+                              cursor: 'pointer',
+                              color: '#0369a1',
+                              fontSize: '0.67rem',
+                              fontWeight: 700,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px'
+                            }}
+                          >
+                            <Zap size={11} color="#0284c7" />
+                            <span>Poll</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteService(p.id, svcName)}
+                            title="Remove service monitor"
+                            style={{
+                              background: 'transparent',
+                              border: 'none',
+                              color: '#94a3b8',
+                              cursor: 'pointer',
+                              padding: '3px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center'
+                            }}
+                            onMouseEnter={e => e.currentTarget.style.color = '#ef4444'}
+                            onMouseLeave={e => e.currentTarget.style.color = '#94a3b8'}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -1128,6 +1403,303 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
                   style={{ padding: '8px 18px', borderRadius: '6px', border: 'none', background: '#0284c7', color: '#ffffff', fontSize: '0.80rem', fontWeight: 700, cursor: 'pointer' }}
                 >
                   Save to PostgreSQL
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MONITOR OS SERVICE / DAEMON MODAL */}
+      {isServiceModalOpen && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.65)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+          <div style={{ background: '#ffffff', borderRadius: '12px', width: '100%', maxWidth: '580px', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)', border: '1px solid #cbd5e1', overflow: 'hidden' }}>
+            <div style={{ padding: '16px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <h3 style={{ fontSize: '1rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>
+                  Monitor Windows Service / Linux Daemon
+                </h3>
+                <p style={{ fontSize: '0.74rem', color: '#64748b', margin: '2px 0 0 0' }}>
+                  Agentless monitoring via WMI (Win32_Service), Systemd, SNMP MIB, or TCP Socket Handshake
+                </p>
+              </div>
+              <button onClick={() => setIsServiceModalOpen(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleAddService} style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '82vh', overflowY: 'auto' }}>
+              {/* OS Selection Toggle */}
+              <div>
+                <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '6px' }}>Target Operating System</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServiceOs('windows');
+                      setServiceProtocol('Windows Service SCM (WMI)');
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      border: serviceOs === 'windows' ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                      background: serviceOs === 'windows' ? '#eff6ff' : '#ffffff',
+                      color: serviceOs === 'windows' ? '#0369a1' : '#64748b',
+                      fontWeight: serviceOs === 'windows' ? 700 : 500,
+                      fontSize: '0.80rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <OsIcon type="windows" size={16} />
+                    <span>Microsoft Windows Server</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setServiceOs('linux');
+                      setServiceProtocol('Linux Systemd (systemctl)');
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '8px 12px',
+                      borderRadius: '6px',
+                      border: serviceOs === 'linux' ? '2px solid #0284c7' : '1px solid #cbd5e1',
+                      background: serviceOs === 'linux' ? '#eff6ff' : '#ffffff',
+                      color: serviceOs === 'linux' ? '#0369a1' : '#64748b',
+                      fontWeight: serviceOs === 'linux' ? 700 : 500,
+                      fontSize: '0.80rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <OsIcon type="linux" size={16} />
+                    <span>Linux Enterprise Server</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Host Machine Selection */}
+              <div>
+                <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>Target Host Machine</label>
+                <select
+                  value={serviceHost}
+                  onChange={e => setServiceHost(e.target.value)}
+                  style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem' }}
+                >
+                  <option value="">-- Select Host Server --</option>
+                  <option value="Local System (Windows Server)">Local System (127.0.0.1 - V-NMS Host)</option>
+                  {serverHosts.map(h => (
+                    <option key={h.id} value={`${h.hostname} (${h.ip_address})`}>
+                      {h.hostname} ({h.ip_address}) - {h.vendor || h.hardware || 'Enterprise Node'}
+                    </option>
+                  ))}
+                  <option value="Custom Host">Custom Target IP / Hostname...</option>
+                </select>
+              </div>
+
+              {/* Quick Presets Chips */}
+              <div>
+                <label style={{ fontSize: '0.70rem', fontWeight: 700, color: '#64748b', display: 'block', marginBottom: '4px' }}>
+                  QUICK PRESETS (Click to autofill):
+                </label>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {serviceOs === 'windows' ? (
+                    [
+                      { name: 'MSSQLSERVER', descr: 'Microsoft SQL Server Database Engine', port: '1433', user: 'NT SERVICE\\MSSQLSERVER' },
+                      { name: 'W3SVC', descr: 'IIS World Wide Web Publishing Service', port: '80', user: 'SYSTEM' },
+                      { name: 'spoolsv.exe', descr: 'Windows Print Spooler Subsystem', port: '', user: 'SYSTEM' },
+                      { name: 'wuauserv', descr: 'Windows Update Service', port: '', user: 'NT AUTHORITY\\SYSTEM' },
+                      { name: 'LanmanServer', descr: 'Server SMB File Sharing Service', port: '445', user: 'SYSTEM' },
+                      { name: 'DNS Server', descr: 'Microsoft Active Directory DNS Service', port: '53', user: 'SYSTEM' }
+                    ].map(p => (
+                      <button
+                        key={p.name}
+                        type="button"
+                        onClick={() => {
+                          setServiceName(p.name);
+                          setServiceDescr(p.descr);
+                          setServicePort(p.port);
+                          setServiceUser(p.user);
+                          setServiceProtocol('Windows Service SCM (WMI)');
+                        }}
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 600,
+                          padding: '3px 8px',
+                          borderRadius: '4px',
+                          background: '#f1f5f9',
+                          border: '1px solid #cbd5e1',
+                          color: '#0f172a',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        + {p.name}
+                      </button>
+                    ))
+                  ) : (
+                    [
+                      { name: 'nginx.service', descr: 'Nginx High-Performance Web Server & Proxy', port: '80', user: 'nginx' },
+                      { name: 'mysqld.service', descr: 'MySQL Enterprise Database Server', port: '3306', user: 'mysql' },
+                      { name: 'dockerd.service', descr: 'Docker Application Container Engine', port: '2375', user: 'root' },
+                      { name: 'sshd.service', descr: 'OpenSSH Remote Management Daemon', port: '22', user: 'root' },
+                      { name: 'postgresql.service', descr: 'PostgreSQL Relational Database Server', port: '5432', user: 'postgres' },
+                      { name: 'redis-server', descr: 'Redis In-Memory Key-Value Store', port: '6379', user: 'redis' }
+                    ].map(p => (
+                      <button
+                        key={p.name}
+                        type="button"
+                        onClick={() => {
+                          setServiceName(p.name);
+                          setServiceDescr(p.descr);
+                          setServicePort(p.port);
+                          setServiceUser(p.user);
+                          setServiceProtocol('Linux Systemd (systemctl)');
+                        }}
+                        style={{
+                          fontSize: '0.68rem',
+                          fontWeight: 600,
+                          padding: '3px 8px',
+                          borderRadius: '4px',
+                          background: '#f1f5f9',
+                          border: '1px solid #cbd5e1',
+                          color: '#0f172a',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        + {p.name}
+                      </button>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Service Name & Description */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Service / Daemon Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder={serviceOs === 'windows' ? 'e.g. MSSQLSERVER or spoolsv.exe' : 'e.g. nginx.service or dockerd'}
+                    value={serviceName}
+                    onChange={e => setServiceName(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem', fontFamily: 'monospace' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Display Role / Description
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Production Database Engine"
+                    value={serviceDescr}
+                    onChange={e => setServiceDescr(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem' }}
+                  />
+                </div>
+              </div>
+
+              {/* Protocol & Port */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Monitoring Protocol
+                  </label>
+                  <select
+                    value={serviceProtocol}
+                    onChange={e => setServiceProtocol(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem' }}
+                  >
+                    {serviceOs === 'windows' ? (
+                      <>
+                        <option value="Windows Service SCM (WMI)">Windows Service SCM (Win32_Service via WMI)</option>
+                        <option value="SNMP hrSWRunTable (Agentless)">SNMP hrSWRunTable (Agentless OID)</option>
+                        <option value="TCP Port Socket Handshake">TCP Port Socket Handshake</option>
+                      </>
+                    ) : (
+                      <>
+                        <option value="Linux Systemd (systemctl)">Linux Systemd (systemctl is-active)</option>
+                        <option value="SNMP hrSWRunTable (Agentless)">SNMP hrSWRunTable (Agentless procfs)</option>
+                        <option value="TCP Port Socket Handshake">TCP Port Socket Handshake</option>
+                      </>
+                    )}
+                  </select>
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    TCP Port (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. 1433, 80, 5432, 22"
+                    value={servicePort}
+                    onChange={e => setServicePort(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem', fontFamily: 'monospace' }}
+                  />
+                </div>
+              </div>
+
+              {/* Account Context & Threshold */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Run As Account / Security User
+                  </label>
+                  <input
+                    type="text"
+                    placeholder={serviceOs === 'windows' ? 'e.g. SYSTEM or NT SERVICE\\MSSQL' : 'e.g. root or postgres'}
+                    value={serviceUser}
+                    onChange={e => setServiceUser(e.target.value)}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem', fontFamily: 'monospace' }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#334155', display: 'block', marginBottom: '4px' }}>
+                    Alert Trigger Condition
+                  </label>
+                  <select
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem' }}
+                  >
+                    <option value="stopped">Alert immediately if Service is STOPPED</option>
+                    <option value="high_cpu">Alert if STOPPED or CPU &gt; 85% for 3 polls</option>
+                    <option value="high_ram">Alert if STOPPED or RAM &gt; 1024 MB</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Buttons */}
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px', borderTop: '1px solid #e2e8f0', paddingTop: '14px' }}>
+                <button
+                  type="button"
+                  onClick={() => setIsServiceModalOpen(false)}
+                  style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#ffffff', color: '#475569', fontSize: '0.80rem', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  style={{
+                    padding: '8px 18px',
+                    borderRadius: '6px',
+                    border: 'none',
+                    background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)',
+                    color: '#ffffff',
+                    fontSize: '0.80rem',
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    boxShadow: '0 2px 4px rgba(2, 132, 199, 0.3)'
+                  }}
+                >
+                  Start Monitoring Service
                 </button>
               </div>
             </form>

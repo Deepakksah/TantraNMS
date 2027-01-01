@@ -42,9 +42,28 @@ func StartBackgroundPoller(interval time.Duration) {
 						sysDescr = d.SysDescr
 						sysName = d.SysName
 					}
+					var polledPorts []models.Port
 					// Walk IF-MIB Interface Table
 					if ports, err := p.PollInterfaces(); err == nil && len(ports) > 0 {
+						polledPorts = ports
 						_ = database.UpsertPorts(d.ID, ports)
+					}
+					// Run real HTTP, HTTPS, SSL, DNS, Interface Traffic & Runtime probes
+					RunMultiSensorProbes(d, polledPorts)
+					// Poll real CPU, Memory, Disk metrics via SNMP
+					if cpu, mem, disk, err := p.PollHostMetrics(); err == nil {
+						if cpu != nil || mem != nil || disk != nil {
+							_ = database.UpdateDeviceTelemetry(d.ID, cpu, mem, disk)
+							if cpu != nil {
+								_ = database.InsertMetric(d.ID, "cpu", *cpu, 0)
+							}
+							if mem != nil {
+								_ = database.InsertMetric(d.ID, "memory", *mem, 0)
+							}
+							if disk != nil {
+								_ = database.InsertMetric(d.ID, "disk", *disk, 0)
+							}
+						}
 					}
 				}
 

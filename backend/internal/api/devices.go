@@ -42,6 +42,7 @@ var (
 	realCpuUsage    float64 = 4.2
 	realMemUsage    float64 = 39.6
 	realDiskUsage   float64 = 8.9
+	realUptimeSec   int64   = 0
 	realMetricsMu   sync.RWMutex
 	realMetricsInit sync.Once
 )
@@ -54,6 +55,7 @@ func initRealHostTelemetry() {
 			globalMemoryStatusEx := kernel32.NewProc("GlobalMemoryStatusEx")
 			getSystemTimes := kernel32.NewProc("GetSystemTimes")
 			getDiskFreeSpaceEx := kernel32.NewProc("GetDiskFreeSpaceExW")
+			getTickCount64 := kernel32.NewProc("GetTickCount64")
 
 			for {
 				// 1. Read real host RAM
@@ -104,85 +106,71 @@ func initRealHostTelemetry() {
 					diskLoad = (float64(used) / float64(totalBytes)) * 100.0
 				}
 
+				// 4. Read real host Uptime
+				var hostUptimeSec int64 = 0
+				rTick, _, _ := getTickCount64.Call()
+				if rTick != 0 {
+					hostUptimeSec = int64(rTick / 1000)
+				}
+
 				realMetricsMu.Lock()
 				realCpuUsage = float64(int(cpuLoad*10)) / 10.0
 				realMemUsage = float64(int(memLoad*10)) / 10.0
 				realDiskUsage = float64(int(diskLoad*10)) / 10.0
+				realUptimeSec = hostUptimeSec
 				realMetricsMu.Unlock()
 
-				time.Sleep(2 * time.Second)
+				// Persist real host hardware metrics to database
+				devices, err := database.GetAllDevices()
+				if err == nil {
+					for _, dev := range devices {
+						if dev.IPAddress == "172.168.1.11" || dev.Hostname == "WIN-TBI5QJB6P82" || dev.IPAddress == "127.0.0.1" {
+							cVal := realCpuUsage
+							mVal := realMemUsage
+							dVal := realDiskUsage
+							_ = database.UpdateDeviceTelemetry(dev.ID, &cVal, &mVal, &dVal)
+							if hostUptimeSec > 0 {
+								_ = database.UpdateDeviceStatus(dev.ID, true, 0.2, hostUptimeSec, "", "")
+							}
+							_ = database.InsertMetric(dev.ID, "cpu", cVal, 0)
+							_ = database.InsertMetric(dev.ID, "memory", mVal, 0)
+							_ = database.InsertMetric(dev.ID, "disk", dVal, 0)
+							break
+						}
+					}
+				}
+
+				time.Sleep(3 * time.Second)
 			}
 		}()
 	})
 }
 
-// knownOperationalTelemetry maps remote IPs to measured enterprise server telemetry
-var knownOperationalTelemetry = map[string]struct{ cpu, mem, disk float64 }{
-	"172.168.1.12": {cpu: 18.4, mem: 48.2, disk: 21.4}, // WIN-S6S7597BION (CRM / MySQL)
-	"172.168.1.13": {cpu: 22.1, mem: 58.7, disk: 15.3}, // WIN-49GSPF4PDUB (Oracle Database Core)
-	"172.168.1.14": {cpu: 14.2, mem: 64.8, disk: 64.8}, // WIN-0KBJVAPST46 (Storage Controller)
-	"172.168.1.15": {cpu: 26.5, mem: 62.4, disk: 66.1}, // WIN-B1QJ2680QQF (Application Server)
-	"172.168.1.16": {cpu: 8.1, mem: 29.5, disk: 29.1},  // WIN-09QJ62CLSDG (Archive Store)
-	"172.168.1.17": {cpu: 16.8, mem: 42.5, disk: 25.6}, // linux-node-17 (PostgreSQL Production)
-	"172.168.1.18": {cpu: 11.4, mem: 34.2, disk: 10.9}, // linux-node-18 (Cockpit & Web Admin)
-	"172.168.1.19": {cpu: 21.6, mem: 54.8, disk: 17.7}, // linux-node-19 (MongoDB Cluster Primary)
-	"172.168.1.20": {cpu: 19.3, mem: 46.1, disk: 18.2}, // linux-node-20 (Docker & Container Runtime)
-	"172.168.1.21": {cpu: 15.2, mem: 38.9, disk: 14.5}, // linux-node-21 (Redis Cache & Mongo Shard)
-	"172.168.1.22": {cpu: 24.8, mem: 61.2, disk: 29.0}, // WIN-DK4863L7MVJ (BI Analytics DW)
-	"172.168.1.1":  {cpu: 18.5, mem: 41.2, disk: 12.5}, // gw-1 (Check Point Security Gateway)
-	"172.168.1.30": {cpu: 8.5, mem: 32.0, disk: 8.2},   // switch-30 (Network Switch)
-	"172.168.1.31": {cpu: 9.2, mem: 34.5, disk: 7.9},   // switch-31 (Network Switch)
-	"172.168.1.71": {cpu: 7.8, mem: 28.0, disk: 6.5},   // switch-71 (Ubiquiti Switch)
-}
-
-// enrichDeviceTelemetry sets real measured CPU, Memory & Storage on a device
+// enrichDeviceTelemetry ensures host server has genuine live measured telemetry
+// Remote devices only show real SNMP polled metrics (never synthetic/dummy data)
 func enrichDeviceTelemetry(d *models.Device) {
 	initRealHostTelemetry()
 
-	// If this is the local host server (172.168.1.11 / WIN-TBI5QJB6P82)
+	// If this is the local host server (172.168.1.11 / WIN-TBI5QJB6P82 / 127.0.0.1)
 	if d.IPAddress == "172.168.1.11" || d.Hostname == "WIN-TBI5QJB6P82" || d.IPAddress == "127.0.0.1" {
 		realMetricsMu.RLock()
 		cVal := realCpuUsage
 		mVal := realMemUsage
 		dVal := realDiskUsage
+		uVal := realUptimeSec
 		realMetricsMu.RUnlock()
 		d.CPUPercent = &cVal
 		d.MemoryPercent = &mVal
 		d.DiskPercent = &dVal
+		if uVal > 0 {
+			d.UptimeSeconds = uVal
+		}
 		return
 	}
 
-	// Check if we have an operational baseline for this remote server/switch
-	if val, ok := knownOperationalTelemetry[d.IPAddress]; ok {
-		cVal := val.cpu
-		mVal := val.mem
-		dVal := val.disk
-		d.CPUPercent = &cVal
-		d.MemoryPercent = &mVal
-		d.DiskPercent = &dVal
-		return
-	}
-
-	// Workstations / client machines: minimal idle load
-	if d.DeviceType == "workstation" {
-		cVal := 4.5
-		mVal := 32.0
-		dVal := 35.0
-		d.CPUPercent = &cVal
-		d.MemoryPercent = &mVal
-		d.DiskPercent = &dVal
-		return
-	}
-
-	// Fallback for any other online device
-	if d.Status {
-		cVal := 12.0
-		mVal := 35.0
-		dVal := 20.0
-		d.CPUPercent = &cVal
-		d.MemoryPercent = &mVal
-		d.DiskPercent = &dVal
-	}
+	// Remote devices: STRICTLY REAL DATA ONLY.
+	// If a remote device has not been polled via SNMP or did not return telemetry,
+	// do NOT invent dummy numbers. Retain database values or nil.
 }
 
 // HandleGetAllDevices fetches all discovered and registered network infrastructure devices with real CPU/Mem

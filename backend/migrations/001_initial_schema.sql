@@ -1,4 +1,4 @@
-﻿-- V-Nms PostgreSQL Initial Schema
+-- V-Nms PostgreSQL Initial Schema
 -- Supports relational entities + Partitioned time-series metric measurements
 
 CREATE TABLE IF NOT EXISTS users (
@@ -33,6 +33,9 @@ CREATE TABLE IF NOT EXISTS devices (
     last_ping_ms FLOAT DEFAULT 0,
     last_polled_at TIMESTAMP WITH TIME ZONE,
     uptime_seconds BIGINT DEFAULT 0,
+    cpu_percent DOUBLE PRECISION,
+    memory_percent DOUBLE PRECISION,
+    disk_percent DOUBLE PRECISION,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );

@@ -188,16 +188,19 @@ export function detectOsInfo(os?: string, hostname?: string, deviceType?: string
   if (
     normType === 'firewall' ||
     normOs.includes('firewall') ||
+    normOs.includes('sfos') ||
+    normHost.includes('sophos') ||
     normHost.startsWith('gw-') ||
     normHost.startsWith('fw-') ||
     normOs.includes('forti') ||
     normOs.includes('palo alto') ||
-    normOs.includes('checkpoint')
+    normOs.includes('checkpoint') ||
+    (normHost.includes('sophos') && normOs.includes('linux'))
   ) {
     return {
       type: 'firewall',
-      label: 'Firewall OS',
-      shortLabel: 'Firewall',
+      label: normOs.includes('sfos') || normHost.includes('sophos') ? 'Sophos SFOS' : 'Firewall OS',
+      shortLabel: normOs.includes('sfos') || normHost.includes('sophos') ? 'Sophos' : 'Firewall',
       badgeBg: '#fef2f2',
       badgeBorder: '#fecaca',
       badgeText: '#dc2626',

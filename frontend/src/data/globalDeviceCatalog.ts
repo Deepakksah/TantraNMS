@@ -395,6 +395,110 @@ export const GLOBAL_DEVICE_CATALOG: Record<string, DeviceCategoryDefinition> = {
           'Zyxel XS3800-28 (28-Port 10G Aggregation Switch)',
           'Zyxel GS2220-50HP (50-Port GbE L2+ PoE Switch)'
         ]
+      },
+      {
+        id: 'Arista',
+        name: 'Arista Networks',
+        country: 'USA',
+        flag: '🇺🇸',
+        defaultOS: 'Arista EOS 4.30 (Extensible OS)',
+        models: [
+          'Arista 7050X3 (48x25G + 8x100G Leaf Switch)',
+          'Arista 7280R3 (48x100G Universal Spine/Leaf)',
+          'Arista 7060X5 (64x800G AI Data Center Fabric)'
+        ]
+      },
+      {
+        id: 'Fortinet_Switch',
+        name: 'Fortinet (FortiSwitch)',
+        country: 'USA',
+        flag: '🇺🇸',
+        defaultOS: 'FortiSwitchOS 7.4 (FortiLink Managed)',
+        models: [
+          'FortiSwitch-448E-POE (48-Port GE PoE+ Security Switch)',
+          'FortiSwitch-1048E (48x10G + 6x100G Data Center Switch)',
+          'FortiSwitch-224E (24-Port L2 Security Access Switch)'
+        ]
+      },
+      {
+        id: 'TPLink_Switch',
+        name: 'TP-Link (JetStream & Omada)',
+        country: 'China',
+        flag: '🇨🇳',
+        defaultOS: 'TP-Link JetStream Enterprise OS',
+        models: [
+          'TP-Link JetStream TL-SG3428X (24xGE + 4x10G SFP+ L2+)',
+          'TP-Link Omada SG3452P (48-Port PoE+ L2+ Managed Switch)',
+          'TP-Link SX3016F (16-Port 10G SFP+ Enterprise Core)'
+        ]
+      },
+      {
+        id: 'Netgear_Switch',
+        name: 'NETGEAR ProSAFE',
+        country: 'USA',
+        flag: '🇺🇸',
+        defaultOS: 'NETGEAR ProSAFE OS',
+        models: [
+          'NETGEAR M4300-52G-PoE+ (48x1G + 2x10G + 2x10G SFP+)',
+          'NETGEAR M4250-40G8F-PoE+ (AV Line Enterprise Switch)',
+          'NETGEAR GS752TPv2 (48-Port Gigabit Smart Managed)'
+        ]
+      },
+      {
+        id: 'Nokia_Networks',
+        name: 'Nokia Networks',
+        country: 'Finland',
+        flag: '🇫🇮',
+        defaultOS: 'Nokia SR OS / Service Router OS',
+        models: [
+          'Nokia 7250 IXR-e (Multi-Access Edge Router & Switch)',
+          'Nokia 7750 SR-1 (Carrier-Grade Core Fabric Switch)'
+        ]
+      },
+      {
+        id: 'ZTE_Corp',
+        name: 'ZTE Corporation',
+        country: 'China',
+        flag: '🇨🇳',
+        defaultOS: 'ZTE RosNG Telecom Switch OS',
+        models: [
+          'ZTE ZXR10 5960-52TD-H (48x10GE + 4x40GE Spine/Leaf)',
+          'ZTE ZXR10 5250-52TM (48-Port GbE Enterprise Access)'
+        ]
+      },
+      {
+        id: 'Moxa_Switch',
+        name: 'Moxa Industrial Ethernet',
+        country: 'Taiwan',
+        flag: '🇹🇼',
+        defaultOS: 'Moxa Turbo Ring / Chain OS',
+        models: [
+          'Moxa EDS-510E (10-Port Gigabit Industrial Managed)',
+          'Moxa EDS-G512E (12-Port Full Gigabit DIN-Rail Switch)',
+          'Moxa IKS-6726A (24-Port Rackmount Industrial Switch)'
+        ]
+      },
+      {
+        id: 'Trendnet_Switch',
+        name: 'TRENDnet',
+        country: 'USA',
+        flag: '🇺🇸',
+        defaultOS: 'TRENDnet Enterprise Switch OS',
+        models: [
+          'TRENDnet TEG-30284 (24-Port GbE + 4x10G SFP+ Managed)',
+          'TRENDnet TI-PG80 (8-Port Hardened Industrial PoE+)'
+        ]
+      },
+      {
+        id: 'Linksys_Switch',
+        name: 'Linksys Business',
+        country: 'USA',
+        flag: '🇺🇸',
+        defaultOS: 'Linksys Business Managed Switch Firmware',
+        models: [
+          'Linksys LGS352MPC (48-Port Managed Gigabit PoE+ 740W)',
+          'Linksys LGS328PC (24-Port Managed Gigabit PoE+ 250W)'
+        ]
       }
     ]
   },

@@ -4,4 +4,5 @@ export * from './DevicesView';
 export * from './PortsView';
 export * from './SensorsView';
 export * from './NocWallboardView';
+export * from './NtpView';
 

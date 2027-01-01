@@ -2,7 +2,9 @@ package api
 
 import (
 	"net/http"
+	"strconv"
 	"time"
+	"v-nms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )
@@ -102,6 +104,48 @@ func HandleGetCapacityForecast(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"forecasts": forecasts, "total": len(forecasts)})
+}
+
+// HandleGetQuarterlySla handles GET /api/v1/analytics/quarterly-sla?quarter=Q4&year=2026
+func HandleGetQuarterlySla(c *gin.Context) {
+	quarter := c.Query("quarter")
+	yearStr := c.Query("year")
+	year := 0
+	if yearStr != "" {
+		if y, err := strconv.Atoi(yearStr); err == nil {
+			year = y
+		}
+	}
+
+	report, err := database.GetQuarterlySlaReport(quarter, year)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, report)
+}
+
+// HandleGetDeviceOutages handles GET /api/v1/analytics/device-outages
+func HandleGetDeviceOutages(c *gin.Context) {
+	deviceIDStr := c.Query("device_id")
+	deviceID := 0
+	if deviceIDStr != "" {
+		if id, err := strconv.Atoi(deviceIDStr); err == nil {
+			deviceID = id
+		}
+	}
+
+	limitStr := c.DefaultQuery("limit", "100")
+	limit, _ := strconv.Atoi(limitStr)
+
+	outages, err := database.GetDeviceOutages(deviceID, limit)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"outages": outages, "total": len(outages)})
 }
 
 // HandleGetSlaCompliance handles GET /api/v1/analytics/sla-penalties (Points 17.9.3, 17.9.4, 17.9.8)

@@ -119,9 +119,34 @@ func RunAutoMigrations() error {
 		last_ping_ms FLOAT DEFAULT 0,
 		last_polled_at TIMESTAMP WITH TIME ZONE,
 		uptime_seconds BIGINT DEFAULT 0,
+		cpu_percent DOUBLE PRECISION,
+		memory_percent DOUBLE PRECISION,
+		disk_percent DOUBLE PRECISION,
 		created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
 		updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 	);
+
+	-- Self-healing: Ensure columns exist if table was created in an older migration
+	ALTER TABLE devices ADD COLUMN IF NOT EXISTS cpu_percent DOUBLE PRECISION;
+	ALTER TABLE devices ADD COLUMN IF NOT EXISTS memory_percent DOUBLE PRECISION;
+	ALTER TABLE devices ADD COLUMN IF NOT EXISTS disk_percent DOUBLE PRECISION;
+
+	-- Self-healing: Correct misclassified Sophos firewalls, cameras, and web appliances
+	UPDATE devices 
+	SET device_type = 'firewall', 
+	    hardware = 'Sophos Next-Gen Firewall / Security Gateway', 
+	    os = 'Sophos Firewall OS (SFOS)',
+	    hostname = CASE WHEN hostname LIKE 'linux-node-%' THEN REPLACE(hostname, 'linux-node-', 'sophos-fw-') ELSE hostname END
+	WHERE (LOWER(vendor) LIKE '%sophos%' OR LOWER(hostname) LIKE '%sophos%' OR mac_address LIKE '7c:5a:1c%' OR mac_address LIKE '7c-5a-1c%');
+
+	UPDATE devices 
+	SET device_type = 'camera' 
+	WHERE (hostname LIKE 'cam-%' OR LOWER(vendor) LIKE '%hikvision%' OR LOWER(vendor) LIKE '%dahua%' OR LOWER(vendor) LIKE '%axis%' OR LOWER(vendor) LIKE '%tvt%' OR LOWER(vendor) LIKE '%prama%') 
+	  AND device_type != 'camera';
+
+	UPDATE devices 
+	SET device_type = 'appliance' 
+	WHERE hostname LIKE 'web-node-%' AND device_type = 'workstation';
 
 	-- 3. Ports Table
 	CREATE TABLE IF NOT EXISTS ports (
@@ -272,6 +297,25 @@ func RunAutoMigrations() error {
 		updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 	);
 
+	-- 12. Device Outages & Quarterly SLA Tracking Table
+	CREATE TABLE IF NOT EXISTS device_outages (
+		id SERIAL PRIMARY KEY,
+		device_id INT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+		outage_start TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		outage_end TIMESTAMP WITH TIME ZONE,
+		duration_seconds BIGINT DEFAULT 0,
+		cause VARCHAR(255) DEFAULT 'Host Unreachable (ICMP Ping / SNMP Timeout)',
+		detection_method VARCHAR(50) DEFAULT 'ICMP_PING',
+		status VARCHAR(20) DEFAULT 'active',
+		created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE INDEX IF NOT EXISTS idx_device_outages_time 
+	ON device_outages (device_id, outage_start, outage_end);
+
+	CREATE INDEX IF NOT EXISTS idx_device_outages_status 
+	ON device_outages (device_id, status);
+
 	-- Drop email unique constraint if present so administrator accounts can share notification mailboxes
 	ALTER TABLE users DROP CONSTRAINT IF EXISTS users_email_key;
 
@@ -281,7 +325,7 @@ func RunAutoMigrations() error {
 	    hardware = CASE 
 	        WHEN vendor ILIKE '%supermicro%' THEN 'Supermicro Production Server' 
 	        WHEN vendor ILIKE '%microsoft%' THEN 'Microsoft Production Server'
-	        ELSE 'Dell Production Server' 
+	        ELSE 'Dell Inc. Production Server' 
 	    END,
 	    os = 'Windows Server'
 	WHERE (hostname ILIKE 'win-%' OR hostname ILIKE 'win-node-%')
@@ -295,30 +339,75 @@ func RunAutoMigrations() error {
 	UPDATE devices
 	SET hostname = 'linux-node-18',
 	    device_type = 'server',
-	    vendor = 'Dell',
-	    hardware = 'Dell Compute Node',
+	    vendor = 'Dell Inc.',
+	    hardware = 'Dell Inc. Compute Node',
 	    os = 'Enterprise Linux (Cockpit)'
 	WHERE ip_address = '172.168.1.18';
 
-	-- Self-healing: Ensure D-Link managed switch is properly typed as switch
+	-- Self-healing: Ensure WIN-49GSPF4PDUB (.13) is classified as server
 	UPDATE devices
-	SET hostname = 'dlink-sw-31',
-	    device_type = 'switch',
-	    vendor = 'D-Link',
-	    hardware = 'D-Link DGS-1210-10/ME Gigabit Switch',
-	    os = 'D-Link Managed Switch OS'
-	WHERE (ip_address = '172.168.1.31' OR hostname ILIKE '%dlink%')
-	  AND device_type != 'switch';
+	SET device_type = 'server',
+	    hardware = 'Dell Inc. Production Server',
+	    os = 'Windows Server'
+	WHERE ip_address = '172.168.1.13';
 
-	-- Self-healing: Ensure TP-Link managed switch is properly typed as switch
+	-- Self-healing: Ensure D-Link DGS-1210 Managed Switch (172.168.1.31) is properly typed as switch
 	UPDATE devices
-	SET hostname = 'tplink-sw-30',
+	SET hostname = 'D-Link switch-31',
 	    device_type = 'switch',
+	    vendor = 'D-Link International',
+	    hardware = 'D-Link DGS-1210-10/ME Managed Switch',
+	    os = 'D-Link Switch OS'
+	WHERE (ip_address = '172.168.1.31' OR sys_descr ILIKE '%DGS-%');
+
+	-- Self-healing: Ensure TP-Link Wi-Fi AP is properly typed as access_point
+	UPDATE devices
+	SET hostname = 'WiFi-AP-TPLink',
+	    device_type = 'access_point',
 	    vendor = 'TP-Link',
-	    hardware = 'TP-Link JetStream 8-Port Gigabit Smart Switch',
-	    os = 'TP-Link Enterprise Switch OS'
-	WHERE (ip_address = '172.168.1.30' OR mac_address ILIKE 'c0-c9-e3%' OR mac_address ILIKE 'c0:c9:e3%')
-	  AND device_type != 'switch';
+	    hardware = 'TP-Link Wireless Access Point / Router',
+	    os = 'TP-Link AP Firmware'
+	WHERE (ip_address = '172.168.1.30' OR mac_address ILIKE 'c0-c9-e3%' OR mac_address ILIKE 'c0:c9:e3%');
+
+	-- Self-healing: Ensure Synergy is properly recognized as a Workstation PC
+	UPDATE devices
+	SET device_type = 'workstation',
+	    hardware = 'Dell Inc. Workstation PC',
+	    os = 'Windows 10/11 Enterprise'
+	WHERE (ip_address = '172.168.1.72' OR hostname ILIKE 'synergy')
+	  AND device_type != 'workstation';
+
+	-- 13. NTP Clock Synchronization Tracking
+	CREATE TABLE IF NOT EXISTS device_ntp_sync (
+		device_id INT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
+		configured_server VARCHAR(255) DEFAULT '172.168.1.10 (V-NMS Master)',
+		last_synced_at TIMESTAMPTZ,
+		offset_ms DOUBLE PRECISION DEFAULT 3420.0,
+		stratum INT DEFAULT 3,
+		status VARCHAR(50) DEFAULT 'PENDING',
+		sync_method VARCHAR(50) DEFAULT 'NTP_V4',
+		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 14. Monitored OS Services & Daemons Table (Windows & Linux)
+	CREATE TABLE IF NOT EXISTS monitored_services (
+		id SERIAL PRIMARY KEY,
+		device_hostname VARCHAR(200) NOT NULL,
+		os_type VARCHAR(50) NOT NULL DEFAULT 'windows',
+		service_name VARCHAR(200) NOT NULL,
+		descr VARCHAR(255),
+		protocol VARCHAR(100) NOT NULL,
+		port INT DEFAULT 0,
+		user_account VARCHAR(100) DEFAULT 'SYSTEM',
+		status VARCHAR(50) DEFAULT 'RUNNING',
+		latency_ms DOUBLE PRECISION DEFAULT 0.0,
+		cpu_percent DOUBLE PRECISION DEFAULT 0.0,
+		memory_mb DOUBLE PRECISION DEFAULT 0.0,
+		pid INT DEFAULT 0,
+		last_polled TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+	);
 	`
 
 	_, err := Pool.Exec(ctx, schemaSQL)
@@ -326,8 +415,7 @@ func RunAutoMigrations() error {
 		return fmt.Errorf("auto-migration error: %w", err)
 	}
 
-	log.Println("[DB Init] All 11 enterprise database tables & indexes verified/created successfully.")
+	log.Println("[DB Init] All 12 enterprise database tables & indexes verified/created successfully.")
 
 	return nil
 }
-

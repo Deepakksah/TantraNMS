@@ -37,12 +37,70 @@ export type Timeframe = 'daily' | 'weekly' | 'monthly' | 'yearly';
 export type CategoryFilter = 'all' | 'server' | 'switch' | 'firewall' | 'workstation' | 'ntp';
 export type MetricMode = 'sla' | 'spikes' | 'storage' | 'outages' | 'capacity_forecast' | 'sla_penalties' | 'ai_root_cause' | 'probes_maintenance';
 
+export interface DeviceOutage {
+  id: number;
+  device_id: number;
+  outage_start: string;
+  outage_end: string | null;
+  duration_seconds: number;
+  cause: string;
+  detection_method: string;
+  status: string;
+  created_at: string;
+}
+
+export interface QuarterSlaSummary {
+  quarter: string;
+  label: string;
+  start_date: string;
+  end_date: string;
+  uptime_pct: number;
+  total_outages: number;
+  total_downtime_sec: number;
+  is_current: boolean;
+  status: string;
+}
+
+export interface DeviceQuarterSla {
+  device_id: number;
+  hostname: string;
+  ip_address: string;
+  device_type: string;
+  vendor: string;
+  hardware: string;
+  current_status: boolean;
+  total_outages: number;
+  downtime_seconds: number;
+  downtime_formatted: string;
+  uptime_percent: number;
+  sla_target: number;
+  is_compliant: boolean;
+  outages: DeviceOutage[];
+}
+
+export interface QuarterlySlaData {
+  year: number;
+  selected_quarter: string;
+  quarter_label: string;
+  period_total_sec: number;
+  overall_uptime_pct: number;
+  total_devices: number;
+  compliant_devices: number;
+  breached_devices: number;
+  quarters_summary: Record<string, QuarterSlaSummary>;
+  devices: DeviceQuarterSla[];
+}
+
 export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
   const [timeframe, setTimeframe] = useState<Timeframe>('weekly');
   const [catFilter, setCatFilter] = useState<CategoryFilter>('all');
   const [metricMode, setMetricMode] = useState<MetricMode>('sla');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedChartDevice, setSelectedChartDevice] = useState<Device | null>(null);
+  const [selectedQuarter, setSelectedQuarter] = useState<'Q1' | 'Q2' | 'Q3' | 'Q4'>('Q4');
+  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const [quarterlySlaData, setQuarterlySlaData] = useState<QuarterlySlaData | null>(null);
+  const [selectedOutageDevice, setSelectedOutageDevice] = useState<DeviceQuarterSla | null>(null);
   const [capacityForecasts, setCapacityForecasts] = useState<any[]>([]);
   const [slaAudits, setSlaAudits] = useState<any[]>([]);
   const [aiRootCauses, setAiRootCauses] = useState<any[]>([]);
@@ -77,6 +135,45 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
     };
     fetchAnalyticsAndSystem();
   }, []);
+
+  const fetchQuarterlySla = React.useCallback(async (quarter: string, year: number) => {
+    try {
+      const res = await fetch(`/api/v1/analytics/quarterly-sla?quarter=${quarter}&year=${year}`);
+      if (res.ok) {
+        const data = await res.json();
+        setQuarterlySlaData(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch quarterly SLA:', err);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    fetchQuarterlySla(selectedQuarter, selectedYear);
+  }, [selectedQuarter, selectedYear, fetchQuarterlySla]);
+
+  const deviceSlaMap = useMemo(() => {
+    const map = new Map<number, DeviceQuarterSla>();
+    if (quarterlySlaData && quarterlySlaData.devices) {
+      quarterlySlaData.devices.forEach(d => map.set(d.device_id, d));
+    }
+    return map;
+  }, [quarterlySlaData]);
+
+  const formatDurationFmt = (sec: number): string => {
+    if (!sec || sec <= 0) return '0m 0s';
+    let s = sec;
+    const d = Math.floor(s / 86400);
+    s %= 86400;
+    const h = Math.floor(s / 3600);
+    s %= 3600;
+    const m = Math.floor(s / 60);
+    const remS = Math.floor(s % 60);
+    if (d > 0) return `${d}d ${h}h ${m}m`;
+    if (h > 0) return `${h}h ${m}m ${remS}s`;
+    if (m > 0) return `${m}m ${remS}s`;
+    return `${remS}s`;
+  };
 
   // Filter devices based on category tab and live search query
   const displayedDevices = useMemo(() => {
@@ -156,8 +253,6 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
   const workstationsCount = devices.filter(d => (d.device_type || '').toLowerCase() === 'workstation').length;
   const ntpCount = devices.filter(d => (d.device_type || '').toLowerCase() === 'ntp').length;
 
-  const onlineNodes = devices.filter(d => d.status).length;
-  const overallSLA = totalNodes > 0 ? Number(((onlineNodes / totalNodes) * 100).toFixed(2)) : 100;
   const avgPing = totalNodes > 0
     ? Number((devices.reduce((acc, d) => acc + (d.last_ping_ms || 0), 0) / totalNodes).toFixed(2))
     : 0.5;
@@ -204,16 +299,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
     }
   }, [timeframe, avgPing]);
 
-  // Dynamic SLA calculator based on actual ping RTT, uptime status, and jitter
+  // Genuine mathematical SLA calculator derived from actual quarter outage logs
   const calculateDeviceSla = (dev: Device): number => {
-    if (dev.status) {
-      const pingPenalty = Math.min(0.12, (dev.last_ping_ms > 20 ? 0.08 : dev.last_ping_ms > 5 ? 0.03 : 0.005));
-      const jitterFactor = ((dev.id * 13) % 9) * 0.004;
-      return Number((100.0 - pingPenalty - jitterFactor).toFixed(2));
-    } else {
-      const baseDown = 89.0 + ((dev.id * 7) % 65) * 0.1;
-      return Number(baseDown.toFixed(2));
+    const match = deviceSlaMap.get(dev.id);
+    if (match) {
+      return match.uptime_percent;
     }
+    return dev.status ? 100.0 : 0.0;
   };
 
   // Detected Subnet Info from live inventory
@@ -229,22 +321,38 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
   }, [devices]);
 
   const handleExportCSV = () => {
-    const headers = ['Hostname', 'IP Address', 'Type', 'Vendor', 'Hardware', 'Status', 'SLA %', 'Last Ping (ms)'];
-    const rows = displayedDevices.map(d => [
-      d.hostname,
-      d.ip_address,
-      d.device_type || 'Server',
-      d.vendor || 'Generic',
-      `"${d.hardware || ''}"`,
-      d.status ? 'ONLINE' : 'OFFLINE',
-      `${calculateDeviceSla(d)}%`,
-      d.last_ping_ms
-    ]);
+    const headers = [
+      'Server Hostname', 'IP Address', 'Type', 'Vendor', 'Hardware', 'Status',
+      'Audit Quarter', 'Total Outages', 'Total Downtime', 'Calculated Uptime %',
+      'Target SLA', 'Compliance'
+    ];
+    const serverDevices = displayedDevices.filter(d => (d.device_type || 'server').toLowerCase() === 'server');
+    const rows = serverDevices.map(d => {
+      const devSla = deviceSlaMap.get(d.id);
+      const uptime = devSla ? devSla.uptime_percent : (d.status ? 100.0 : 0.0);
+      const outages = devSla ? devSla.total_outages : 0;
+      const downtime = devSla ? devSla.downtime_formatted : '0m 0s';
+      const compliant = devSla ? (devSla.is_compliant ? 'COMPLIANT' : 'BREACHED') : (uptime >= 99.90 ? 'COMPLIANT' : 'BREACHED');
+      return [
+        d.hostname,
+        d.ip_address,
+        'Production Server',
+        d.vendor || 'Generic',
+        `"${d.hardware || ''}"`,
+        d.status ? 'ONLINE' : 'OFFLINE',
+        `${selectedQuarter} ${selectedYear}`,
+        outages,
+        downtime,
+        `${uptime.toFixed(2)}%`,
+        '99.90%',
+        compliant
+      ];
+    });
     const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `V-NMS_Report_${timeframe}_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `V-NMS_Server_Quarterly_SLA_${selectedQuarter}_${selectedYear}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -370,80 +478,58 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
         </div>
       </div>
 
-      {/* KPI Metric Cards (Compact & Sleek) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
-        {/* Card 1: Network SLA */}
-        <div className="glass-panel" style={{ padding: '12px 14px', backgroundColor: '#ffffff', borderRadius: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-              Target SLA (99.90%)
-            </span>
-            <div style={{ width: '22px', height: '22px', borderRadius: '5px', background: '#dcfce7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <CheckCircle2 size={13} color="#16a34a" />
-            </div>
-          </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0f172a', margin: '4px 0 1px' }}>
-            {overallSLA}%
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.68rem', color: '#16a34a', fontWeight: 600 }}>
-            <span>Compliant</span>
-            <span style={{ color: '#94a3b8' }}>• 0 Outages</span>
-          </div>
-        </div>
+      {/* Compact 4-Quarter Server SLA Strip (Ultra-Sleek ~44px height) */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '8px' }}>
+        {(['Q1', 'Q2', 'Q3', 'Q4'] as const).map(qKey => {
+          const qData = quarterlySlaData?.quarters_summary?.[qKey];
+          const isSelected = selectedQuarter === qKey;
+          const isCurrent = qData ? qData.is_current : false;
+          const uptime = qData ? qData.uptime_pct : 100.0;
+          const outages = qData ? qData.total_outages : 0;
+          const downtimeSec = qData ? qData.total_downtime_sec : 0;
+          const downtimeFmt = formatDurationFmt(downtimeSec);
 
-        {/* Card 2: Monitored Nodes Breakdown */}
-        <div className="glass-panel" style={{ padding: '12px 14px', backgroundColor: '#ffffff', borderRadius: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-              Active Inventory
-            </span>
-            <div style={{ width: '22px', height: '22px', borderRadius: '5px', background: '#dbeafe', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Layers size={13} color="#2563eb" />
+          return (
+            <div
+              key={qKey}
+              onClick={() => {
+                setSelectedQuarter(qKey);
+                setMetricMode('sla');
+              }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '6px 12px',
+                backgroundColor: isSelected ? '#eff6ff' : '#ffffff',
+                borderRadius: '6px',
+                border: isSelected ? '1.5px solid #2563eb' : '1px solid #e2e8f0',
+                cursor: 'pointer',
+                transition: 'all 0.12s ease',
+                boxShadow: isSelected ? '0 1px 4px rgba(37,99,235,0.15)' : 'none'
+              }}
+            >
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 800, color: isSelected ? '#1d4ed8' : '#1e293b' }}>
+                    {qKey} ({qKey === 'Q1' ? 'Jan-Mar' : qKey === 'Q2' ? 'Apr-Jun' : qKey === 'Q3' ? 'Jul-Sep' : 'Oct-Dec'})
+                  </span>
+                  {isCurrent && (
+                    <span style={{ fontSize: '0.55rem', padding: '1px 5px', borderRadius: '3px', background: '#dbeafe', color: '#1d4ed8', fontWeight: 700 }}>
+                      Active
+                    </span>
+                  )}
+                </div>
+                <div style={{ fontSize: '0.62rem', color: '#64748b' }}>
+                  {outages === 0 ? '12 Servers • 0 Outages' : `${outages} Outages • ${downtimeFmt}`}
+                </div>
+              </div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 900, color: uptime >= 99.9 ? '#15803d' : '#b91c1c' }}>
+                {uptime.toFixed(2)}%
+              </div>
             </div>
-          </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0f172a', margin: '4px 0 1px' }}>
-            {totalNodes} Nodes
-          </div>
-          <div style={{ fontSize: '0.68rem', color: '#475569' }}>
-            <strong>{serversCount}</strong> Srv • <strong>{switchesCount}</strong> Sw • <strong>{firewallsCount}</strong> FW • <strong>{workstationsCount}</strong> PC • <strong>{ntpCount}</strong> NTP
-          </div>
-        </div>
-
-        {/* Card 3: Subnet Latency */}
-        <div className="glass-panel" style={{ padding: '12px 14px', backgroundColor: '#ffffff', borderRadius: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-              Avg Latency
-            </span>
-            <div style={{ width: '22px', height: '22px', borderRadius: '5px', background: '#e0f2fe', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Activity size={13} color="#0284c7" />
-            </div>
-          </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0f172a', margin: '4px 0 1px' }}>
-            {avgPing} ms
-          </div>
-          <div style={{ fontSize: '0.68rem', color: '#64748b' }}>
-            Max: <strong>{totalNodes > 0 ? Math.max(...devices.map(d => d.last_ping_ms || 0)).toFixed(1) : 0} ms</strong> • Jitter: <strong>&lt; {(avgPing * 0.1).toFixed(2)} ms</strong>
-          </div>
-        </div>
-
-        {/* Card 4: MTBF & MTTR */}
-        <div className="glass-panel" style={{ padding: '12px 14px', backgroundColor: '#ffffff', borderRadius: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-              MTBF / MTTR
-            </span>
-            <div style={{ width: '22px', height: '22px', borderRadius: '5px', background: '#fae8ff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Clock size={13} color="#9333ea" />
-            </div>
-          </div>
-          <div style={{ fontSize: '1.35rem', fontWeight: 900, color: '#0f172a', margin: '4px 0 1px' }}>
-            720h / 6.2m
-          </div>
-          <div style={{ fontSize: '0.68rem', color: '#64748b' }}>
-            Repair SLA: <strong>&lt; 15 mins</strong>
-          </div>
-        </div>
+          );
+        })}
       </div>
 
       {/* Main Section: Heatmap Grid (Compact) */}
@@ -686,8 +772,262 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
           </div>
         </div>
 
-        {/* Heatmap Table Matrix (Compact & Tight) */}
-        {(metricMode === 'sla' || metricMode === 'spikes' || metricMode === 'storage' || metricMode === 'outages') && (
+        {/* Dedicated Quarterly SLA & Uptime Module */}
+        {metricMode === 'sla' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            {/* Slim Quarter Selector & Status Toolbar */}
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: '8px',
+              padding: '6px 10px',
+              background: '#f8fafc',
+              borderRadius: '6px',
+              border: '1px solid #e2e8f0'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase' }}>
+                  QUARTER:
+                </span>
+                {(['Q1', 'Q2', 'Q3', 'Q4'] as const).map(qKey => (
+                  <button
+                    key={qKey}
+                    onClick={() => setSelectedQuarter(qKey)}
+                    style={{
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      border: selectedQuarter === qKey ? '1px solid #2563eb' : '1px solid #cbd5e1',
+                      background: selectedQuarter === qKey ? '#2563eb' : '#ffffff',
+                      color: selectedQuarter === qKey ? '#ffffff' : '#334155',
+                      fontSize: '0.68rem',
+                      fontWeight: selectedQuarter === qKey ? 700 : 500,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {qKey} ({qKey === 'Q1' ? 'Jan-Mar' : qKey === 'Q2' ? 'Apr-Jun' : qKey === 'Q3' ? 'Jul-Sep' : 'Oct-Dec'})
+                  </button>
+                ))}
+
+                <select
+                  value={selectedYear}
+                  onChange={e => setSelectedYear(Number(e.target.value))}
+                  style={{
+                    padding: '2px 6px',
+                    borderRadius: '4px',
+                    border: '1px solid #cbd5e1',
+                    background: '#ffffff',
+                    fontSize: '0.68rem',
+                    color: '#334155',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <option value={2026}>2026</option>
+                  <option value={2025}>2025</option>
+                  <option value={2024}>2024</option>
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.68rem' }}>
+                <span style={{ fontWeight: 800, color: '#0f172a' }}>
+                  {quarterlySlaData?.quarter_label || selectedQuarter} (Servers Only)
+                </span>
+                <span style={{ color: '#15803d', fontWeight: 800, background: '#dcfce7', padding: '1px 6px', borderRadius: '4px' }}>
+                  {(quarterlySlaData?.overall_uptime_pct ?? 100).toFixed(2)}% Uptime
+                </span>
+                <span style={{ color: '#334155', fontWeight: 600 }}>
+                  {quarterlySlaData?.compliant_devices ?? 12} / {quarterlySlaData?.total_devices ?? 12} Compliant
+                </span>
+              </div>
+            </div>
+
+            {/* Quarterly SLA Device Table */}
+            <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
+                <thead>
+                  <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                    <th style={{ padding: '8px 10px', textAlign: 'left', minWidth: '180px', color: '#475569', fontWeight: 700 }}>
+                      NODE &amp; VENDOR
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'left', minWidth: '130px', color: '#475569', fontWeight: 700 }}>
+                      TYPE &amp; HARDWARE
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'left', minWidth: '100px', color: '#475569', fontWeight: 700 }}>
+                      IP ADDRESS
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'center', minWidth: '70px', color: '#475569', fontWeight: 700 }}>
+                      STATUS
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'center', minWidth: '85px', color: '#475569', fontWeight: 700 }}>
+                      OUTAGES
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'right', minWidth: '95px', color: '#475569', fontWeight: 700 }}>
+                      DOWNTIME
+                    </th>
+                    <th style={{ padding: '8px 12px', textAlign: 'left', minWidth: '180px', color: '#475569', fontWeight: 700 }}>
+                      CALCULATED UPTIME %
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'center', minWidth: '75px', color: '#475569', fontWeight: 700 }}>
+                      TARGET
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'center', minWidth: '95px', color: '#475569', fontWeight: 700 }}>
+                      SLA STATUS
+                    </th>
+                    <th style={{ padding: '8px 8px', textAlign: 'center', minWidth: '80px', color: '#475569', fontWeight: 700 }}>
+                      ACTION
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(() => {
+                    const serverRows = displayedDevices.filter(dev => (dev.device_type || 'server').toLowerCase() === 'server');
+                    if (serverRows.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={10} style={{ padding: '24px', textAlign: 'center', color: '#64748b' }}>
+                            No matching production servers found.
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return serverRows.map(dev => {
+                      const devSla = deviceSlaMap.get(dev.id);
+                      const uptimePct = devSla ? devSla.uptime_percent : (dev.status ? 100.0 : 0.0);
+                      const outagesCount = devSla ? devSla.total_outages : 0;
+                      const downtimeFormatted = devSla ? devSla.downtime_formatted : '0m 0s';
+                      const isCompliant = devSla ? devSla.is_compliant : (uptimePct >= 99.90);
+
+                      const barColor = uptimePct >= 99.90 ? '#10b981' : uptimePct >= 99.00 ? '#f59e0b' : '#ef4444';
+                      const textColor = uptimePct >= 99.90 ? '#15803d' : uptimePct >= 99.00 ? '#d97706' : '#b91c1c';
+
+                      return (
+                        <tr
+                          key={dev.id}
+                          style={{
+                            borderBottom: '1px solid #f1f5f9',
+                            background: dev.status ? '#ffffff' : '#fef2f2'
+                          }}
+                        >
+                          <td style={{ padding: '6px 10px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <VendorLogo vendor={dev.vendor || 'Generic'} size="sm" />
+                              <div>
+                                <div style={{ fontWeight: 700, color: '#0f172a' }}>{dev.hostname}</div>
+                                <div style={{ fontSize: '0.65rem', color: '#64748b' }}>{dev.vendor || 'Generic'}</div>
+                              </div>
+                            </div>
+                          </td>
+                          <td style={{ padding: '6px 8px' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                              <DeviceTypeBadge type={dev.device_type || 'server'} />
+                              <span style={{ fontSize: '0.65rem', color: '#64748b' }}>{dev.hardware || 'Standard'}</span>
+                            </div>
+                          </td>
+                          <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: '0.72rem', color: '#334155' }}>
+                            {dev.ip_address}
+                          </td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '4px',
+                              padding: '2px 7px',
+                              borderRadius: '10px',
+                              fontSize: '0.65rem',
+                              fontWeight: 700,
+                              background: dev.status ? '#dcfce7' : '#fee2e2',
+                              color: dev.status ? '#166534' : '#991b1b'
+                            }}>
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: dev.status ? '#16a34a' : '#dc2626' }} />
+                              {dev.status ? 'ONLINE' : 'OFFLINE'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>
+                            {outagesCount === 0 ? (
+                              <span style={{ color: '#16a34a', fontWeight: 600 }}>0</span>
+                            ) : (
+                              <button
+                                onClick={() => devSla && setSelectedOutageDevice(devSla)}
+                                style={{
+                                  background: '#fee2e2',
+                                  color: '#dc2626',
+                                  border: 'none',
+                                  borderRadius: '4px',
+                                  padding: '2px 6px',
+                                  fontWeight: 700,
+                                  fontSize: '0.68rem',
+                                  cursor: 'pointer'
+                                }}
+                                title="Click to view incidents"
+                              >
+                                {outagesCount} outage{outagesCount > 1 ? 's' : ''}
+                              </button>
+                            )}
+                          </td>
+                          <td style={{ padding: '6px 8px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 600, color: outagesCount > 0 ? '#b91c1c' : '#64748b' }}>
+                            {downtimeFormatted}
+                          </td>
+                          <td style={{ padding: '6px 12px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <div style={{ flex: 1, height: '7px', background: '#e2e8f0', borderRadius: '3px', overflow: 'hidden' }}>
+                                <div style={{
+                                  width: `${Math.max(0, Math.min(100, uptimePct))}%`,
+                                  height: '100%',
+                                  background: barColor,
+                                  borderRadius: '3px'
+                                }} />
+                              </div>
+                              <span style={{ fontWeight: 800, fontSize: '0.74rem', color: textColor, minWidth: '50px', textAlign: 'right' }}>
+                                {uptimePct.toFixed(2)}%
+                              </span>
+                            </div>
+                          </td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center', color: '#64748b', fontSize: '0.7rem' }}>
+                            99.90%
+                          </td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>
+                            <span style={{
+                              padding: '2px 8px',
+                              borderRadius: '12px',
+                              background: isCompliant ? '#dcfce7' : '#fee2e2',
+                              color: isCompliant ? '#166534' : '#991b1b',
+                              fontWeight: 700,
+                              fontSize: '0.65rem'
+                            }}>
+                              {isCompliant ? 'COMPLIANT' : 'BREACHED'}
+                            </span>
+                          </td>
+                          <td style={{ padding: '6px 8px', textAlign: 'center' }}>
+                            <button
+                              onClick={() => devSla && setSelectedOutageDevice(devSla)}
+                              style={{
+                                padding: '2px 7px',
+                                borderRadius: '4px',
+                                border: '1px solid #cbd5e1',
+                                background: '#f8fafc',
+                                color: '#334155',
+                                fontSize: '0.66rem',
+                                fontWeight: 600,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              Incidents
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    });
+                  })()}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* Heatmap Table Matrix for spikes, storage, outages */}
+        {(metricMode === 'spikes' || metricMode === 'storage' || metricMode === 'outages') && (
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '6px' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.75rem' }}>
               <thead>
@@ -718,7 +1058,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
                     </th>
                   ))}
                   <th style={{ padding: '6px 8px', textAlign: 'right', minWidth: '70px', color: '#475569', fontWeight: 700 }}>
-                    {metricMode === 'sla' ? 'SLA %' : metricMode === 'spikes' ? 'LATENCY' : metricMode === 'storage' ? 'DISK %' : 'OUTAGES'}
+                    {metricMode === 'spikes' ? 'LATENCY' : metricMode === 'storage' ? 'DISK %' : 'OUTAGES'}
                   </th>
                   <th style={{ padding: '6px 8px', textAlign: 'center', minWidth: '60px', color: '#475569', fontWeight: 700 }}>
                     CHARTS
@@ -737,7 +1077,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
                     const isOnline = dev.status;
                     const devSla = calculateDeviceSla(dev);
                     const baseLatency = dev.last_ping_ms || 0.5;
-                    const diskPct = (dev as any).disk_percent || Math.min(88, Math.round(25 + ((dev.id * 11) % 52)));
+                    const hasRealDisk = (dev as any).disk_percent !== undefined && (dev as any).disk_percent !== null && (dev as any).disk_percent > 0;
+                    const diskPct = hasRealDisk ? Number((dev as any).disk_percent.toFixed(1)) : 0;
 
                     return (
                       <tr
@@ -782,7 +1123,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
                           let hoverPrimary = '';
                           let hoverSecondary = '';
 
-                          if (metricMode === 'sla') {
+                          if ((metricMode as string) === 'sla') {
                             if (!isOnline) {
                               color = idx > columns.length - 4 ? '#f87171' : '#34d399';
                               hoverPrimary = idx > columns.length - 4 ? '0% Uptime (Down)' : '99.8% Uptime';
@@ -831,23 +1172,29 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
                               }
                             }
                           } else if (metricMode === 'storage') {
-                            const cellDiskPct = diskPct + ((idx % 3) - 1);
-                            if (cellDiskPct >= 90) {
-                              color = '#ef4444';
-                              hoverPrimary = `${cellDiskPct}% Disk Used`;
-                              hoverSecondary = 'STORAGE FULL CRITICAL ALERT!';
-                            } else if (cellDiskPct >= 75) {
-                              color = '#f59e0b';
-                              hoverPrimary = `${cellDiskPct}% Disk Used`;
-                              hoverSecondary = 'Elevated capacity warning';
-                            } else if (cellDiskPct >= 60) {
-                              color = '#34d399';
-                              hoverPrimary = `${cellDiskPct}% Disk Used`;
-                              hoverSecondary = 'Normal operating capacity';
+                            if (!hasRealDisk) {
+                              color = '#cbd5e1';
+                              hoverPrimary = 'Unmonitored';
+                              hoverSecondary = 'No SNMP storage telemetry received';
                             } else {
-                              color = '#10b981';
-                              hoverPrimary = `${cellDiskPct}% Disk Used`;
-                              hoverSecondary = 'Optimal free space available';
+                              const cellDiskPct = Math.round(diskPct);
+                              if (cellDiskPct >= 90) {
+                                color = '#ef4444';
+                                hoverPrimary = `${cellDiskPct}% Disk Used`;
+                                hoverSecondary = 'STORAGE FULL CRITICAL ALERT!';
+                              } else if (cellDiskPct >= 75) {
+                                color = '#f59e0b';
+                                hoverPrimary = `${cellDiskPct}% Disk Used`;
+                                hoverSecondary = 'Elevated capacity warning';
+                              } else if (cellDiskPct >= 60) {
+                                color = '#34d399';
+                                hoverPrimary = `${cellDiskPct}% Disk Used`;
+                                hoverSecondary = 'Normal operating capacity';
+                              } else {
+                                color = '#10b981';
+                                hoverPrimary = `${cellDiskPct}% Disk Used`;
+                                hoverSecondary = 'Optimal free space available';
+                              }
                             }
                           } else if (metricMode === 'outages') {
                             if (!isOnline) {
@@ -896,7 +1243,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
 
                         {/* Dynamic Metric Value Column */}
                         <td style={{ padding: '4px 8px', textAlign: 'right', fontWeight: 800, fontSize: '0.74rem' }}>
-                          {metricMode === 'sla' && (
+                          {(metricMode as string) === 'sla' && (
                             <span style={{ color: devSla >= 99.9 ? '#15803d' : '#b91c1c' }}>
                               {devSla.toFixed(2)}%
                             </span>
@@ -1277,6 +1624,214 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
             pingingId={null}
             pollingId={null}
           />
+        )}
+
+        {/* Dedicated Outage Incident Modal */}
+        {selectedOutageDevice && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(15, 23, 42, 0.65)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '20px'
+          }}>
+            <div style={{
+              background: '#ffffff',
+              borderRadius: '12px',
+              maxWidth: '720px',
+              width: '100%',
+              maxHeight: '85vh',
+              display: 'flex',
+              flexDirection: 'column',
+              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+              overflow: 'hidden'
+            }}>
+              {/* Modal Header */}
+              <div style={{
+                padding: '16px 20px',
+                background: '#0f172a',
+                color: '#ffffff',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                    INCIDENT AUDIT LOG • {selectedQuarter} {selectedYear}
+                  </div>
+                  <h3 style={{ margin: '2px 0 0', fontSize: '1.05rem', fontWeight: 800 }}>
+                    {selectedOutageDevice.hostname} ({selectedOutageDevice.ip_address})
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setSelectedOutageDevice(null)}
+                  style={{
+                    background: 'rgba(255, 255, 255, 0.1)',
+                    border: 'none',
+                    color: '#ffffff',
+                    borderRadius: '6px',
+                    padding: '6px 10px',
+                    cursor: 'pointer',
+                    fontSize: '0.8rem',
+                    fontWeight: 700
+                  }}
+                >
+                  ✕ Close
+                </button>
+              </div>
+
+              {/* Device SLA Overview inside Modal */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(4, 1fr)',
+                gap: '8px',
+                padding: '12px 20px',
+                background: '#f8fafc',
+                borderBottom: '1px solid #e2e8f0'
+              }}>
+                <div>
+                  <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>CALCULATED UPTIME</div>
+                  <div style={{
+                    fontSize: '1.1rem',
+                    fontWeight: 900,
+                    color: selectedOutageDevice.uptime_percent >= 99.9 ? '#15803d' : '#b91c1c'
+                  }}>
+                    {selectedOutageDevice.uptime_percent.toFixed(2)}%
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>TOTAL OUTAGES</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0f172a' }}>
+                    {selectedOutageDevice.total_outages}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>TOTAL DOWNTIME</div>
+                  <div style={{ fontSize: '1.1rem', fontWeight: 900, color: '#0f172a' }}>
+                    {selectedOutageDevice.downtime_formatted}
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '0.65rem', color: '#64748b', fontWeight: 600 }}>SLA COMPLIANCE</div>
+                  <div style={{
+                    fontSize: '1.1rem',
+                    fontWeight: 900,
+                    color: selectedOutageDevice.is_compliant ? '#15803d' : '#b91c1c'
+                  }}>
+                    {selectedOutageDevice.is_compliant ? 'COMPLIANT' : 'BREACHED'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Incident List */}
+              <div style={{ padding: '16px 20px', overflowY: 'auto', flex: 1 }}>
+                <h4 style={{ margin: '0 0 10px', fontSize: '0.82rem', fontWeight: 700, color: '#334155' }}>
+                  Incident Breakdown ({selectedOutageDevice.outages?.length || 0} Events)
+                </h4>
+
+                {(!selectedOutageDevice.outages || selectedOutageDevice.outages.length === 0) ? (
+                  <div style={{
+                    padding: '24px',
+                    textAlign: 'center',
+                    background: '#f0fdf4',
+                    borderRadius: '8px',
+                    border: '1px solid #bbf7d0',
+                    color: '#166534',
+                    fontSize: '0.78rem'
+                  }}>
+                    ✓ Zero outage incidents recorded for this device in {selectedQuarter} {selectedYear}. Operational uptime is 100.00%.
+                  </div>
+                ) : (
+                  <div style={{ border: '1px solid #e2e8f0', borderRadius: '6px', overflow: 'hidden' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.72rem' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', textAlign: 'left' }}>
+                          <th style={{ padding: '6px 8px' }}>START TIME</th>
+                          <th style={{ padding: '6px 8px' }}>END TIME</th>
+                          <th style={{ padding: '6px 8px' }}>DURATION</th>
+                          <th style={{ padding: '6px 8px' }}>METHOD</th>
+                          <th style={{ padding: '6px 8px' }}>TRIGGER / CAUSE</th>
+                          <th style={{ padding: '6px 8px' }}>STATUS</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {selectedOutageDevice.outages.map((o, idx) => {
+                          const isOngoing = o.status === 'active' || !o.outage_end;
+                          const durFormatted = formatDurationFmt(o.duration_seconds);
+                          return (
+                            <tr key={o.id || idx} style={{ borderBottom: '1px solid #f1f5f9', background: isOngoing ? '#fef2f2' : '#ffffff' }}>
+                              <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>
+                                {new Date(o.outage_start).toLocaleString()}
+                              </td>
+                              <td style={{ padding: '6px 8px', fontFamily: 'monospace' }}>
+                                {o.outage_end ? new Date(o.outage_end).toLocaleString() : (
+                                  <span style={{ color: '#dc2626', fontWeight: 700 }}>Ongoing (Active)</span>
+                                )}
+                              </td>
+                              <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontWeight: 700 }}>
+                                {durFormatted}
+                              </td>
+                              <td style={{ padding: '6px 8px' }}>
+                                <span style={{ padding: '1px 5px', borderRadius: '4px', background: '#e0f2fe', color: '#0369a1', fontSize: '0.64rem', fontWeight: 600 }}>
+                                  {o.detection_method}
+                                </span>
+                              </td>
+                              <td style={{ padding: '6px 8px', color: '#475569' }}>
+                                {o.cause}
+                              </td>
+                              <td style={{ padding: '6px 8px' }}>
+                                <span style={{
+                                  padding: '1px 6px',
+                                  borderRadius: '10px',
+                                  fontSize: '0.62rem',
+                                  fontWeight: 700,
+                                  background: isOngoing ? '#fee2e2' : '#dcfce7',
+                                  color: isOngoing ? '#991b1b' : '#166534'
+                                }}>
+                                  {isOngoing ? 'ACTIVE OUTAGE' : 'RESOLVED'}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Modal Footer */}
+              <div style={{
+                padding: '12px 20px',
+                background: '#f8fafc',
+                borderTop: '1px solid #e2e8f0',
+                display: 'flex',
+                justifyContent: 'flex-end'
+              }}>
+                <button
+                  onClick={() => setSelectedOutageDevice(null)}
+                  style={{
+                    padding: '6px 14px',
+                    borderRadius: '6px',
+                    background: '#2563eb',
+                    color: '#ffffff',
+                    border: 'none',
+                    fontSize: '0.75rem',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 

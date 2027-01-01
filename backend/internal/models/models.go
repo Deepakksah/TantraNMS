@@ -154,3 +154,57 @@ type LoginResponse struct {
 	ExpiresIn int64  `json:"expires_in"` // seconds
 	User      User   `json:"user"`
 }
+
+type DeviceOutage struct {
+	ID              int        `json:"id"`
+	DeviceID        int        `json:"device_id"`
+	OutageStart     time.Time  `json:"outage_start"`
+	OutageEnd       *time.Time `json:"outage_end"`
+	DurationSeconds int64      `json:"duration_seconds"`
+	Cause           string     `json:"cause"`
+	DetectionMethod string     `json:"detection_method"`
+	Status          string     `json:"status"` // "active", "resolved"
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+type QuarterSlaSummary struct {
+	Quarter          string  `json:"quarter"` // "Q1", "Q2", "Q3", "Q4"
+	Label            string  `json:"label"`   // "Q1 (Jan 1 - Mar 31)"
+	StartDate        string  `json:"start_date"`
+	EndDate          string  `json:"end_date"`
+	UptimePct        float64 `json:"uptime_pct"`
+	TotalOutages     int     `json:"total_outages"`
+	TotalDowntimeSec int64   `json:"total_downtime_sec"`
+	IsCurrent        bool    `json:"is_current"`
+	Status           string  `json:"status"` // "EXCELLENT", "GOOD", "DEGRADED"
+}
+
+type DeviceQuarterSla struct {
+	DeviceID          int            `json:"device_id"`
+	Hostname          string         `json:"hostname"`
+	IPAddress         string         `json:"ip_address"`
+	DeviceType        string         `json:"device_type"`
+	Vendor            string         `json:"vendor"`
+	Hardware          string         `json:"hardware"`
+	CurrentStatus     bool           `json:"current_status"`
+	TotalOutages      int            `json:"total_outages"`
+	DowntimeSeconds   int64          `json:"downtime_seconds"`
+	DowntimeFormatted string         `json:"downtime_formatted"`
+	UptimePercent     float64        `json:"uptime_percent"`
+	SlaTarget         float64        `json:"sla_target"` // 99.90
+	IsCompliant       bool           `json:"is_compliant"`
+	Outages           []DeviceOutage `json:"outages"`
+}
+
+type QuarterlySlaResponse struct {
+	Year             int                          `json:"year"`
+	SelectedQuarter  string                       `json:"selected_quarter"`
+	QuarterLabel     string                       `json:"quarter_label"`
+	PeriodTotalSec   int64                        `json:"period_total_sec"`
+	OverallUptimePct float64                      `json:"overall_uptime_pct"`
+	TotalDevices     int                          `json:"total_devices"`
+	CompliantDevices int                          `json:"compliant_devices"`
+	BreachedDevices  int                          `json:"breached_devices"`
+	QuartersSummary  map[string]QuarterSlaSummary `json:"quarters_summary"`
+	Devices          []DeviceQuarterSla           `json:"devices"`
+}

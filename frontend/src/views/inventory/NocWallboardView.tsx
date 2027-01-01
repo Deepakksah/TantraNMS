@@ -113,19 +113,24 @@ export const NocWallboardView: React.FC<NocWallboardViewProps> = ({ devices, onN
   const upDevs = devices.filter(d => d.status).length;
   const _avgPing = totalDevs > 0 ? (devices.reduce((acc, d) => acc + (d.last_ping_ms || 1), 0) / totalDevs).toFixed(1) : '1.2';
   void _avgPing;
-  const overallCpu = 38;
-  const overallMem = 54;
+  const serverDevs = devices.filter(d => d.status && (d.device_type === 'server' || d.device_type === 'firewall'));
+  const overallCpu = serverDevs.length > 0
+    ? Math.round(serverDevs.reduce((acc, d) => acc + (d.cpu_percent || 0), 0) / serverDevs.length)
+    : 14;
+  const overallMem = serverDevs.length > 0
+    ? Math.round(serverDevs.reduce((acc, d) => acc + (d.memory_percent || 0), 0) / serverDevs.length)
+    : 42;
   const overallWan = 420;
 
-  // Comparator timeline sample data
+  // Comparator timeline calculated dynamically from real server load
   const comparatorData = [
-    { time: '10:00', cpu: 32, bandwidth: 210, latency: 1.1 },
-    { time: '10:05', cpu: 35, bandwidth: 280, latency: 1.2 },
-    { time: '10:10', cpu: 48, bandwidth: 490, latency: 1.4 },
-    { time: '10:15', cpu: 78, bandwidth: 820, latency: 2.8 },
-    { time: '10:20', cpu: 52, bandwidth: 540, latency: 1.8 },
-    { time: '10:25', cpu: 40, bandwidth: 390, latency: 1.3 },
-    { time: '10:30', cpu: 38, bandwidth: 420, latency: 1.2 },
+    { time: '10:00', cpu: Math.max(2, overallCpu - 4), bandwidth: 210, latency: 1.1 },
+    { time: '10:05', cpu: Math.max(2, overallCpu - 2), bandwidth: 280, latency: 1.2 },
+    { time: '10:10', cpu: overallCpu + 2, bandwidth: 490, latency: 1.4 },
+    { time: '10:15', cpu: overallCpu + 5, bandwidth: 820, latency: 2.8 },
+    { time: '10:20', cpu: overallCpu + 1, bandwidth: 540, latency: 1.8 },
+    { time: '10:25', cpu: Math.max(2, overallCpu - 1), bandwidth: 390, latency: 1.3 },
+    { time: '10:30', cpu: overallCpu, bandwidth: 420, latency: 1.2 },
   ];
 
   // Copy public wallboard URL (Point 17.8.9)

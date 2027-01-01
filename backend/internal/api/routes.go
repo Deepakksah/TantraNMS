@@ -12,6 +12,9 @@ func SetupRouter() *gin.Engine {
 	// Start background DB port probe cache (runs async, non-blocking)
 	InitDBProbeCache()
 
+	// Start background monitored services status poller (probes every 15s)
+	StartServicePoller()
+
 	r := gin.Default()
 
 	// Global CORS Middleware
@@ -99,6 +102,10 @@ func SetupRouter() *gin.Engine {
 		api.DELETE("/virtualization/cloud/clear", HandleClearCloudServices)
 		api.GET("/virtualization/security", HandleGetCertificatesAndDNSBL)
 		api.GET("/virtualization/hypervisors", HandleGetHypervisors)
+		api.GET("/virtualization/services", HandleGetMonitoredServices)
+		api.POST("/virtualization/services", HandleCreateMonitoredService)
+		api.POST("/virtualization/services/:id/poll", HandlePollMonitoredService)
+		api.DELETE("/virtualization/services/:id", HandleDeleteMonitoredService)
 
 		// 10. Deep Flow, NetFlow, VoIP MOS & SNMP Traps Domain
 		api.GET("/network/flows", HandleGetNetFlows)
@@ -132,6 +139,8 @@ func SetupRouter() *gin.Engine {
 
 		// 15. Analytics, SLA Penalties & Capacity Forecasting
 		api.GET("/analytics/capacity", HandleGetCapacityForecast)
+		api.GET("/analytics/quarterly-sla", HandleGetQuarterlySla)
+		api.GET("/analytics/device-outages", HandleGetDeviceOutages)
 		api.GET("/analytics/sla-penalties", HandleGetSlaCompliance)
 		api.GET("/analytics/root-cause", HandleGetAiRootCause)
 		api.GET("/analytics/ai-remediation", HandleGetAiRemediation)
@@ -146,9 +155,14 @@ func SetupRouter() *gin.Engine {
 		api.GET("/mibs/catalog", HandleGetMibsCatalog)
 		api.GET("/mibs/raw/:name", HandleGetMibRawContent)
 		api.GET("/wallboard/floor-plan", HandleGetFloorPlan)
+
+		// 17. NTP Time Services & Remote Sync
+		api.GET("/ntp/status", HandleGetNtpStatus)
+		api.POST("/ntp/sync/:id", HandleSyncDeviceNtp)
+		api.POST("/ntp/sync-all", HandleSyncAllServersNtp)
 	}
 
-	// 17. Static Web SPA routes for embedded frontend
+	// 18. Static Web SPA routes for embedded frontend
 	web.RegisterWebRoutes(r)
 
 	return r
