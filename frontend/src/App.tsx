@@ -6,6 +6,7 @@ import { LoginView } from './components/LoginView';
 import { AddDeviceModal } from './components/AddDeviceModal';
 import { NetworkDiscoveryModal } from './components/NetworkDiscoveryModal';
 import { ChangePasswordModal } from './components/ChangePasswordModal';
+import { PublicStatusView } from './components/PublicStatusView';
 import { useToast } from './context/ToastContext';
 
 // Nav-Wise Module Views
@@ -277,6 +278,11 @@ export default function App() {
   const totalDevices = devices.length;
   const upDevices = devices.filter(d => d.status).length;
   const criticalAlertsCount = 3;
+
+  // Public zero-login Status Page at /status
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/status')) {
+    return <PublicStatusView />;
+  }
 
   // If no authenticated session, render Enterprise Login Card
   if (!session) {

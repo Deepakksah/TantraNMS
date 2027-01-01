@@ -29,7 +29,7 @@ func EvaluateDeviceRules(d *models.Device, pingAlive bool, latency float64) {
 	pollHysteresisMutex.Lock()
 	defer pollHysteresisMutex.Unlock()
 
-	isGateway := d.DeviceType == "firewall" || d.DeviceType == "gateway" || d.IPAddress == "172.168.1.1" || d.Hostname == "gw-1"
+	isGateway := d.DeviceType == "firewall" || d.DeviceType == "gateway" || d.Hostname == "gw-1"
 	if isGateway {
 		gatewayDownStatus = !pingAlive
 	}
@@ -52,6 +52,7 @@ func EvaluateDeviceRules(d *models.Device, pingAlive bool, latency float64) {
 		msg := fmt.Sprintf("CRITICAL: Device %s (%s) is DOWN! Ping unreachable.", d.Hostname, d.IPAddress)
 		log.Println(msg)
 		_ = database.InsertAlert(d.ID, "critical", "DeviceDown", msg)
+		DispatchWebhookNotification("critical", "DeviceDown", d.Hostname, d.IPAddress, msg)
 
 	} else {
 		// Device responded to ping; increment hysteresis counter
@@ -73,7 +74,19 @@ func EvaluateDeviceRules(d *models.Device, pingAlive bool, latency float64) {
 		msg := fmt.Sprintf("WARNING: Device %s (%s) high latency detected: %.1f ms", d.Hostname, d.IPAddress, latency)
 		log.Println(msg)
 		_ = database.InsertAlert(d.ID, "warning", "HighLatency", msg)
+		DispatchWebhookNotification("warning", "HighLatency", d.Hostname, d.IPAddress, msg)
 	} else if pingAlive && latency <= 100.0 {
 		_ = database.ClearAlert(d.ID, "HighLatency")
+	}
+}
+
+// EvaluateRebootDetection fires a warning alert whenever a device's real OS uptime decreases
+// between consecutive SNMP polls (indicating a system reboot or power event).
+func EvaluateRebootDetection(d *models.Device, prevUptimeSec int64, newUptimeSec int64) {
+	if prevUptimeSec > 300 && newUptimeSec > 0 && newUptimeSec < prevUptimeSec {
+		msg := fmt.Sprintf("WARNING: Reboot detected on %s (%s)! Uptime dropped from %ds to %ds.", d.Hostname, d.IPAddress, prevUptimeSec, newUptimeSec)
+		log.Println("[NOC-REBOOT]", msg)
+		_ = database.InsertAlert(d.ID, "warning", "DeviceRebooted", msg)
+		DispatchWebhookNotification("warning", "DeviceRebooted", d.Hostname, d.IPAddress, msg)
 	}
 }

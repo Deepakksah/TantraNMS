@@ -154,11 +154,13 @@ See **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)**
 
 Want to help make **TantraNMS** the best open-source NMS on GitHub? Pick any item below and open a PR!
 
-- [ ] **Cross-platform Linux `systemd` service** (`backend/internal/service/service_linux.go`)
-- [ ] **Official `docker-compose.yml`** (TantraNMS + PostgreSQL 18 one-command deploy)
-- [ ] **Discord / Telegram / Slack** alert notification channels
+- [x] **Cross-platform Linux `systemd` / signal support** (`backend/internal/service/service_unix.go`)
+- [x] **Official `Dockerfile` & `docker-compose.yml`** (TantraNMS + PostgreSQL 18 one-command deploy)
+- [x] **Discord / Telegram / Slack / Generic Webhook Alerts** (`/api/v1/settings/webhooks`, `/api/v1/notifications/webhook/test`)
+- [x] **Prometheus `/metrics` exporter** for Grafana integration
+- [x] **Auto Reboot Detection Alert** (fires warning when OS uptime drops)
+- [x] **Public Status Page (`/status`)** (zero-login live status board)
 - [ ] **Vendor MIB Packs** (Cisco, MikroTik, Aruba, Ubiquiti, Juniper, Fortinet)
-- [ ] **Prometheus `/metrics` exporter** for Grafana integration
 - [ ] **Agentless WinRM / SSH** service & process checks
 - [ ] **Automated tests** (Go unit tests + frontend Playwright smoke tests)
 - [ ] **Localization / i18n** (Hindi, Spanish, German, Japanese, etc.)

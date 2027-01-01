@@ -31,6 +31,7 @@ func StartBackgroundPoller(interval time.Duration) {
 				alerts.EvaluateDeviceRules(&d, res.Alive, res.LatencyMs)
 
 				// 3. SNMP Poll if alive
+				prevUptime := d.UptimeSeconds
 				uptime := d.UptimeSeconds
 				sysDescr := d.SysDescr
 				sysName := d.SysName
@@ -41,6 +42,7 @@ func StartBackgroundPoller(interval time.Duration) {
 						uptime = d.UptimeSeconds
 						sysDescr = d.SysDescr
 						sysName = d.SysName
+						alerts.EvaluateRebootDetection(&d, prevUptime, uptime)
 					}
 					var polledPorts []models.Port
 					// Walk IF-MIB Interface Table

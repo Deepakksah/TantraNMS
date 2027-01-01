@@ -6,8 +6,8 @@ import (
 	"log"
 	"math"
 	"strings"
-	"time"
 	"tantranms/internal/models"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -1085,59 +1085,36 @@ func ClearAllDevices() error {
 	return err
 }
 
-// SeedDefaultUsers seeds default SuperAdmin and Operator accounts
+// SeedDefaultUsers seeds default SuperAdmin and Operator accounts (generic open-source defaults)
 func SeedDefaultUsers() error {
 	log.Println("Verifying standard authentication accounts in PostgreSQL...")
 
-	// 1. Standard SuperAdmin: admin / admin123 (and allows 'admin')
+	// 1. Standard SuperAdmin: admin / admin123 (change immediately after first login)
 	if existingAdmin, _ := GetUserByUsernameOrEmail("admin"); existingAdmin == nil {
 		adminPassHash, err := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
 		if err == nil {
 			adminAcc := models.User{
 				Username:     "admin",
-				Email:        "dpkshah99@gmail.com",
+				Email:        "admin@tantranms.local",
 				FullName:     "System Administrator",
-				Phone:        "+91 9430268457",
+				Phone:        "+1-555-0100",
 				Department:   "NOC Global Administration",
 				PasswordHash: string(adminPassHash),
 				Role:         "superadmin",
 			}
 			if err := CreateUser(&adminAcc); err == nil {
-				log.Printf("Seeded default SuperAdmin account: %s / admin123", adminAcc.Username)
+				log.Printf("Seeded default SuperAdmin account: %s (change default password after first login)", adminAcc.Username)
 			}
 		}
-	} else {
-		_ = UpdateUserProfile(existingAdmin.ID, "dpkshah99@gmail.com", "+91 9430268457", "System Administrator", "NOC Global Administration", "superadmin")
 	}
 
-	// 2. Named SuperAdmin: deepak.sah / admin123 (configured with user's mobile & email)
-	if existingDeepak, _ := GetUserByUsernameOrEmail("deepak.sah"); existingDeepak == nil {
-		deepakHash, err := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
-		if err == nil {
-			deepakAcc := models.User{
-				Username:     "deepak.sah",
-				Email:        "dpkshah99@gmail.com",
-				FullName:     "Deepak Sah",
-				Phone:        "+91 9430268457",
-				Department:   "NOC Operations & Architecture",
-				PasswordHash: string(deepakHash),
-				Role:         "superadmin",
-			}
-			if err := CreateUser(&deepakAcc); err == nil {
-				log.Printf("Seeded SuperAdmin account: %s / admin123", deepakAcc.Username)
-			}
-		}
-	} else {
-		_ = UpdateUserProfile(existingDeepak.ID, "dpkshah99@gmail.com", "+91 9430268457", "Deepak Sah", "NOC Operations & Architecture", "superadmin")
-	}
-
-	// 3. Ensure Alert Recipient for Deepak Sah exists
+	// 2. Ensure at least one default Alert Recipient exists
 	var recipientCount int
-	_ = Pool.QueryRow(context.Background(), "SELECT COUNT(*) FROM alert_recipients WHERE email = 'dpkshah99@gmail.com'").Scan(&recipientCount)
+	_ = Pool.QueryRow(context.Background(), "SELECT COUNT(*) FROM alert_recipients").Scan(&recipientCount)
 	if recipientCount == 0 {
 		_, _ = Pool.Exec(context.Background(), `
 			INSERT INTO alert_recipients (name, email, phone, department, role, on_call_status, created_at)
-			VALUES ('Deepak Sah', 'dpkshah99@gmail.com', '+91 9430268457', 'NOC Operations & Architecture', 'Primary Incident Commander', 'active', CURRENT_TIMESTAMP)
+			VALUES ('NOC On-Call', 'oncall@tantranms.local', '+1-555-0100', 'NOC Operations', 'Primary On-Call Engineer', 'active', CURRENT_TIMESTAMP)
 		`)
 	}
 
@@ -1149,13 +1126,13 @@ func SeedDefaultUsers() error {
 				Username:     "operator",
 				Email:        "operator@tantranms.local",
 				FullName:     "Enterprise Operator",
-				Phone:        "+91 9876543211",
+				Phone:        "+1-555-0101",
 				Department:   "Infrastructure Monitoring",
 				PasswordHash: string(opHash),
 				Role:         "operator",
 			}
 			if err := CreateUser(&opAcc); err == nil {
-				log.Printf("Seeded Operator account: %s / operator123", opAcc.Username)
+				log.Printf("Seeded Operator account: %s (change default password after first login)", opAcc.Username)
 			}
 		}
 	}

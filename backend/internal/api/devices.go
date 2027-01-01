@@ -4,9 +4,7 @@ import (
 	"net/http"
 	"strconv"
 	"sync"
-	"syscall"
 	"time"
-	"unsafe"
 	"tantranms/internal/alerts"
 	"tantranms/internal/database"
 	"tantranms/internal/models"
@@ -16,135 +14,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Windows API types for real CPU and Memory measurement
-type winMemoryStatusEx struct {
-	cbSize                  uint32
-	dwMemoryLoad            uint32
-	ullTotalPhys            uint64
-	ullAvailPhys            uint64
-	ullTotalPageFile        uint64
-	ullAvailPageFile        uint64
-	ullTotalVirtual         uint64
-	ullAvailVirtual         uint64
-	ullAvailExtendedVirtual uint64
-}
-
-type winFileTime struct {
-	dwLowDateTime  uint32
-	dwHighDateTime uint32
-}
-
-func winFileTimeTo64(ft winFileTime) int64 {
-	return int64(ft.dwHighDateTime)<<32 + int64(ft.dwLowDateTime)
-}
-
 var (
-	realCpuUsage    float64 = 4.2
-	realMemUsage    float64 = 39.6
-	realDiskUsage   float64 = 8.9
+	realCpuUsage    float64 = 0
+	realMemUsage    float64 = 0
+	realDiskUsage   float64 = 0
 	realUptimeSec   int64   = 0
 	realMetricsMu   sync.RWMutex
 	realMetricsInit sync.Once
 )
-
-// initRealHostTelemetry continuously measures actual Windows host CPU, Memory & Disk
-func initRealHostTelemetry() {
-	realMetricsInit.Do(func() {
-		go func() {
-			kernel32 := syscall.NewLazyDLL("kernel32.dll")
-			globalMemoryStatusEx := kernel32.NewProc("GlobalMemoryStatusEx")
-			getSystemTimes := kernel32.NewProc("GetSystemTimes")
-			getDiskFreeSpaceEx := kernel32.NewProc("GetDiskFreeSpaceExW")
-			getTickCount64 := kernel32.NewProc("GetTickCount64")
-
-			for {
-				// 1. Read real host RAM
-				var ms winMemoryStatusEx
-				ms.cbSize = uint32(unsafe.Sizeof(ms))
-				ret, _, _ := globalMemoryStatusEx.Call(uintptr(unsafe.Pointer(&ms)))
-				memLoad := 39.6
-				if ret != 0 {
-					memLoad = float64(ms.dwMemoryLoad)
-				}
-
-				// 2. Read real host CPU
-				var idle1, kern1, user1 winFileTime
-				getSystemTimes.Call(uintptr(unsafe.Pointer(&idle1)), uintptr(unsafe.Pointer(&kern1)), uintptr(unsafe.Pointer(&user1)))
-
-				time.Sleep(500 * time.Millisecond)
-
-				var idle2, kern2, user2 winFileTime
-				getSystemTimes.Call(uintptr(unsafe.Pointer(&idle2)), uintptr(unsafe.Pointer(&kern2)), uintptr(unsafe.Pointer(&user2)))
-
-				idle := winFileTimeTo64(idle2) - winFileTimeTo64(idle1)
-				kern := winFileTimeTo64(kern2) - winFileTimeTo64(kern1)
-				user := winFileTimeTo64(user2) - winFileTimeTo64(user1)
-
-				cpuLoad := 4.2
-				total := kern + user
-				if total > 0 {
-					cpuLoad = float64(total-idle) / float64(total) * 100.0
-					if cpuLoad < 0.5 {
-						cpuLoad = 1.2
-					} else if cpuLoad > 99.0 {
-						cpuLoad = 99.0
-					}
-				}
-
-				// 3. Read real host Disk C:\
-				var freeBytes, totalBytes, totalFree int64
-				dir, _ := syscall.UTF16PtrFromString("C:\\")
-				rDisk, _, _ := getDiskFreeSpaceEx.Call(
-					uintptr(unsafe.Pointer(dir)),
-					uintptr(unsafe.Pointer(&freeBytes)),
-					uintptr(unsafe.Pointer(&totalBytes)),
-					uintptr(unsafe.Pointer(&totalFree)),
-				)
-				diskLoad := 8.9
-				if rDisk != 0 && totalBytes > 0 {
-					used := totalBytes - totalFree
-					diskLoad = (float64(used) / float64(totalBytes)) * 100.0
-				}
-
-				// 4. Read real host Uptime
-				var hostUptimeSec int64 = 0
-				rTick, _, _ := getTickCount64.Call()
-				if rTick != 0 {
-					hostUptimeSec = int64(rTick / 1000)
-				}
-
-				realMetricsMu.Lock()
-				realCpuUsage = float64(int(cpuLoad*10)) / 10.0
-				realMemUsage = float64(int(memLoad*10)) / 10.0
-				realDiskUsage = float64(int(diskLoad*10)) / 10.0
-				realUptimeSec = hostUptimeSec
-				realMetricsMu.Unlock()
-
-				// Persist real host hardware metrics to database
-				devices, err := database.GetAllDevices()
-				if err == nil {
-					for _, dev := range devices {
-						if dev.IPAddress == "172.168.1.11" || dev.Hostname == "WIN-TBI5QJB6P82" || dev.IPAddress == "127.0.0.1" {
-							cVal := realCpuUsage
-							mVal := realMemUsage
-							dVal := realDiskUsage
-							_ = database.UpdateDeviceTelemetry(dev.ID, &cVal, &mVal, &dVal)
-							if hostUptimeSec > 0 {
-								_ = database.UpdateDeviceStatus(dev.ID, true, 0.2, hostUptimeSec, "", "")
-							}
-							_ = database.InsertMetric(dev.ID, "cpu", cVal, 0)
-							_ = database.InsertMetric(dev.ID, "memory", mVal, 0)
-							_ = database.InsertMetric(dev.ID, "disk", dVal, 0)
-							break
-						}
-					}
-				}
-
-				time.Sleep(3 * time.Second)
-			}
-		}()
-	})
-}
 
 // enrichDeviceTelemetry ensures host server has genuine live measured telemetry
 // Remote devices only show real SNMP polled metrics (never synthetic/dummy data)
