@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>V-NMS Enterprise Network Data & Polling Troubleshooting Guide</title>
+  <title>TantraNMS Enterprise Network Data & Polling Troubleshooting Guide</title>
   <style>
     @page {
       size: A4;
@@ -220,7 +220,7 @@
   <!-- Header Banner -->
   <div class="header-banner">
     <div>
-      <div class="brand-title">VERACITY NETWORK MANAGEMENT SYSTEM (V-NMS)</div>
+      <div class="brand-title">VERACITY NETWORK MANAGEMENT SYSTEM (TantraNMS)</div>
       <div class="brand-subtitle">Comprehensive 20-Condition Diagnostic Guide: Missing Telemetry & Polling Failures</div>
     </div>
     <div class="meta-badge">
@@ -230,7 +230,7 @@
     </div>
   </div>
 
-  <p>When the V-NMS dashboard reports a device as <strong>Offline</strong>, <strong>Missing Ports</strong>, <strong>Blank Storage/Disk IO</strong>, or <strong>Zero Telemetry</strong>, the underlying cause exists across one of the eight infrastructure layers below. This SOP covers all 20 verified real-world conditions, technical root causes, and terminal CLI resolutions.</p>
+  <p>When the TantraNMS dashboard reports a device as <strong>Offline</strong>, <strong>Missing Ports</strong>, <strong>Blank Storage/Disk IO</strong>, or <strong>Zero Telemetry</strong>, the underlying cause exists across one of the eight infrastructure layers below. This SOP covers all 20 verified real-world conditions, technical root causes, and terminal CLI resolutions.</p>
 
   <!-- Flowchart SVG -->
   <h2>1. Rapid 30-Second Diagnostic Decision Flowchart</h2>
@@ -331,7 +331,7 @@ show ip route</pre>
 
   <h3>Condition 2.2: Subnet Mask Mismatch</h3>
   <ul>
-    <li><strong>Symptom:</strong> Target receives traffic from some hosts but cannot reply to V-NMS monitoring server.</li>
+    <li><strong>Symptom:</strong> Target receives traffic from some hosts but cannot reply to TantraNMS monitoring server.</li>
     <li><strong>Resolution:</strong> Correct subnet mask on target host network adapter to match subnet (e.g. <code>255.255.255.0</code>).</li>
   </ul>
 
@@ -368,7 +368,7 @@ sudo firewall-cmd --reload</pre>
   <ul>
     <li><strong>Symptom:</strong> Scan discovers first 10-15 devices, then all subsequent targets stop responding for 5 minutes.</li>
     <li><strong>Root Cause:</strong> Next-Gen Firewall (Check Point / Palo Alto) IPS detects 40 concurrent port scan threads and drops scanner IP.</li>
-    <li><strong>Resolution:</strong> Add V-NMS Server IP (<code>172.168.1.14</code> and <code>172.168.1.11</code>) to the Firewall IPS Whitelist / Exception Table.</li>
+    <li><strong>Resolution:</strong> Add TantraNMS Server IP (<code>172.168.1.14</code> and <code>172.168.1.11</code>) to the Firewall IPS Whitelist / Exception Table.</li>
   </ul>
 
   <!-- Category 4 -->
@@ -402,7 +402,7 @@ exit</pre>
 
   <h3>Condition 4.3: SNMP "Allowed Management Hosts" ACL Restriction</h3>
   <ul>
-    <li><strong>Resolution:</strong> Whitelist V-NMS Server IPs (<code>172.168.1.14</code> and <code>172.168.1.11</code>) in target SNMP Service properties or <code>/etc/snmp/snmpd.conf</code>:
+    <li><strong>Resolution:</strong> Whitelist TantraNMS Server IPs (<code>172.168.1.14</code> and <code>172.168.1.11</code>) in target SNMP Service properties or <code>/etc/snmp/snmpd.conf</code>:
       <pre>rocommunity public 172.168.1.14
 rocommunity public 172.168.1.11</pre>
     </li>
@@ -453,7 +453,7 @@ netsh advfirewall firewall set rule group="Remote Administration" new enable=yes
   </ul>
 
   <!-- Category 6 & 7 -->
-  <h2>7. Category 6 & 7: Time, Cryptography, & V-NMS Pipeline Health</h2>
+  <h2>7. Category 6 & 7: Time, Cryptography, & TantraNMS Pipeline Health</h2>
 
   <h3>Condition 6.1: NTP Clock Skew / Time Drift Exceeding 300 Seconds</h3>
   <ul>
@@ -555,7 +555,7 @@ sudo chronyc makestep</pre>
         <td><strong>Scan Drops Mid-way</strong></td>
         <td>Perimeter Firewall IPS rate-limiting</td>
         <td>L4</td>
-        <td><code>Whitelist V-NMS IP in Firewall Policy</code></td>
+        <td><code>Whitelist TantraNMS IP in Firewall Policy</code></td>
       </tr>
       <tr>
         <td><strong>9</strong></td>
@@ -682,12 +682,12 @@ sudo chronyc makestep</pre>
       <tr>
         <td><strong>3. Community String</strong></td>
         <td><code>public</code> (READ ONLY = 4)</td>
-        <td>Standard query authentication key required by V-NMS autonomous poller.</td>
+        <td>Standard query authentication key required by TantraNMS autonomous poller.</td>
       </tr>
       <tr>
         <td><strong>4. Permitted Monitoring Host</strong></td>
         <td>Whitelist <code>172.168.1.11</code></td>
-        <td>Target host security filter to allow queries from the V-NMS server.</td>
+        <td>Target host security filter to allow queries from the TantraNMS server.</td>
       </tr>
       <tr>
         <td><strong>5. Standard OID Support</strong></td>
@@ -702,7 +702,7 @@ sudo chronyc makestep</pre>
 
   <h3>A. Root Cause Identified</h3>
   <ul>
-    <li><strong>Host 11 (V-NMS Server):</strong> Monitored locally via direct Windows Kernel APIs (<code>GetSystemTimes</code>, <code>GlobalMemoryStatusEx</code>, <code>GetDiskFreeSpaceExW</code>).</li>
+    <li><strong>Host 11 (TantraNMS Server):</strong> Monitored locally via direct Windows Kernel APIs (<code>GetSystemTimes</code>, <code>GlobalMemoryStatusEx</code>, <code>GetDiskFreeSpaceExW</code>).</li>
     <li><strong>Remote Servers (.12 to .22):</strong> Modern OS defaults disable SNMP service for hardening; UDP port 161 was closed and unmonitored.</li>
   </ul>
 
@@ -761,7 +761,7 @@ sudo chronyc makestep</pre>
   </div>
 
   <div class="footer">
-    <span>Veracity Network Management System (V-NMS) &bull; Enterprise Troubleshooting Standard SOP-NMS-004-EN</span>
+    <span>TantraNMS &bull; Enterprise Troubleshooting Standard SOP-NMS-004-EN</span>
     <span>Confidential &bull; Generated for Network Operations Center</span>
   </div>
 

@@ -1,4 +1,4 @@
-# Tantra NMS — Enterprise Network Management System
+# TantraNMS — Enterprise Network Management System
 
 [![Go](https://img.shields.io/badge/Go-1.24+-00ADD8?style=flat&logo=go)](https://golang.org)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat&logo=react)](https://react.dev)
@@ -6,7 +6,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?style=flat&logo=postgresql)](https://www.postgresql.org)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**Tantra NMS** is an enterprise-grade Network Management & Autonomous Telemetry System designed for Network Operations Centers (NOC), Datacenters, ISPs, and modern enterprise infrastructures. It features an ultra-fast **Go** core engine, native **PostgreSQL 18** time-series partitioning, an embedded **React/TypeScript** executive dashboard, and a full suite of **100 Enterprise NOC Features**.
+**TantraNMS** is an enterprise-grade Network Management & Autonomous Telemetry System designed for Network Operations Centers (NOC), Datacenters, ISPs, and modern enterprise infrastructures. It features an ultra-fast **Go** core engine, native **PostgreSQL 18** time-series partitioning, an embedded **React/TypeScript** executive dashboard, and a full suite of **100 Enterprise NOC Features**.
 
 ---
 
@@ -139,7 +139,7 @@ frontend/src/
 ## 📡 Device Monitoring Prerequisites & Real Telemetry Standards
 
 > [!IMPORTANT]
-> **Zero Dummy Data Standard**: Tantra NMS guarantees 100% genuine hardware telemetry measurements. All synthetic, hardcoded, or random fallback metrics have been eliminated. If a remote server does not have SNMP enabled or is unmonitored, it will truthfully display `--` until configured.
+> **Zero Dummy Data Standard**: TantraNMS guarantees 100% genuine hardware telemetry measurements. All synthetic, hardcoded, or random fallback metrics have been eliminated. If a remote server does not have SNMP enabled or is unmonitored, it will truthfully display `--` until configured.
 
 For comprehensive step-by-step setup commands across Windows, Linux, and Network Switches, see:
 👉 **[DEVICE_MONITORING_PREREQUISITES.md](DEVICE_MONITORING_PREREQUISITES.md)**
@@ -149,7 +149,7 @@ For comprehensive step-by-step setup commands across Windows, Linux, and Network
 - **Remote Windows Servers (`.12`, `.13`, `.14`, `.15`, `.16`, `.22`)**: 
   - Install Windows Feature `SNMP-Service` (`Install-WindowsFeature SNMP-Service -IncludeManagementTools`)
   - Community String: `public` (READ ONLY) in Registry `HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities`
-  - Allow Tantra NMS Host IP `172.168.1.11` in `PermittedManagers`
+  - Allow TantraNMS Host IP `172.168.1.11` in `PermittedManagers`
   - Allow Inbound UDP Port `161` in Windows Firewall
   - Set SNMP Service to Automatic & Running
 - **Remote Linux Nodes (`.17`, `.18`, `.19`, `.20`, `.21`)**:
@@ -158,7 +158,7 @@ For comprehensive step-by-step setup commands across Windows, Linux, and Network
   - Allow Inbound UDP Port `161` in Firewall
   - Enable and restart service: `systemctl enable snmpd && systemctl restart snmpd`
 - **Network Switches / Firewalls**:
-  - Enable SNMP v2c agent with community string `public` (Read-Only) and permit Tantra NMS server IP `172.168.1.11`.
+  - Enable SNMP v2c agent with community string `public` (Read-Only) and permit TantraNMS server IP `172.168.1.11`.
 
 ---
 
@@ -208,7 +208,7 @@ go build -o vnms-server.exe ./cmd/server
 
 # 4. Deploy to Windows Service (VNMSService)
 Stop-Service VNMSService
-Copy-Item vnms-server.exe 'C:\Program Files\Tantra NMS\vnms-server.exe' -Force
+Copy-Item vnms-server.exe 'C:\Program Files\TantraNMS\vnms-server.exe' -Force
 Start-Service VNMSService
 ```
 
@@ -219,8 +219,8 @@ Start-Service VNMSService
 - **Zero Stray Files:** All source code is organized strictly in domain packages (`backend/internal/api/` and `frontend/src/views/`); no temporary or test artifacts in root.
 - **Git Working Tree:** 100% clean repository tracked on `main` branch.
 - **100/100 Enterprise Features In-Place:** All 10 domain suites have dedicated backend controllers and dedicated frontend views.
-- **Tantra NMS Windows Service:** `VNMSService` actively running from `C:\Program Files\Tantra NMS\vnms-server.exe` on port `8081` with live PostgreSQL 18 connection.
-- **Clean Identity:** 100% native **Tantra NMS Enterprise NOC** branding across all routes, UI views, and metadata.
+- **TantraNMS Windows Service:** `VNMSService` actively running from `C:\Program Files\TantraNMS\vnms-server.exe` on port `8081` with live PostgreSQL 18 connection.
+- **Clean Identity:** 100% native **TantraNMS Enterprise NOC** branding across all routes, UI views, and metadata.
 
 ---
 

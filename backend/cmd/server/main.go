@@ -76,7 +76,7 @@ func startEngine() {
 	}
 
 	log.Println("==================================================")
-	log.Println("  Veracity Network Management System (V-NMS)")
+	log.Println("  TantraNMS")
 	log.Printf("  Running on Port: %s\n", port)
 	log.Println("==================================================")
 
@@ -96,14 +96,14 @@ func startEngine() {
 	// Setup REST API + Embedded Web SPA Interface
 	router := api.SetupRouter()
 
-	// Dual-listener architecture: Bind primary port (default 8081) AND Port 80 for direct LAN access (http://v-nms.com)
+	// Dual-listener architecture: Bind primary port (default 8081) AND Port 80 for direct LAN access (http://tantranms.com)
 	if port != "80" {
 		httpServer80 = &http.Server{
 			Addr:    ":80",
 			Handler: router,
 		}
 		go func() {
-			log.Printf("🌐 V-NMS HTTP (Port 80) Gateway active for http://v-nms.com and LAN access")
+			log.Printf("🌐 TantraNMS HTTP (Port 80) Gateway active for http://tantranms.com and LAN access")
 			if err := httpServer80.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 				log.Printf("[Notice] Port 80 listener stopped or unavailable: %v", err)
 			}
@@ -115,7 +115,7 @@ func startEngine() {
 		Handler: router,
 	}
 
-	log.Printf("🚀 V-NMS Enterprise NOC Engine running on http://127.0.0.1:%s (and Port 80 for http://v-nms.com)", port)
+	log.Printf("🚀 TantraNMS Enterprise NOC Engine running on http://127.0.0.1:%s (and Port 80 for http://tantranms.com)", port)
 	if err := httpServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Printf("Server error: %v", err)
 	}

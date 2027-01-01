@@ -1,4 +1,4 @@
-# 🚀 V-NMS Enterprise Engineering Worklist & Live Roadmap
+# 🚀 TantraNMS Enterprise Engineering Worklist & Live Roadmap
 
 Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 
@@ -112,9 +112,9 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
   - Integrated into `frontend/public/favicon.ico`, `frontend/public/Logo.ico`, `frontend/public/Veracity_logo.png`.
 - [x] ✅ **6.2 Browser Tab Favicon & Title (`index.html`):**
   - Configured `<link rel="icon" type="image/x-icon" href="/favicon.ico" />` and `<link rel="shortcut icon" href="/favicon.ico" />`.
-  - Configured tab title to `V-NMS • Enterprise Network Management System`.
+  - Configured tab title to `TantraNMS • Enterprise Network Management System`.
 - [x] ✅ **6.3 Main Header Navbar Branding (`Navbar.tsx`):**
-  - High-resolution `Veracity_logo.png` embedded in the sticky top Navbar alongside `V-NMS ENTERPRISE NOC`.
+  - High-resolution `Veracity_logo.png` embedded in the sticky top Navbar alongside `TantraNMS ENTERPRISE NOC`.
 - [x] ✅ **6.4 Enterprise Authentication Portal (`LoginView.tsx`):**
   - Official Veracity brand identity rendered atop the login card.
 
@@ -141,7 +141,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 ### 8. Top Header Navigation Dark NOC Mode (`Navbar.tsx`)
 - [x] ✅ **8.1 Motadata-Aligned Dark Theme Header:**
   - Header background styled to deep command center dark `#0b1120` / `#0f172a` with `#1e293b` border and soft shadow.
-  - High-contrast typography: `V-NMS` in crisp `#f8fafc` with glowing `ENTERPRISE NOC` cyan badge.
+  - High-contrast typography: `TantraNMS` in crisp `#f8fafc` with glowing `ENTERPRISE NOC` cyan badge.
   - Veracity HealthGo official logo housed in a crisp white rounded badge for sharp visibility.
   - Global Search bar themed in `#1e293b` with `#334155` border and `#f8fafc` input text.
   - Action buttons (Refresh, Scan Subnet, Tree View, Reports & SLA) updated with sleek dark glass styling.
@@ -362,7 +362,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 
 ---
 
-### 17. Enterprise NOC 100-Feature Roadmap (V-NMS Evolution)
+### 17. Enterprise NOC 100-Feature Roadmap (TantraNMS Evolution)
 
 #### 17.1 Core Architecture & Probe Infrastructure (Points 1–10)
 - [x] ✅ **17.1.1 Distributed Remote Probe Agent (`vnms-probe`):** Lightweight Go binary polling remote branches/VPCs via outbound TLS (port 23560).
@@ -374,7 +374,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 - [x] ✅ **17.1.7 Multi-Channel Sensor Architecture:** Multiple independent metric channels per sensor with individual warning/critical limits.
 - [x] ✅ **17.1.8 OID Lookup Translation Engine (`lookups/*.ovl`):** Map raw vendor integer codes into semantic states (e.g. APC UPS battery normal vs degraded).
 - [x] ✅ **17.1.9 Planned Maintenance Windows:** Schedule recurring maintenance periods (e.g., Sundays 02:00-04:00) that silence alerts and protect SLA stats.
-- [x] ✅ **17.1.10 Active-Passive Failover Clustering:** Dual V-NMS core server replication with automatic VIP failover.
+- [x] ✅ **17.1.10 Active-Passive Failover Clustering:** Dual TantraNMS core server replication with automatic VIP failover.
 
 #### 17.2 Network Infrastructure & Deep Flow Telemetry (Points 11–20)
 - [x] ✅ **17.2.1 NetFlow, IPFIX & sFlow UDP Collector:** Capture and parse flow packets on UDP port 2055/6343 into structured DB records.
@@ -434,7 +434,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 - [x] ✅ **17.6.7 Medical Imaging DICOM PACS Telemetry:** Send `C-ECHO` and `C-FIND` verification queries to hospital PACS servers.
 - [x] ✅ **17.6.8 Healthcare HL7 Message Engine Verifier:** Validate ADT/ORM message flow over MLLP sockets for hospital integration engines.
 - [x] ✅ **17.6.9 Delayed UP State Flapping Suppression:** Require 3 consecutive successful poll cycles before clearing DOWN state to stop alert flapping.
-- [x] ✅ **17.6.10 External Pingdom / UptimeRobot Aggregator:** Pull public external monitoring status into V-NMS alongside internal LAN telemetry.
+- [x] ✅ **17.6.10 External Pingdom / UptimeRobot Aggregator:** Pull public external monitoring status into TantraNMS alongside internal LAN telemetry.
 
 #### 17.7 Advanced Alerting, Escalations & NOC Audio Alarms (Points 61–70)
 - [x] ✅ **17.7.1 Multi-Stage Timed Escalation Triggers:** Timed progression (0 min audio -> 5 min engineer email -> 15 min manager SMS -> 60 min page).
@@ -479,14 +479,14 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 - [x] ✅ **17.10.4 Granular Object-Level Access Control Matrix:** Define Read, Write, Admin, and Acknowledge permissions per device group.
 - [x] ✅ **17.10.5 Built-in Incident Helpdesk & Ticketing System:** Link alarms to assignable support tickets with full lifecycle history.
 - [x] ✅ **17.10.6 Multi-Channel Script Sensor Runner:** Execute PowerShell, Python, or Bash scripts returning JSON/XML channels.
-- [x] ✅ **17.10.7 Full OpenAPI / Swagger REST API Documentation:** Interactive Swagger UI for all V-NMS endpoints.
+- [x] ✅ **17.10.7 Full OpenAPI / Swagger REST API Documentation:** Interactive Swagger UI for all TantraNMS endpoints.
 - [x] ✅ **17.10.8 CIDR IP Whitelisting & API Rate Limiting:** Restrict management API access to authorized administrative IP ranges.
 - [x] ✅ **17.10.9 Automated Subnet Discovery Templates:** Probe system OIDs during discovery and auto-attach appropriate vendor sensor profiles.
 - [x] ✅ **17.10.10 In-Browser MIB Compiler & OID Tree Browser:** Upload vendor `.mib` files, navigate OID trees, and instantiate sensors with one click.
 
 ---
 
-### 18. V-NMS Enterprise Hardware Telemetry, Templates & Multi-Vendor Engine Expansion
+### 18. TantraNMS Enterprise Hardware Telemetry, Templates & Multi-Vendor Engine Expansion
 
 - [x] ✅ **18.1 Enterprise NVIDIA GPU Cluster Telemetry (`nvidia-smi` Parser):**
   - **Backend:** `/api/v1/hardware/gpu-cluster` Go handler providing multi-GPU metrics: GPU utilization %, VRAM used/total/%, core temperature (°C), fan speed %, power draw in Watts vs TDP limit, graphics/memory clock MHz, compute mode, and PCIe bus ID.
@@ -508,9 +508,9 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
   - **Backend:** `/api/v1/discovery/device-templates` Go controller serving indexed device templates across 182 global hardware vendors (Cisco, Dell, HP, Juniper, Fortinet, Palo Alto, Lenovo, etc.), providing SysOID prefix matching and pre-configured monitor profiles.
   - **Frontend UI:** Interactive "Device Template Catalog" modal & search bar in `AddDeviceModal.tsx` and `NetworkDiscoveryModal.tsx` with vendor logo badges, category filters, and 1-click template application.
 
-- [x] ✅ **18.6 V-NMS Cortex AI Incident Summarizer & Auto-Remediation Script Generator:**
+- [x] ✅ **18.6 TantraNMS Cortex AI Incident Summarizer & Auto-Remediation Script Generator:**
   - **Backend:** `/api/v1/enterprise/ai-remediation` Go handler providing natural language incident explanation, root-cause diagnosis, and dynamically generated PowerShell / Bash self-healing scripts.
-  - **Frontend UI:** Prominent "✨ V-NMS Cortex AI Incident Explanation & Auto-Remediation" drawer in `AlertsView.tsx` with syntax-highlighted PowerShell/Bash code blocks, 1-click Copy, and 1-click "Execute Remediation".
+  - **Frontend UI:** Prominent "✨ TantraNMS Cortex AI Incident Explanation & Auto-Remediation" drawer in `AlertsView.tsx` with syntax-highlighted PowerShell/Bash code blocks, 1-click Copy, and 1-click "Execute Remediation".
 
 - [x] ✅ **18.7 3D Datacenter Floor Plan & 42U Server Rack Studio:**
   - **Backend:** `/api/v1/wallboard/floor-plan` Go controller delivering Datacenter spatial layout, rack cabinet power consumption (kW), thermal heat load, and rack unit (1U-42U) allocation.

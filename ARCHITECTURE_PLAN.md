@@ -1,14 +1,14 @@
-﻿# V-Nms Architecture & Migration Master Plan
-**From Legacy LibreNMS (PHP / Laravel / MySQL) to Modern V-Nms (Go + React + PostgreSQL)**
+﻿# TantraNMS Architecture & Migration Master Plan
+**From Legacy LibreNMS (PHP / Laravel / MySQL) to Modern TantraNMS (Go + React + PostgreSQL)**
 
 ---
 
 ## 1. Executive Summary & Vision
 
-**V-Nms** is a next-generation, high-performance Network Management System written in **Go (Golang)** for blazing-fast concurrent SNMP polling/discovery, **React (TypeScript + Vite)** for a reactive and aesthetic user dashboard, and **PostgreSQL (with TimescaleDB / partitioned tables)** for robust relational data and ultra-fast metric time-series queries.
+**TantraNMS** is a next-generation, high-performance Network Management System written in **Go (Golang)** for blazing-fast concurrent SNMP polling/discovery, **React (TypeScript + Vite)** for a reactive and aesthetic user dashboard, and **PostgreSQL (with TimescaleDB / partitioned tables)** for robust relational data and ultra-fast metric time-series queries.
 
 ### Tech Stack Comparison
-| Layer | Old LibreNMS | New V-Nms | Benefit in V-Nms |
+| Layer | Old LibreNMS | New TantraNMS | Benefit in TantraNMS |
 | :--- | :--- | :--- | :--- |
 | **Backend / Core** | PHP 8.x + Laravel | **Go (Golang 1.22+)** | Sub-millisecond execution, goroutines for concurrent SNMP polling thousands of devices, minimal CPU/memory footprint |
 | **API** | Laravel REST API (LegacyApiController) | **Go REST API (Gin or Chi) + WebSockets** | Real-time device status alerts, instant metric updates, type-safe models |
@@ -23,7 +23,7 @@
 We will execute this project systematically in **6 sequential milestones**:
 
 ### **Milestone 1: Foundation & Database Layer (Go + PostgreSQL)**
-- [ ] Initialize Go backend module and folder structure in V-Nms/backend.
+- [ ] Initialize Go backend module and folder structure in TantraNMS/backend.
 - [ ] Design and generate PostgreSQL schema & migrations (devices, ports, sensors, lerts, users, device_metrics).
 - [ ] Implement database connection & repository layer in Go.
 - [ ] Setup docker-compose.yml for PostgreSQL.
@@ -42,7 +42,7 @@ We will execute this project systematically in **6 sequential milestones**:
 - [ ] Implement WebSocket server to stream real-time device status changes to UI.
 
 ### **Milestone 4: Modern React Frontend (Vite + TypeScript)**
-- [ ] Initialize React + Vite + TypeScript frontend in V-Nms/frontend.
+- [ ] Initialize React + Vite + TypeScript frontend in TantraNMS/frontend.
 - [ ] Build unified layout: Sidebar navigation, dark/light theme, breadcrumbs, search.
 - [ ] Build **Live Dashboard**: Total devices, UP/DOWN counters, top traffic interfaces, alert badges.
 - [ ] Build **Device Inventory Page**: Filter by OS, vendor, IP, status with detailed view.
@@ -54,6 +54,6 @@ We will execute this project systematically in **6 sequential milestones**:
 - [ ] Syslog collector & SNMP Trap receiver in Go.
 
 ### **Milestone 6: Testing, Migration Tool & Deployment**
-- [ ] Create migration script to import existing devices from old LibreNMS MySQL to V-Nms PostgreSQL.
+- [ ] Create migration script to import existing devices from old LibreNMS MySQL to TantraNMS PostgreSQL.
 - [ ] End-to-end integration tests & SNMP simulator tests.
 - [ ] Production build scripts and Docker containerization.

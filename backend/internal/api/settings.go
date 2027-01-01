@@ -8,11 +8,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// HandleHealthCheck returns core V-NMS system and database connectivity status
+// HandleHealthCheck returns core TantraNMS system and database connectivity status
 func HandleHealthCheck(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{
 		"status":   "ok",
-		"system":   "V-NMS Enterprise Core Engine",
+		"system":   "TantraNMS Enterprise Core Engine",
 		"os":       "Windows Native",
 		"database": "PostgreSQL 18 (Connected)",
 		"version":  "1.0.0",

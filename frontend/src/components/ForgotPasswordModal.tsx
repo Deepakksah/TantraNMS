@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { 
-  ShieldCheck, 
-  Lock, 
-  ArrowLeft, 
-  CheckCircle2, 
-  AlertCircle, 
-  RefreshCw, 
+import {
+  ShieldCheck,
+  Lock,
+  ArrowLeft,
+  CheckCircle2,
+  AlertCircle,
+  RefreshCw,
   Smartphone,
   Info
 } from 'lucide-react';

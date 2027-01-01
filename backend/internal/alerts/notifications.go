@@ -68,7 +68,7 @@ func loadDefaultSettings() {
 			Password:   "",
 			Security:   "tls",
 			FromEmail:  "noc-alerts@enterprise.local",
-			FromName:   "V-NMS Enterprise NOC",
+			FromName:   "TantraNMS Enterprise NOC",
 			Recipients: "sysadmin@enterprise.local, oncall-noc@enterprise.local",
 			Enabled:    true,
 		},
@@ -194,10 +194,10 @@ func SendTestEmail(cfg SMTPConfig, targetRecipient string) (string, error) {
 		targetRecipient = "admin@enterprise.local"
 	}
 
-	subject := "V-NMS Gateway Test: SMTP Connection Successful"
+	subject := "TantraNMS Gateway Test: SMTP Connection Successful"
 	body := fmt.Sprintf("From: %s <%s>\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n"+
-		"<h3>V-NMS Enterprise SMTP Gateway Test</h3>"+
-		"<p>This is an automated test message from your V-NMS Network Management System.</p>"+
+		"<h3>TantraNMS Enterprise SMTP Gateway Test</h3>"+
+		"<p>This is an automated test message from your TantraNMS Network Management System.</p>"+
 		"<p><strong>SMTP Server:</strong> %s:%d<br/>"+
 		"<strong>Security:</strong> %s<br/>"+
 		"<strong>From Address:</strong> %s<br/>"+
@@ -234,7 +234,7 @@ func SendTestSMS(cfg SMSConfig, targetPhone string) (string, error) {
 		targetPhone = "+15550199222"
 	}
 
-	smsContent := fmt.Sprintf("[V-NMS TEST] SMS Gateway Verified. Target: %s. Time: %s. Provider: %s. All critical alert SMS routes active.", targetPhone, time.Now().Format("15:04:05 MST"), strings.ToUpper(cfg.Provider))
+	smsContent := fmt.Sprintf("[TantraNMS TEST] SMS Gateway Verified. Target: %s. Time: %s. Provider: %s. All critical alert SMS routes active.", targetPhone, time.Now().Format("15:04:05 MST"), strings.ToUpper(cfg.Provider))
 
 	log.Printf("[SMS-TEST] Dispatched SMS to %s via %s: %s", targetPhone, cfg.Provider, smsContent)
 	return fmt.Sprintf("SMS Gateway Verification Successful! Message queued via %s to %s (Sender ID: %s)", strings.ToUpper(cfg.Provider), targetPhone, cfg.SenderNumber), nil
@@ -246,12 +246,12 @@ func SendPasswordResetEmail(cfg SMTPConfig, targetRecipient string, username str
 		return "", fmt.Errorf("target recipient email required")
 	}
 
-	subject := fmt.Sprintf("V-NMS Security: %s is your verification code", otpCode)
+	subject := fmt.Sprintf("TantraNMS Security: %s is your verification code", otpCode)
 	body := fmt.Sprintf("From: %s <%s>\r\nTo: %s\r\nSubject: %s\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n"+
 		"<div style='font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px;'>"+
-		"<h2 style='color: #2563eb; margin-top: 0;'>V-NMS Password Verification</h2>"+
+		"<h2 style='color: #2563eb; margin-top: 0;'>TantraNMS Password Verification</h2>"+
 		"<p>Hello <strong>%s</strong>,</p>"+
-		"<p>You requested a verification code to reset or change your account password in the V-NMS Enterprise Portal.</p>"+
+		"<p>You requested a verification code to reset or change your account password in the TantraNMS Enterprise Portal.</p>"+
 		"<div style='background-color: #f1f5f9; padding: 15px; border-radius: 6px; text-align: center; margin: 20px 0;'>"+
 		"<span style='font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #0f172a;'>%s</span>"+
 		"</div>"+
@@ -280,7 +280,7 @@ func SendPasswordResetSMS(cfg SMSConfig, targetPhone string, username string, ot
 		return "", fmt.Errorf("target phone required")
 	}
 
-	smsContent := fmt.Sprintf("[V-NMS] Your security OTP is: %s. Valid for 10 minutes. Do not share this code.", otpCode)
+	smsContent := fmt.Sprintf("[TantraNMS] Your security OTP is: %s. Valid for 10 minutes. Do not share this code.", otpCode)
 	log.Printf("[SECURITY-SMS-DISPATCH] Dispatched OTP %s to %s via %s: %s", otpCode, targetPhone, cfg.Provider, smsContent)
 	return fmt.Sprintf("OTP dispatched to %s", targetPhone), nil
 }

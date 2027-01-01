@@ -1,13 +1,13 @@
-﻿# V-Nms: The Complete 145 LibreNMS Features & Models Master Checklist
+﻿# TantraNMS: The Complete 145 LibreNMS Features & Models Master Checklist
 
 This document catalogs all **145 Eloquent Models & Sub-Systems** extracted from the original LibreNMS project (pp/Models/*.php). 
-In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each module one by one across categorized functional domains.
+In **TantraNMS (Go + React + PostgreSQL)**, we will build, port, and modernize each module one by one across categorized functional domains.
 
 ---
 
 ## 1. Core Device & Hardware Infrastructure (12 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 1 | Device | Primary entity: IP, hostname, SNMP creds, OS, uptime, ping status | internal/models/device.go + devices table | **DONE** |
 | 2 | DeviceAttrib | Custom key-value metadata attributes attached to devices | device_attributes table / JSONB column | Planned |
@@ -26,7 +26,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 2. Ports, Interfaces & Physical Layer (13 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 13 | Port | Network interfaces: ifIndex, speed, duplex, admin/oper status | ports table + IF-MIB SNMP walker | **DONE** |
 | 14 | PortStack | Sub-interface and port stacking relationships (RFC 2863) | Interface hierarchy tree | Planned |
@@ -46,7 +46,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 3. Sensors, Metrics & Environmental Health (10 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 26 | Sensor | Temperature, Fan RPM, Voltage, Current, Power sensors | sensors table + MIB sensor walker | **IN PROGRESS** |
 | 27 | SensorModel | Abstract polymorphic relation for sensor types | Sensor interface | Planned |
@@ -63,7 +63,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 4. IP, Routing, Switching & Protocols (20 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 36 | Ipv4Address | IPv4 addresses assigned to interfaces with subnet mask | IPAM & Interface Address table | Planned |
 | 37 | Ipv4Mac | ARP table cache: IPv4 to MAC address mapping | Network ARP table explorer | Planned |
@@ -90,7 +90,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 5. Alerts, Notifications & Faults (15 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 56 | Alert | Active triggered alert instances with timestamps | lerts table | **DONE** |
 | 57 | AlertRule | SQL-like conditional rules (e.g. CPU > 90%, Ping = 0) | Rule Evaluator engine | **DONE** |
@@ -112,7 +112,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 6. Wireless, Telco & Specialized Hardware (10 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 71 | AccessPoint | Wi-Fi Access Points connected to wireless controllers | Wi-Fi AP inventory | Planned |
 | 72 | WirelessSensor | Wi-Fi client count, channel interference, signal RSSI/SNR | Wireless metrics | Planned |
@@ -129,7 +129,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 7. MPLS, Carrier & WAN Systems (10 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 81 | Mpls | MPLS global router settings | MPLS manager | Planned |
 | 82 | MplsLsp | MPLS Label Switched Paths (LSP) and operational state | LSP monitor | Planned |
@@ -146,7 +146,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 8. Billing, Transit & Bandwidth Accounting (9 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 91 | Bill | Customer bandwidth billing contracts (95th percentile, quota) | ISP Billing engine | Planned |
 | 92 | BillData | Measured CDR / transfer volume per billing period | Billing measurements | Planned |
@@ -162,7 +162,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 9. Load Balancers, Virtualization & Systems (9 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 100 | LoadbalancerVserver | Virtual Server IP (VIP), pool status, active connections | VIP health monitor | Planned |
 | 101 | LoadbalancerRserver | Real backend server pool members and health check status | Backend pool monitor | Planned |
@@ -178,7 +178,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 10. Poller Architecture & Clustering (4 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 109 | Poller | Poller instance metadata and status | Go Poller worker instance | **DONE** |
 | 110 | PollerCluster | Multi-node distributed poller cluster nodes | Distributed Go poller nodes | Planned |
@@ -189,7 +189,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 11. Custom Maps & Network Topology (5 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 113 | CustomMap | User-defined custom network diagrams and floorplans | Interactive Canvas Map | Planned |
 | 114 | CustomMapNode | Devices/icons placed on a custom map canvas | Map node coordinates | Planned |
@@ -201,7 +201,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 12. Logs, Events, Syslog & Applications (10 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 118 | Eventlog | Significant device events (interface flapping, config changes) | event_logs table | Planned |
 | 119 | Syslog | Real-time Syslog messages received via UDP port 514 | Go UDP 514 Syslog receiver | Planned |
@@ -218,7 +218,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 13. SLA, QoS & Performance (4 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 128 | Sla | Cisco IP SLA / Juniper RPM probes (jitter, MOS score, packet loss) | IP SLA voice/video monitor | Planned |
 | 129 | Qos | Quality of Service (QoS) class-map, drop rates, policing | QoS traffic shaper view | Planned |
@@ -229,7 +229,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 14. Users, Authentication & Dashboards (6 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 132 | User | User accounts, credentials, email, 2FA, API tokens | users table + JWT auth | **DONE** |
 | 133 | UserPref | User UI preferences (dark mode, refresh rate, default dashboard) | User preferences JSON | Planned |
@@ -242,7 +242,7 @@ In **V-Nms (Go + React + PostgreSQL)**, we will build, port, and modernize each 
 
 ## 15. System Foundations & Plugins (8 Models)
 
-| # | LibreNMS Model | Description & Purpose | V-Nms Implementation Target | Status |
+| # | LibreNMS Model | Description & Purpose | TantraNMS Implementation Target | Status |
 |---|---|---|---|:---:|
 | 138 | BaseModel | Base Eloquent model providing global traits and scopes | Go standard model interface | **DONE** |
 | 139 | Config | Global system configurations stored in database | configs table + cache | Planned |

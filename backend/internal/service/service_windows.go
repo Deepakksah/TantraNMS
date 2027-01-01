@@ -13,7 +13,7 @@ import (
 )
 
 const ServiceName = "VNMSService"
-const ServiceDisplayName = "Veracity Network Management System (V-NMS)"
+const ServiceDisplayName = "TantraNMS"
 const ServiceDescription = "Enterprise NOC real-time telemetry, SNMP polling, automated subnet discovery, and incident notification engine."
 
 type ServiceRunner struct {
@@ -78,7 +78,7 @@ func RunService(onStart func(), onStop func()) error {
 	return svc.Run(ServiceName, runner)
 }
 
-// InstallService registers V-NMS with the Windows Service Control Manager
+// InstallService registers TantraNMS with the Windows Service Control Manager
 func InstallService() error {
 	exepath, err := os.Executable()
 	if err != nil {
@@ -118,7 +118,7 @@ func InstallService() error {
 	return nil
 }
 
-// UninstallService removes V-NMS from the Windows Service Control Manager
+// UninstallService removes TantraNMS from the Windows Service Control Manager
 func UninstallService() error {
 	m, err := mgr.Connect()
 	if err != nil {

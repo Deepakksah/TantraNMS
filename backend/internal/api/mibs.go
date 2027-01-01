@@ -20,11 +20,11 @@ type MibFileInfo struct {
 }
 
 func getMibsDir() string {
-	// Native V-NMS enterprise MIB repository
+	// Native TantraNMS enterprise MIB repository
 	candidates := []string{
 		"backend/mibs",
 		"mibs",
-		"E:/SahProject/V-NMS/backend/mibs",
+		"E:/SahProject/TantraNMS/backend/mibs",
 	}
 	for _, p := range candidates {
 		if stat, err := os.Stat(p); err == nil && stat.IsDir() {

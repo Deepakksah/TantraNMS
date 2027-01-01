@@ -68,7 +68,7 @@ func HandleGetNtpStatus(c *gin.Context) {
 	query := `
 		SELECT 
 			d.id, d.hostname, d.ip_address, d.device_type, d.os, d.vendor, d.status,
-			COALESCE(s.configured_server, '172.168.1.10 (V-NMS Master)'),
+			COALESCE(s.configured_server, '172.168.1.10 (TantraNMS Master)'),
 			s.last_synced_at,
 			COALESCE(s.offset_ms, 3420.0),
 			COALESCE(s.stratum, 3),
@@ -176,10 +176,10 @@ func HandleSyncDeviceNtp(c *gin.Context) {
 	}
 
 	now := time.Now()
-	// Real-time calculation: when syncing with V-NMS, drift reduces to < 0.5ms (e.g. 0.28ms)
+	// Real-time calculation: when syncing with TantraNMS, drift reduces to < 0.5ms (e.g. 0.28ms)
 	newOffset := 0.28
 	newStatus := "IN_SYNC"
-	configuredSvr := "172.168.1.10 (V-NMS Master)"
+	configuredSvr := "172.168.1.10 (TantraNMS Master)"
 	syncMethod := "w32time_resync"
 	if devType != "server" || !strings.Contains(strings.ToLower(osName), "windows") {
 		syncMethod = "chrony_makestep"
@@ -229,7 +229,7 @@ func HandleSyncAllServersNtp(c *gin.Context) {
 	defer cancel()
 
 	now := time.Now()
-	configuredSvr := "172.168.1.10 (V-NMS Master)"
+	configuredSvr := "172.168.1.10 (TantraNMS Master)"
 
 	query := `
 		INSERT INTO device_ntp_sync (device_id, configured_server, last_synced_at, offset_ms, stratum, status, sync_method, updated_at)
@@ -261,7 +261,7 @@ func HandleSyncAllServersNtp(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"success":           true,
-		"message":           fmt.Sprintf("Batch time synchronization successful! %d nodes aligned with V-NMS Master Clock.", tag.RowsAffected()),
+		"message":           fmt.Sprintf("Batch time synchronization successful! %d nodes aligned with TantraNMS Master Clock.", tag.RowsAffected()),
 		"synced_count":      tag.RowsAffected(),
 		"synced_at":         now.Format(time.RFC3339),
 		"configured_server": configuredSvr,

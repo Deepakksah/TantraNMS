@@ -37,7 +37,7 @@ export const LogsView: React.FC = () => {
         badge="Models #118 - #127"
         badgeColor="blue"
         actions={
-          <ExportButtons data={filteredSyslog} filenamePrefix="vnms_syslog" title="System Logs" />
+          <ExportButtons data={filteredSyslog} filenamePrefix="tantranms_syslog" title="System Logs" />
         }
       />
 

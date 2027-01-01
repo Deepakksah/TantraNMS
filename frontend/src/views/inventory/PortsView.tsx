@@ -109,7 +109,7 @@ export const PortsView: React.FC<PortsViewProps> = ({ devices = [] }) => {
         badge="Live Interface Telemetry"
         badgeColor="cyan"
         actions={
-          <ExportButtons data={filteredPorts} filenamePrefix="vnms_interfaces" title="Network Interfaces" />
+          <ExportButtons data={filteredPorts} filenamePrefix="tantranms_interfaces" title="Network Interfaces" />
         }
       />
 

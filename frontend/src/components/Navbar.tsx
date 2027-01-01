@@ -93,7 +93,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   const username = currentUser?.username || 'admin';
   const role = currentUser?.role || 'superadmin';
-  const email = currentUser?.email || 'admin@v-nms.com';
+  const email = currentUser?.email || 'admin@tantranms.com';
   const initials = username
     .split(/[\._\-]/)
     .filter(Boolean)

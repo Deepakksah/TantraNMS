@@ -75,7 +75,7 @@ rocommunity public 172.168.1.0/24
 rocommunity public 127.0.0.1
 rocommunity public default
 sysLocation "Server Rack / Datacenter"
-sysContact "admin@veracity.com"
+sysContact "admin@tantranms.com"
 EOF`
 		_, err = runCmd(cfgCmd)
 		if err != nil {

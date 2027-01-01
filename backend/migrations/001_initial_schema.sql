@@ -1,4 +1,4 @@
--- V-Nms PostgreSQL Initial Schema
+-- TantraNMS PostgreSQL Initial Schema
 -- Supports relational entities + Partitioned time-series metric measurements
 
 CREATE TABLE IF NOT EXISTS users (

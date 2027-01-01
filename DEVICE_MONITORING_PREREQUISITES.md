@@ -1,24 +1,24 @@
-# V-NMS — Device Monitoring Prerequisites & Telemetry Enabling Guide
+# TantraNMS — Device Monitoring Prerequisites & Telemetry Enabling Guide
 ## Enterprise Terms & Conditions for Real-Time Infrastructure Monitoring
 
 ---
 
 ## 1. Core Telemetry Philosophy: Zero Dummy Data Standard
 
-In compliance with enterprise Network Operations Center (NOC) standards, **V-NMS enforces a 100% Genuine Telemetry Standard**. 
+In compliance with enterprise Network Operations Center (NOC) standards, **TantraNMS enforces a 100% Genuine Telemetry Standard**. 
 - **No Synthetic / Dummy Data**: Hardcoded, randomized, or mock numbers are strictly prohibited. 
-- **Truthful Display**: If a remote device does not have SNMP enabled, drops UDP packets, or is offline, V-NMS truthfully displays `--` / unmonitored rather than generating fake percentages.
-- **Autonomous Polling**: Once the prerequisites below are met on any target machine, V-NMS background poller automatically discovers and refreshes live CPU, RAM, and Disk storage metrics every 30 seconds.
+- **Truthful Display**: If a remote device does not have SNMP enabled, drops UDP packets, or is offline, TantraNMS truthfully displays `--` / unmonitored rather than generating fake percentages.
+- **Autonomous Polling**: Once the prerequisites below are met on any target machine, TantraNMS background poller automatically discovers and refreshes live CPU, RAM, and Disk storage metrics every 30 seconds.
 
 ---
 
-## 2. Architecture: How V-NMS Collects Hardware Telemetry
+## 2. Architecture: How TantraNMS Collects Hardware Telemetry
 
-V-NMS uses a two-tier telemetry acquisition architecture:
+TantraNMS uses a two-tier telemetry acquisition architecture:
 
 | Target Type | Acquisition Protocol | Metrics Gathered | Mechanism / Standard MIBs |
 | :--- | :--- | :--- | :--- |
-| **Local V-NMS Host** (`172.168.1.11`) | Native Windows Kernel APIs | CPU %, Physical RAM %, C:\ Disk % | `GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()` |
+| **Local TantraNMS Host** (`172.168.1.11`) | Native Windows Kernel APIs | CPU %, Physical RAM %, C:\ Disk % | `GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()` |
 | **Remote Windows Servers** | SNMP v2c / v3 (UDP 161) | Multi-core CPU %, RAM %, Volume Disks | `HOST-RESOURCES-MIB` (`hrProcessorLoad`, `hrStorageTable`) |
 | **Remote Linux / Unix Nodes** | SNMP v2c / v3 (UDP 161) | CPU %, Real RAM %, Storage Pools | `HOST-RESOURCES-MIB` + `UCD-SNMP-MIB` (`ssCpuIdle`, `memTotalReal`) |
 | **Network Switches / Routers** | SNMP v2c (UDP 161) | CPU %, Backplane Mem, Interface Octets | `CISCO-PROCESS-MIB`, `IF-MIB` (64-bit HC counters) |
@@ -28,7 +28,7 @@ V-NMS uses a two-tier telemetry acquisition architecture:
 
 ## 3. Remote Windows Server Prerequisites & Configuration
 
-By default, modern Windows Server (2016, 2019, 2022, 2025) has the SNMP service **uninstalled** for security hardening. To allow V-NMS to gather live CPU, RAM, and Disk metrics, execute the following setup:
+By default, modern Windows Server (2016, 2019, 2022, 2025) has the SNMP service **uninstalled** for security hardening. To allow TantraNMS to gather live CPU, RAM, and Disk metrics, execute the following setup:
 
 ### A. 1-Click Automated Setup (PowerShell Admin)
 Open **PowerShell (Run as Administrator)** on the remote Windows Server and paste:
@@ -42,7 +42,7 @@ $regPath = "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommuni
 if (!(Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
 Set-ItemProperty -Path $regPath -Name "public" -Value 4 -Type DWord
 
-# 3. Allow V-NMS Server IP (172.168.1.11) and localhost
+# 3. Allow TantraNMS Server IP (172.168.1.11) and localhost
 $mgrPath = "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers"
 if (!(Test-Path $mgrPath)) { New-Item -Path $mgrPath -Force | Out-Null }
 Set-ItemProperty -Path $mgrPath -Name "1" -Value "localhost" -Type String
@@ -91,7 +91,7 @@ rocommunity public 172.168.1.0/24
 rocommunity public 127.0.0.1
 rocommunity public default
 sysLocation "Enterprise Datacenter"
-sysContact "admin@veracity.com"
+sysContact "admin@tantranms.com"
 EOF
 
 # 3. Open Firewall Port (if firewalld is active)
@@ -118,7 +118,7 @@ rocommunity public 172.168.1.0/24
 rocommunity public 127.0.0.1
 rocommunity public default
 sysLocation "Enterprise Datacenter"
-sysContact "admin@veracity.com"
+sysContact "admin@tantranms.com"
 EOF
 
 # 3. Open UFW Firewall (if active)
@@ -176,29 +176,29 @@ save config
 
 ## 6. Required Network Ports & Protocol Matrix
 
-Ensure the following ports are open between the **V-NMS Server (`172.168.1.11`)** and target devices:
+Ensure the following ports are open between the **TantraNMS Server (`172.168.1.11`)** and target devices:
 
 | Port | Protocol | Direction | Purpose | Required For |
 | :--- | :--- | :--- | :--- | :--- |
-| **161** | **UDP** | V-NMS $\rightarrow$ Device | **SNMP Polling (CPU, RAM, Disk, Ports, Uptime)** | **MANDATORY for all hardware telemetry** |
-| **ICMP** | **IP** | V-NMS $\leftrightarrow$ Device | Ping Latency, Packet Loss & Up/Down Availability | Mandatory for discovery & status |
-| **162** | **UDP** | Device $\rightarrow$ V-NMS | Asynchronous SNMP Traps & Hardware Fault Alerts | Optional (Trap receiver) |
-| **5985** | **TCP** | V-NMS $\rightarrow$ Device | WinRM (Windows Remote Management HTTP) | Remote Windows administration |
-| **22** | **TCP** | V-NMS $\rightarrow$ Device | SSH (Secure Shell) | Remote Linux administration & custom scripts |
-| **623** | **UDP** | V-NMS $\rightarrow$ Device | IPMI 2.0 / RMCP (Out-of-band server BMC power & fans) | Dell iDRAC, HPE iLO, Supermicro |
+| **161** | **UDP** | TantraNMS $\rightarrow$ Device | **SNMP Polling (CPU, RAM, Disk, Ports, Uptime)** | **MANDATORY for all hardware telemetry** |
+| **ICMP** | **IP** | TantraNMS $\leftrightarrow$ Device | Ping Latency, Packet Loss & Up/Down Availability | Mandatory for discovery & status |
+| **162** | **UDP** | Device $\rightarrow$ TantraNMS | Asynchronous SNMP Traps & Hardware Fault Alerts | Optional (Trap receiver) |
+| **5985** | **TCP** | TantraNMS $\rightarrow$ Device | WinRM (Windows Remote Management HTTP) | Remote Windows administration |
+| **22** | **TCP** | TantraNMS $\rightarrow$ Device | SSH (Secure Shell) | Remote Linux administration & custom scripts |
+| **623** | **UDP** | TantraNMS $\rightarrow$ Device | IPMI 2.0 / RMCP (Out-of-band server BMC power & fans) | Dell iDRAC, HPE iLO, Supermicro |
 
 ---
 
 ## 7. Verification & Troubleshooting
 
-### How to verify SNMP from the V-NMS Host
-From the V-NMS server (`172.168.1.11`), you can test SNMP connectivity to any target IP using PowerShell or Go:
+### How to verify SNMP from the TantraNMS Host
+From the TantraNMS server (`172.168.1.11`), you can test SNMP connectivity to any target IP using PowerShell or Go:
 
 ```powershell
 # 1. Quick UDP port connectivity test
 Test-NetConnection -ComputerName 172.168.1.14 -Port 161
 
-# 2. Query V-NMS live telemetry API
+# 2. Query TantraNMS live telemetry API
 Invoke-RestMethod -Uri "http://127.0.0.1:8081/api/v1/devices" | 
     Select-Object -ExpandProperty devices | 
     Select-Object ip_address, hostname, cpu_percent, memory_percent, disk_percent | 

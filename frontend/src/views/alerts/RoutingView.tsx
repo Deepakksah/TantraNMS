@@ -102,7 +102,7 @@ export const RoutingView: React.FC<RoutingViewProps> = ({ devices = [] }) => {
         icon={Zap}
         title="IP Routing, NetFlow, VoIP MOS & Telecom Telemetry"
         subtitle="NetFlow UDP port 2055/6343, VoIP MOS Quality scoring, SNMP trap receiver & BGP peer routing tables"
-        badge="Tantra NMS Deep Network Flow Engine"
+        badge="TantraNMS Deep Network Flow Engine"
         badgeColor="cyan"
         actions={
           <>
@@ -127,19 +127,19 @@ export const RoutingView: React.FC<RoutingViewProps> = ({ devices = [] }) => {
             </button>
 
             {subTab === 'flows' && (
-              <ExportButtons data={flows} filenamePrefix="vnms_netflows" title="NetFlow Records" />
+              <ExportButtons data={flows} filenamePrefix="tantranms_netflows" title="NetFlow Records" />
             )}
             {subTab === 'voip' && (
-              <ExportButtons data={voip} filenamePrefix="vnms_voip_mos" title="VoIP MOS Quality" />
+              <ExportButtons data={voip} filenamePrefix="tantranms_voip_mos" title="VoIP MOS Quality" />
             )}
             {subTab === 'traps' && (
-              <ExportButtons data={traps} filenamePrefix="vnms_snmp_traps" title="SNMP Traps" />
+              <ExportButtons data={traps} filenamePrefix="tantranms_snmp_traps" title="SNMP Traps" />
             )}
             {subTab === 'bgp' && (
-              <ExportButtons data={bgpPeers} filenamePrefix="vnms_bgp_peers" title="BGP Sessions" />
+              <ExportButtons data={bgpPeers} filenamePrefix="tantranms_bgp_peers" title="BGP Sessions" />
             )}
             {subTab === 'rogue_dhcp' && (
-              <ExportButtons data={rogueAudit} filenamePrefix="vnms_rogue_dhcp_audit" title="Rogue DHCP Audit" />
+              <ExportButtons data={rogueAudit} filenamePrefix="tantranms_rogue_dhcp_audit" title="Rogue DHCP Audit" />
             )}
           </>
         }

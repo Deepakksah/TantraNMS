@@ -1,5 +1,5 @@
 ================================================================================
-          V-NMS ENTERPRISE EDITION v2.0.0 - INSTALLATION & DEPLOYMENT GUIDE
+          TantraNMS ENTERPRISE EDITION v2.0.0 - INSTALLATION & DEPLOYMENT GUIDE
 ================================================================================
 
 1. WINDOWS 11 SMART APP CONTROL (SAC) NOTICE & QUICK FIX:
@@ -17,12 +17,12 @@ OPTION A (Recommended - 1 Click Automatic):
 
 OPTION B (Direct Command-Line Unblock via PowerShell):
   - Open PowerShell as Administrator and run:
-      Unblock-File -Path ".\V-NMS-Enterprise-Setup-v2.0.0.exe"
-      Start-Process ".\V-NMS-Enterprise-Setup-v2.0.0.exe"
+      Unblock-File -Path ".\TantraNMS-Enterprise-Setup-v2.0.0.exe"
+      Start-Process ".\TantraNMS-Enterprise-Setup-v2.0.0.exe"
 
 OPTION C (Direct MSI Installation):
   - You can install directly via Windows Installer without triggering SAC:
-      msiexec /i ".\V-NMS.msi"
+      msiexec /i ".\TantraNMS.msi"
 
 OPTION D (Disable Smart App Control in Windows 11 Settings):
   1. Open Windows Settings (Win + I).
@@ -33,19 +33,19 @@ OPTION D (Disable Smart App Control in Windows 11 Settings):
 ================================================================================
 2. LOCAL NETWORK ACCESS (HTTP WITHOUT SSL):
 --------------------------------------------------------------------------------
-  Access V-NMS from any client PC, laptop, or phone on the same network:
+  Access TantraNMS from any client PC, laptop, or phone on the same network:
   
-  URL: http://v-nms.com  (or http://<SERVER-IP>)
+  URL: http://tantranms.com  (or http://<SERVER-IP>)
   Default Username: admin
   Default Password: admin
 
-  To map "http://v-nms.com" on client workstations, right-click and run:
+  To map "http://tantranms.com" on client workstations, right-click and run:
   "Setup-Client-PC-Domain.bat" as Administrator.
 
 ================================================================================
 3. UNINSTALLATION & CLEAN REMOVAL ("KOI SABOOT NHI"):
 --------------------------------------------------------------------------------
-  - Re-run "V-NMS-Enterprise-Setup.exe" anytime.
+  - Re-run "TantraNMS-Enterprise-Setup.exe" anytime.
   - The installer will automatically detect an existing installation and prompt:
       [Install]  [Repair]  [Remove]
   - When clicking "Remove", select:

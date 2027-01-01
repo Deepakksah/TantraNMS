@@ -65,7 +65,7 @@ func FastPing(host string, timeout time.Duration) PingResult {
 		}
 		defer icmpCloseHandle.Call(hIcmp)
 
-		sendData := []byte("v-nms-noc-live-icmp-telemetry")
+		sendData := []byte("tantranms-noc-live-icmp-telemetry")
 		replySize := unsafe.Sizeof(icmpEchoReply{}) + uintptr(len(sendData)) + 8
 		replyBuffer := make([]byte, replySize)
 

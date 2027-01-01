@@ -1,6 +1,6 @@
-# Contributing to Tantra NMS (Tantra Network Management System)
+# Contributing to TantraNMS (Tantra Network Management System)
 
-Thank you for your interest in improving **Tantra NMS**! Contributions from developers, network engineers, and UI/UX designers are warmly welcome.
+Thank you for your interest in improving **TantraNMS**! Contributions from developers, network engineers, and UI/UX designers are warmly welcome.
 
 ---
 

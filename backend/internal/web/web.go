@@ -64,7 +64,7 @@ func RegisterWebRoutes(r *gin.Engine) {
 			return
 		}
 
-		c.String(http.StatusNotFound, "V-NMS Dashboard not found")
+		c.String(http.StatusNotFound, "TantraNMS Dashboard not found")
 	})
 }
 

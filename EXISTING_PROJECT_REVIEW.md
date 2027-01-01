@@ -1,6 +1,6 @@
 ﻿# LibreNMS Existing System Deep Architectural Review
 
-This document contains a comprehensive analysis of the existing **LibreNMS** codebase to guide its full transformation into **V-Nms (Go + React + PostgreSQL)**.
+This document contains a comprehensive analysis of the existing **LibreNMS** codebase to guide its full transformation into **TantraNMS (Go + React + PostgreSQL)**.
 
 ---
 
@@ -29,7 +29,8 @@ LibreNMS is built on a hybrid architecture:
 ## 2. Core Functional Pillars & How They Work
 
 ### A. Device Discovery Engine (includes/discovery/ & discovery.php)
-- **OS Detection**: Reads sysObjectID and sysDescr from devices via SNMP. Matches them against YAML definitions in esources/definitions/os_detection/.
+- **OS Detection**: Reads sysObjectID and sysDescr from devices via SNMP. Matches them against YAML definitions in 
+esources/definitions/os_detection/.
 - **Entity Discovery**:
   - ports.inc.php: Discovers network interfaces (ifIndex, ifDescr, ifAlias, ifSpeed, ifType).
   - sensors.inc.php: Finds temperature, fan speed, voltage, power, and state sensors.
@@ -42,14 +43,16 @@ LibreNMS is built on a hybrid architecture:
 - **SNMP Counter Gathering**:
   - includes/polling/ports.inc.php: Queries ifInOctets, ifOutOctets, ifInErrors, ifOutErrors, ifHCInOctets (64-bit).
   - Calculates delta rates (bps/pps) from the previous poll time.
-- **RRD Metric Storage**: Feeds data into rdtool update <device_ip>/port-<id>.rrd <timestamp>:<in>:<out>.
+- **RRD Metric Storage**: Feeds data into 
+rdtool update <device_ip>/port-<id>.rrd <timestamp>:<in>:<out>.
 
 ### C. Alerting & Notification Engine (pp/Models/Alert* & lerts.php)
 - **Rule Evaluator**: Evaluates user-defined SQL-like rules against the database (e.g., macros.device_down = 1, ports.ifOperStatus != 'up').
 - **Transport System**: Supports Webhooks, Slack, Email, Telegram, PagerDuty (found in pp/Notifications/ and LibreNMS/Alert/Transport/).
 - **State Tracking**: lert_log, lert_rules, and lerts tables keep fault status and downtime duration.
 
-### D. API Layer (outes/api.php & pp/Api/Controllers/)
+### D. API Layer (
+outes/api.php & pp/Api/Controllers/)
 - Exposes ~150 endpoints:
   - /api/v0/devices (List, Filter, Add, Delete)
   - /api/v0/devices/{id}/ports
@@ -61,7 +64,7 @@ LibreNMS is built on a hybrid architecture:
 
 ## 3. Key Flaws & Bottlenecks in Existing LibreNMS
 
-| Bottleneck | Problem in Existing LibreNMS | How V-Nms Fixes It |
+| Bottleneck | Problem in Existing LibreNMS | How TantraNMS Fixes It |
 | :--- | :--- | :--- |
 | **Heavy Process Overhead** | Forking hundreds of php poller.php processes via Python wrappers consumes huge CPU and memory. | **Go Goroutines**: 10,000+ goroutines can poll concurrently in a single lightweight binary consuming < 50MB RAM. |
 | **RRD Storage Fragility** | Metrics stored in filesystem .rrd files cannot be queried via SQL, cannot do cross-device analytics, and struggle with disk I/O. | **PostgreSQL (TimescaleDB / Partitioned Tables)**: Real SQL queries, aggregation, instant time-series slicing. |
@@ -70,15 +73,17 @@ LibreNMS is built on a hybrid architecture:
 
 ---
 
-## 4. V-Nms Blueprint: Mapping Legacy to New
+## 4. TantraNMS Blueprint: Mapping Legacy to New
 
-| LibreNMS Component | Old Location | V-Nms Destination | Tech |
+| LibreNMS Component | Old Location | TantraNMS Destination | Tech |
 | :--- | :--- | :--- | :--- |
-| Device Models & Schema | pp/Models/Device.php, Port.php | V-Nms/backend/internal/models/ | Go Structs + PG Schema |
-| Poller Engine | includes/polling/*.php, poller.php | V-Nms/backend/internal/poller/ | GoSNMP + Goroutines |
-| Ping Engine | ping.php / fping wrapper | V-Nms/backend/internal/ping/ | Native Go ICMP / Raw Sockets |
-| Auto-Discovery | includes/discovery/*.php | V-Nms/backend/internal/discovery/ | Go OID Walkers |
-| REST API | outes/api.php, Controllers | V-Nms/backend/internal/api/ | Go Gin / Chi HTTP Router |
-| Live Push Engine | *None (Polling AJAX)* | V-Nms/backend/internal/ws/ | Go WebSockets Hub |
-| UI & Dashboards | esources/views/ (Blade) | V-Nms/frontend/src/ | React + TypeScript + Vite |
-| Database | MySQL + RRD Files | V-Nms/backend/migrations/ | PostgreSQL 16+ Partitioned |
+| Device Models & Schema | pp/Models/Device.php, Port.php | TantraNMS/backend/internal/models/ | Go Structs + PG Schema |
+| Poller Engine | includes/polling/*.php, poller.php | TantraNMS/backend/internal/poller/ | GoSNMP + Goroutines |
+| Ping Engine | ping.php / fping wrapper | TantraNMS/backend/internal/ping/ | Native Go ICMP / Raw Sockets |
+| Auto-Discovery | includes/discovery/*.php | TantraNMS/backend/internal/discovery/ | Go OID Walkers |
+| REST API | 
+outes/api.php, Controllers | TantraNMS/backend/internal/api/ | Go Gin / Chi HTTP Router |
+| Live Push Engine | *None (Polling AJAX)* | TantraNMS/backend/internal/ws/ | Go WebSockets Hub |
+| UI & Dashboards | 
+esources/views/ (Blade) | TantraNMS/frontend/src/ | React + TypeScript + Vite |
+| Database | MySQL + RRD Files | TantraNMS/backend/migrations/ | PostgreSQL 16+ Partitioned |

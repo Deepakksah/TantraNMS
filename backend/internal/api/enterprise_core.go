@@ -195,13 +195,13 @@ func HandleGetProbeCluster(c *gin.Context) {
 	now := time.Now()
 	probes := []RemoteProbeCluster{
 		{
-			ProbeName: "vnms-probe-branch-east", IPAddress: "192.168.50.10", Location: "East Coast Branch Datacenter",
+			ProbeName: "tantranms-probe-branch-east", IPAddress: "192.168.50.10", Location: "East Coast Branch Datacenter",
 			OutboundTlsPort: 23560, CachedRecords: 0, ProbeVersion: "v2.4.1 (Latest)",
 			AutoUpdateStatus: "UP_TO_DATE", ClusterFailoverVIP: "172.168.1.10", FailoverNodeRole: "PRIMARY_ACTIVE",
 			LastHeartbeat: now,
 		},
 		{
-			ProbeName: "vnms-probe-aws-vpc", IPAddress: "10.0.12.5", Location: "AWS us-east-1 VPC Tunnel",
+			ProbeName: "tantranms-probe-aws-vpc", IPAddress: "10.0.12.5", Location: "AWS us-east-1 VPC Tunnel",
 			OutboundTlsPort: 23560, CachedRecords: 0, ProbeVersion: "v2.4.1 (Latest)",
 			AutoUpdateStatus: "UP_TO_DATE", ClusterFailoverVIP: "172.168.1.10", FailoverNodeRole: "STANDBY_SYNCED",
 			LastHeartbeat: now,
@@ -312,7 +312,7 @@ func HandleGetAiRemediation(c *gin.Context) {
 			RootCauseDiagnosis: "Cumulative monthly Windows updates left staging caches intact while pagefile dynamically expanded due to high working set memory allocation.",
 			RecommendedAction: "Execute dism.exe component cleanup, purge temporary Minidumps, and reclaim unreferenced volume shadow copies (VSS).",
 			RemediationScriptType: "PowerShell",
-			RemediationScriptCode: `# V-NMS Autonomous Self-Healing Script: Disk Space Remediation
+			RemediationScriptCode: `# TantraNMS Autonomous Self-Healing Script: Disk Space Remediation
 Write-Output ">>> Purging Windows Error Reporting & Minidump caches..."
 Remove-Item -Path "C:\Windows\Minidump\*.dmp" -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue
@@ -350,7 +350,7 @@ vtysh -c "show ip bgp summary"`,
 // HandleGetFloorPlan handles GET /api/v1/wallboard/floor-plan (Point 18.7: 3D Datacenter Floor Plan)
 func HandleGetFloorPlan(c *gin.Context) {
 	floor := DatacenterFloorPlan{
-		DatacenterName:   "V-NMS Enterprise NOC Datacenter DC-1",
+		DatacenterName:   "TantraNMS Enterprise NOC Datacenter DC-1",
 		FacilityLocation: "Ashburn Facility • Suite 400",
 		TotalRacks:       6,
 		TotalPowerKw:     28.6,

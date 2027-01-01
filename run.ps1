@@ -1,9 +1,9 @@
-# V-NMS Enterprise Full-Stack Launcher (PowerShell)
-$Host.UI.RawUI.WindowTitle = "V-NMS Full-Stack Launcher"
+# TantraNMS Enterprise Full-Stack Launcher (PowerShell)
+$Host.UI.RawUI.WindowTitle = "TantraNMS Full-Stack Launcher"
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "              V-NMS ENTERPRISE MANAGEMENT SYSTEM                    " -ForegroundColor Cyan
+Write-Host "              TantraNMS ENTERPRISE MANAGEMENT SYSTEM                    " -ForegroundColor Cyan
 Write-Host "=====================================================================" -ForegroundColor Cyan
-Write-Host "[INFO] Initializing V-NMS Full-Stack Application..." -ForegroundColor Gray
+Write-Host "[INFO] Initializing TantraNMS Full-Stack Application..." -ForegroundColor Gray
 
 # Ensure environment paths are updated
 $env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User") + ";C:\Program Files\PostgreSQL\18\bin;C:\Program Files\Go\bin;C:\Program Files\nodejs"
@@ -40,7 +40,7 @@ Start-Process cmd -ArgumentList "/k cd /d `"$frontendDir`" && npm run dev -- --h
 
 # 4. Information & Browser
 Write-Host "`n=====================================================================" -ForegroundColor Green
-Write-Host " V-NMS Application Launched Successfully!" -ForegroundColor Green
+Write-Host " TantraNMS Application Launched Successfully!" -ForegroundColor Green
 Write-Host " -------------------------------------------------------------" -ForegroundColor Gray
 Write-Host " API Server:        http://127.0.0.1:8081" -ForegroundColor White
 Write-Host " Web Dashboard:     http://localhost:5173" -ForegroundColor White

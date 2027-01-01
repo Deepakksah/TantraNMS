@@ -1,5 +1,5 @@
-// V-NMS Port 80 Hostname Router
-// Routes http://V-NMS-Dashboard.com → localhost:8081 (V-NMS)
+// TantraNMS Port 80 Hostname Router
+// Routes http://TantraNMS-Dashboard.com → localhost:8081 (TantraNMS)
 // Routes everything else             → localhost:8085  (PRTG)
 package main
 
@@ -30,8 +30,8 @@ func main() {
 			host = host[:idx]
 		}
 		switch host {
-		case "v-nms-dashboard.com", "www.v-nms-dashboard.com",
-			"vnms-dashboard.com", "v-nms.com", "www.v-nms.com":
+		case "tantranms-dashboard.com", "www.tantranms-dashboard.com",
+			"tantranms-dashboard.com", "tantranms.com", "www.tantranms.com":
 			vnmsProxy.ServeHTTP(w, r)
 		default:
 			prtgProxy.ServeHTTP(w, r)
@@ -40,7 +40,7 @@ func main() {
 
 	// Listen ONLY on the virtual IP 172.168.1.100:80 (PRTG owns 172.168.1.11:80)
 	addr := "172.168.1.100:80"
-	log.Printf("[V-NMS Router] Listening on %s", addr)
-	log.Println("  → v-nms-dashboard.com  → :8081 (V-NMS)")
+	log.Printf("[TantraNMS Router] Listening on %s", addr)
+	log.Println("  → tantranms-dashboard.com  → :8081 (TantraNMS)")
 	log.Fatal(http.ListenAndServe(addr, nil))
 }

@@ -93,7 +93,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
         badge={isLive ? '● Live Telemetry Active' : 'Enterprise Modules Active'}
         badgeColor={isLive ? 'emerald' : 'blue'}
         actions={
-          <ExportButtons data={databases} filenamePrefix="vnms_enterprise_applications" title="Enterprise Applications" />
+          <ExportButtons data={databases} filenamePrefix="tantranms_enterprise_applications" title="Enterprise Applications" />
         }
       />
 
@@ -246,7 +246,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
                 NetApp Clustered Data ONTAP, Dell EMC PowerVault ME5, and Synology NAS Storage Arrays
               </p>
             </div>
-            <ExportButtons data={storageFabrics} filenamePrefix="vnms_storage_fabric" title="Storage Fabric" />
+            <ExportButtons data={storageFabrics} filenamePrefix="tantranms_storage_fabric" title="Storage Fabric" />
           </div>
 
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -363,7 +363,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
               </h4>
             </div>
             <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '16px' }}>
-              Internal Tantra NMS core server memory allocation, goroutines &amp; GC telemetry
+              Internal TantraNMS core server memory allocation, goroutines &amp; GC telemetry
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.80rem' }}>
               <span style={{ color: '#475569' }}>Active Goroutines:</span>
@@ -441,7 +441,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
                   Granular DNS resolution, TCP handshake, TLS negotiation, Time to First Byte (TTFB), and total load
                 </p>
               </div>
-              <ExportButtons data={webWaterfalls} filenamePrefix="vnms_web_ttfb_waterfall" title="Web TTFB Waterfall" />
+              <ExportButtons data={webWaterfalls} filenamePrefix="tantranms_web_ttfb_waterfall" title="Web TTFB Waterfall" />
             </div>
 
             <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -649,7 +649,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
                 Kerberos/NTLM auth rates, DFSR SYSVOL replication, and SMTP transport queue bottlenecks
               </p>
             </div>
-            <ExportButtons data={msAppData ? [msAppData.active_directory, msAppData.exchange_mail] : []} filenamePrefix="vnms_ms_enterprise_apps" title="Microsoft Enterprise Apps" />
+            <ExportButtons data={msAppData ? [msAppData.active_directory, msAppData.exchange_mail] : []} filenamePrefix="tantranms_ms_enterprise_apps" title="Microsoft Enterprise Apps" />
           </div>
 
           {/* Active Directory Domain Health */}
@@ -662,7 +662,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
                     Active Directory Domain Services (AD DS)
                   </h4>
                   <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
-                    Domain: <strong>{msAppData?.active_directory?.domain_name || 'CORP.VNMS-ENTERPRISE.LOCAL'}</strong> • PDC: <strong>{msAppData?.active_directory?.pdc_emulator_host || 'WIN-TBI5QJB6P82'}</strong>
+                    Domain: <strong>{msAppData?.active_directory?.domain_name || 'CORP.TANTRANMS.LOCAL'}</strong> • PDC: <strong>{msAppData?.active_directory?.pdc_emulator_host || 'WIN-TBI5QJB6P82'}</strong>
                   </div>
                 </div>
               </div>
@@ -716,7 +716,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
                     Microsoft Exchange 2019 / Mail Relay Pipeline
                   </h4>
                   <div style={{ fontSize: '0.74rem', color: '#64748b' }}>
-                    Server: <strong>{msAppData?.exchange_mail?.hostname || 'mail01.corp.vnms-enterprise.local'}</strong> • Active Client Logons: <strong>{msAppData?.exchange_mail?.active_client_logons || 385}</strong>
+                    Server: <strong>{msAppData?.exchange_mail?.hostname || 'mail01.corp.tantranms.local'}</strong> • Active Client Logons: <strong>{msAppData?.exchange_mail?.active_client_logons || 385}</strong>
                   </div>
                 </div>
               </div>

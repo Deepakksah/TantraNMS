@@ -49,7 +49,7 @@ func GenerateToken(user *models.User) (string, int64, error) {
 			ExpiresAt: jwt.NewNumericDate(expiresAt),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
 			NotBefore: jwt.NewNumericDate(time.Now()),
-			Issuer:    "v-nms-core",
+			Issuer:    "tantranms-core",
 			Subject:   user.Username,
 		},
 	}

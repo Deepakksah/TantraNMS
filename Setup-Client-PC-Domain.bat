@@ -1,11 +1,11 @@
 @echo off
 :: ============================================================================
-:: V-NMS Enterprise - Client PC Local Domain Setup (v-nms.com)
+:: TantraNMS Enterprise - Client PC Local Domain Setup (tantranms.com)
 :: Run this file as Administrator on any PC in your local network.
 :: ============================================================================
 echo.
 echo ========================================================
-echo   V-NMS Enterprise - Local Network Domain Configurator
+echo   TantraNMS Enterprise - Local Network Domain Configurator
 echo ========================================================
 echo.
 
@@ -18,27 +18,27 @@ if %errorlevel% neq 0 (
     exit /b 1
 )
 
-set /p SERVER_IP="Enter V-NMS Server IP Address [Default: 172.168.1.11]: "
+set /p SERVER_IP="Enter TantraNMS Server IP Address [Default: 172.168.1.11]: "
 if "%SERVER_IP%"=="" set SERVER_IP=172.168.1.11
 
 set HOSTS_FILE=%windir%\System32\drivers\etc\hosts
 
-findstr /i "v-nms.com" "%HOSTS_FILE%" >nul 2>&1
+findstr /i "tantranms.com" "%HOSTS_FILE%" >nul 2>&1
 if %errorlevel% equ 0 (
     echo.
-    echo [INFO] Updating existing v-nms.com mapping to %SERVER_IP%...
+    echo [INFO] Updating existing tantranms.com mapping to %SERVER_IP%...
     powershell -Command "(Get-Content '%HOSTS_FILE%') -notmatch 'v-nms' | Set-Content '%HOSTS_FILE%'"
 )
 
-echo %SERVER_IP%   v-nms.com >> "%HOSTS_FILE%"
-echo %SERVER_IP%   www.v-nms.com >> "%HOSTS_FILE%"
+echo %SERVER_IP%   tantranms.com >> "%HOSTS_FILE%"
+echo %SERVER_IP%   www.tantranms.com >> "%HOSTS_FILE%"
 
 echo.
 echo ========================================================
 echo [SUCCESS] Domain mapping added successfully!
-echo You can now open V-NMS in your browser:
-echo   http://v-nms.com
-echo   http://www.v-nms.com
+echo You can now open TantraNMS in your browser:
+echo   http://tantranms.com
+echo   http://www.tantranms.com
 echo   http://%SERVER_IP%
 echo ========================================================
 echo.

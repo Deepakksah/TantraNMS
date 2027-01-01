@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { 
-  Lock, 
-  User, 
-  Eye, 
-  EyeOff, 
-  ShieldCheck, 
-  AlertCircle, 
+import {
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  AlertCircle,
   KeyRound,
   Sun,
   Moon
@@ -21,8 +21,8 @@ interface LoginViewProps {
   onToggleTheme?: () => void;
 }
 
-export const LoginView: React.FC<LoginViewProps> = ({ 
-  onLoginSuccess, 
+export const LoginView: React.FC<LoginViewProps> = ({
+  onLoginSuccess,
   apiBase,
   theme: propTheme,
   onToggleTheme: propToggleTheme
@@ -47,7 +47,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       try {
         localStorage.setItem('vnms_theme', next);
         document.documentElement.setAttribute('data-theme', next);
-      } catch {}
+      } catch { }
     }
   };
 
@@ -61,7 +61,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
   // Synchronize document title and favicon dynamically during login time
   useEffect(() => {
-    document.title = loading ? 'Authenticating... • Tantra NMS Enterprise' : 'Sign In • Tantra NMS Enterprise';
+    document.title = loading ? 'Authenticating... • TantraNMS Enterprise' : 'Sign In • TantraNMS Enterprise';
     let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
     if (!link) {
       link = document.createElement('link');
@@ -98,7 +98,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       if (err.response && err.response.data && err.response.data.error) {
         setErrorMsg(err.response.data.error);
       } else if (err.code === 'ERR_NETWORK') {
-        setErrorMsg('Cannot reach Tantra NMS backend server at ' + apiBase + '. Ensure server service is running.');
+        setErrorMsg('Cannot reach TantraNMS backend server at ' + apiBase + '. Ensure server service is running.');
       } else {
         setErrorMsg('Login failed: ' + (err.message || 'Unknown error'));
       }
@@ -117,8 +117,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
     <div style={{
       minHeight: '100vh',
       backgroundColor: isDark ? '#0b1120' : '#f8fafc',
-      backgroundImage: isDark 
-        ? 'radial-gradient(#334155 1.2px, transparent 1.2px)' 
+      backgroundImage: isDark
+        ? 'radial-gradient(#334155 1.2px, transparent 1.2px)'
         : 'radial-gradient(#94a3b8 1.2px, transparent 1.2px)',
       backgroundSize: '28px 28px',
       backgroundPosition: '0 0',
@@ -147,8 +147,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
             cursor: 'pointer',
             fontSize: '0.84rem',
             fontWeight: 600,
-            boxShadow: isDark 
-              ? '0 4px 12px rgba(0, 0, 0, 0.4)' 
+            boxShadow: isDark
+              ? '0 4px 12px rgba(0, 0, 0, 0.4)'
               : '0 4px 12px rgba(15, 23, 42, 0.08)',
             transition: 'all 0.15s ease'
           }}
@@ -174,8 +174,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
         backgroundColor: isDark ? '#0f172a' : '#ffffff',
         borderRadius: '16px',
         border: `1px solid ${isDark ? '#1e293b' : '#cbd5e1'}`,
-        boxShadow: isDark 
-          ? '0 25px 35px -5px rgba(0, 0, 0, 0.6), 0 10px 15px -6px rgba(0, 0, 0, 0.4)' 
+        boxShadow: isDark
+          ? '0 25px 35px -5px rgba(0, 0, 0, 0.6), 0 10px 15px -6px rgba(0, 0, 0, 0.4)'
           : '0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04)',
         overflow: 'hidden'
       }}>
@@ -183,8 +183,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
         <div style={{
           padding: '28px 32px 22px 32px',
           borderBottom: `1px solid ${isDark ? '#1e293b' : '#f1f5f9'}`,
-          background: isDark 
-            ? 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)' 
+          background: isDark
+            ? 'linear-gradient(180deg, #1e293b 0%, #0f172a 100%)'
             : 'linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)',
           textAlign: 'center',
           position: 'relative'
@@ -204,8 +204,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: isDark 
-                ? '0 10px 25px -5px rgba(0, 0, 0, 0.5)' 
+              boxShadow: isDark
+                ? '0 10px 25px -5px rgba(0, 0, 0, 0.5)'
                 : '0 10px 25px -5px rgba(2, 132, 199, 0.22), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
               padding: '8px'
             }}>
@@ -238,12 +238,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginBottom: '6px' }}>
-            <h1 style={{ 
-              fontSize: '1.5rem', 
-              fontWeight: 800, 
-              letterSpacing: '-0.025em', 
-              color: isDark ? '#f8fafc' : '#0f172a', 
-              margin: 0 
+            <h1 style={{
+              fontSize: '1.5rem',
+              fontWeight: 800,
+              letterSpacing: '-0.025em',
+              color: isDark ? '#f8fafc' : '#0f172a',
+              margin: 0
             }}>
               Tantra<span style={{ color: '#F2AA4C' }}>NMS</span>
             </h1>
@@ -397,13 +397,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
             {/* Remember Me */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <label style={{ 
-                display: 'flex', 
-                alignItems: 'center', 
-                gap: '8px', 
-                cursor: 'pointer', 
-                fontSize: '0.82rem', 
-                color: isDark ? '#94a3b8' : '#475569' 
+              <label style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                cursor: 'pointer',
+                fontSize: '0.82rem',
+                color: isDark ? '#94a3b8' : '#475569'
               }}>
                 <input
                   type="checkbox"
@@ -471,17 +471,17 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       (e.currentTarget as HTMLImageElement).src = '/favicon.png';
                     }}
                   />
-                  <span>Sign In to Tantra NMS</span>
+                  <span>Sign In to TantraNMS</span>
                 </>
               )}
             </button>
           </form>
 
           {/* Quick Demo Credentials */}
-          <div style={{ 
-            marginTop: '26px', 
-            paddingTop: '20px', 
-            borderTop: `1px solid ${isDark ? '#1e293b' : '#f1f5f9'}` 
+          <div style={{
+            marginTop: '26px',
+            paddingTop: '20px',
+            borderTop: `1px solid ${isDark ? '#1e293b' : '#f1f5f9'}`
           }}>
             <p style={{
               fontSize: '0.74rem',
@@ -509,8 +509,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   padding: '8px 10px',
                   borderRadius: '8px',
                   border: `1px solid ${username === 'admin' ? '#38bdf8' : (isDark ? '#334155' : '#cbd5e1')}`,
-                  background: username === 'admin' 
-                    ? (isDark ? 'rgba(2, 132, 199, 0.25)' : '#e0f2fe') 
+                  background: username === 'admin'
+                    ? (isDark ? 'rgba(2, 132, 199, 0.25)' : '#e0f2fe')
                     : (isDark ? '#1e293b' : '#ffffff'),
                   cursor: 'pointer',
                   textAlign: 'left'
@@ -518,13 +518,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 700, color: isDark ? '#f8fafc' : '#0f172a' }}>admin</span>
-                  <span style={{ 
-                    fontSize: '0.62rem', 
-                    fontWeight: 700, 
-                    color: '#0284c7', 
-                    background: isDark ? 'rgba(2, 132, 199, 0.3)' : '#dbeafe', 
-                    padding: '1px 4px', 
-                    borderRadius: '4px' 
+                  <span style={{
+                    fontSize: '0.62rem',
+                    fontWeight: 700,
+                    color: '#0284c7',
+                    background: isDark ? 'rgba(2, 132, 199, 0.3)' : '#dbeafe',
+                    padding: '1px 4px',
+                    borderRadius: '4px'
                   }}>
                     ROOT
                   </span>
@@ -542,8 +542,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   padding: '8px 10px',
                   borderRadius: '8px',
                   border: `1px solid ${username === 'operator' ? '#38bdf8' : (isDark ? '#334155' : '#cbd5e1')}`,
-                  background: username === 'operator' 
-                    ? (isDark ? 'rgba(2, 132, 199, 0.25)' : '#e0f2fe') 
+                  background: username === 'operator'
+                    ? (isDark ? 'rgba(2, 132, 199, 0.25)' : '#e0f2fe')
                     : (isDark ? '#1e293b' : '#ffffff'),
                   cursor: 'pointer',
                   textAlign: 'left'
@@ -551,13 +551,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 700, color: isDark ? '#f8fafc' : '#0f172a' }}>operator</span>
-                  <span style={{ 
-                    fontSize: '0.62rem', 
-                    fontWeight: 700, 
-                    color: '#0284c7', 
-                    background: isDark ? 'rgba(2, 132, 199, 0.3)' : '#dbeafe', 
-                    padding: '1px 4px', 
-                    borderRadius: '4px' 
+                  <span style={{
+                    fontSize: '0.62rem',
+                    fontWeight: 700,
+                    color: '#0284c7',
+                    background: isDark ? 'rgba(2, 132, 199, 0.3)' : '#dbeafe',
+                    padding: '1px 4px',
+                    borderRadius: '4px'
                   }}>
                     STAFF
                   </span>
@@ -575,8 +575,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   padding: '8px 10px',
                   borderRadius: '8px',
                   border: `1px solid ${username === 'operator' ? '#4ade80' : (isDark ? '#334155' : '#cbd5e1')}`,
-                  background: username === 'operator' 
-                    ? (isDark ? 'rgba(16, 185, 129, 0.25)' : '#f0fdf4') 
+                  background: username === 'operator'
+                    ? (isDark ? 'rgba(16, 185, 129, 0.25)' : '#f0fdf4')
                     : (isDark ? '#1e293b' : '#ffffff'),
                   cursor: 'pointer',
                   textAlign: 'left'
@@ -584,13 +584,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                   <span style={{ fontSize: '0.8rem', fontWeight: 700, color: isDark ? '#f8fafc' : '#0f172a' }}>operator</span>
-                  <span style={{ 
-                    fontSize: '0.62rem', 
-                    fontWeight: 700, 
-                    color: '#16a34a', 
-                    background: isDark ? 'rgba(16, 185, 129, 0.3)' : '#dcfce7', 
-                    padding: '1px 4px', 
-                    borderRadius: '4px' 
+                  <span style={{
+                    fontSize: '0.62rem',
+                    fontWeight: 700,
+                    color: '#16a34a',
+                    background: isDark ? 'rgba(16, 185, 129, 0.3)' : '#dcfce7',
+                    padding: '1px 4px',
+                    borderRadius: '4px'
                   }}>
                     OP
                   </span>

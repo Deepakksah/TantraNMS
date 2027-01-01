@@ -1703,7 +1703,7 @@ export const ALL_145_FEATURES: FeatureDefinition[] = [
     categoryNumber: 15,
     categoryName: 'System Foundations',
     modelName: 'Plugin',
-    displayName: 'Tantra NMS Plugin Extension Engine',
+    displayName: 'TantraNMS Plugin Extension Engine',
     description: 'Community and third-party extension modules and integrations',
     targetImplementation: 'Go Plugin system',
     status: 'ACTIVE',

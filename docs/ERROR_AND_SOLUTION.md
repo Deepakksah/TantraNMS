@@ -1,11 +1,11 @@
-# V-NMS Enterprise Network Data & Polling Troubleshooting Guide
+# TantraNMS Enterprise Network Data & Polling Troubleshooting Guide
 **Standard Operating Procedure (SOP): Comprehensive 20-Condition Diagnostic Reference for Missing Telemetry, Polling Drops, and Offline Devices**
 
 ---
 
 ## 1. Executive Diagnostic Flowchart
 
-When the V-NMS dashboard displays a device as **Offline**, **Missing Ports**, **Blank Storage/Disk IO**, or **Zero Traffic**, the root cause exists in one of the 8 technical categories below. 
+When the TantraNMS dashboard displays a device as **Offline**, **Missing Ports**, **Blank Storage/Disk IO**, or **Zero Traffic**, the root cause exists in one of the 8 technical categories below. 
 
 Follow this 30-second diagnostic decision tree to isolate the exact layer:
 
@@ -88,21 +88,21 @@ flowchart TD
      ```cisco
      show mac address-table address <CONFLICTING_MAC>
      ```
-  2. Reassign the offending machine to a free static IP verified via V-NMS IPAM.
+  2. Reassign the offending machine to a free static IP verified via TantraNMS IPAM.
 
 ---
 
 ## 3. Category 2: Network & Routing Failures (Layer 3)
 
 ### Condition 2.1: Missing Default Gateway or Inactive Inter-VLAN Routing
-* **Symptom:** V-NMS discovers local subnet devices (`172.168.1.0/24`), but all targets on neighboring subnets (`192.168.10.0/24`, `10.0.0.0/24`) report 100% packet loss.
-* **Root Cause:** The V-NMS host lacks a default gateway route (`172.168.1.1`), or the Core Switch / Firewall lacks an active route between subnets.
+* **Symptom:** TantraNMS discovers local subnet devices (`172.168.1.0/24`), but all targets on neighboring subnets (`192.168.10.0/24`, `10.0.0.0/24`) report 100% packet loss.
+* **Root Cause:** The TantraNMS host lacks a default gateway route (`172.168.1.1`), or the Core Switch / Firewall lacks an active route between subnets.
 * **Diagnostic Command:**
   ```powershell
   tracert -d <TARGET_IP>
   ```
 * **Resolution Steps:**
-  1. Confirm default gateway reachability on the V-NMS server:
+  1. Confirm default gateway reachability on the TantraNMS server:
      ```powershell
      Get-NetRoute -DestinationPrefix "0.0.0.0/0"
      ```
@@ -116,8 +116,8 @@ flowchart TD
 ---
 
 ### Condition 2.2: Subnet Mask Mismatch
-* **Symptom:** Target can communicate with some local devices, but cannot receive packets from the V-NMS monitoring server.
-* **Root Cause:** The target was configured with an incorrect subnet mask (e.g., `255.255.255.128` (/25) instead of `255.255.255.0` (/24)), causing it to treat the V-NMS server IP as external and attempt to route through a non-existent gateway.
+* **Symptom:** Target can communicate with some local devices, but cannot receive packets from the TantraNMS monitoring server.
+* **Root Cause:** The target was configured with an incorrect subnet mask (e.g., `255.255.255.128` (/25) instead of `255.255.255.0` (/24)), causing it to treat the TantraNMS server IP as external and attempt to route through a non-existent gateway.
 * **Resolution Steps:**
   Verify and update the subnet mask on the target host network adapter to match the subnet definition (`255.255.255.0`).
 
@@ -146,7 +146,7 @@ flowchart TD
 ## 4. Category 3: Security & Firewall Filtering Failures (Layer 4 & Layer 7)
 
 ### Condition 3.1: Host Firewall Dropping ICMP Echo Requests
-* **Symptom:** Web and SSH ports are accessible on the target, but ICMP Ping times out, causing V-NMS to mark the host as "DOWN".
+* **Symptom:** Web and SSH ports are accessible on the target, but ICMP Ping times out, causing TantraNMS to mark the host as "DOWN".
 * **Root Cause:** Windows Defender Firewall or Linux Netfilter (`nftables` / `iptables`) drops inbound ICMPv4 Type 8 Echo Requests by default.
 * **Resolution Steps:**
   * **Windows Server (PowerShell as Administrator):**
@@ -167,10 +167,10 @@ flowchart TD
 ---
 
 ### Condition 3.2: Perimeter Firewall / IPS Rate-Limiting & Port Scan Blacklisting
-* **Symptom:** V-NMS starts scanning, discovers 10–15 devices, and then suddenly all subsequent targets stop responding for 5 to 10 minutes.
-* **Root Cause:** Next-Generation Firewall (Check Point / Palo Alto / Fortinet) Intrusion Prevention System (IPS) detects high-concurrency port probing (40 threads) as a SYN flood / Reconnaissance scan and temporarily drops the V-NMS scanner IP.
+* **Symptom:** TantraNMS starts scanning, discovers 10–15 devices, and then suddenly all subsequent targets stop responding for 5 to 10 minutes.
+* **Root Cause:** Next-Generation Firewall (Check Point / Palo Alto / Fortinet) Intrusion Prevention System (IPS) detects high-concurrency port probing (40 threads) as a SYN flood / Reconnaissance scan and temporarily drops the TantraNMS scanner IP.
 * **Resolution Steps:**
-  1. On the Perimeter Firewall (Check Point Quantum 1800), add the V-NMS Server IP (`172.168.1.14` and `172.168.1.11`) to the **IPS Whitelist / Inspection Bypass Exception Table**.
+  1. On the Perimeter Firewall (Check Point Quantum 1800), add the TantraNMS Server IP (`172.168.1.14` and `172.168.1.11`) to the **IPS Whitelist / Inspection Bypass Exception Table**.
   2. Allow bidirectional monitoring services (ICMP, TCP 22/80/443/5432/27017, UDP 161).
 
 ---
@@ -178,7 +178,7 @@ flowchart TD
 ## 5. Category 4: SNMP Telemetry & Polling Failures
 
 ### Condition 4.1: SNMP Daemon Service Stopped or Uninstalled
-* **Symptom:** V-NMS log records `SNMP Query Timeout (UDP Port 161)`.
+* **Symptom:** TantraNMS log records `SNMP Query Timeout (UDP Port 161)`.
 * **Root Cause:** The SNMP agent service is not running or not installed on the target machine.
 * **Resolution Steps:**
   * **Windows Server:**
@@ -196,8 +196,8 @@ flowchart TD
 ---
 
 ### Condition 4.2: SNMP Community String Mismatch
-* **Symptom:** V-NMS sends SNMP GET requests, but the target silently drops all UDP packets without replying.
-* **Root Cause:** V-NMS queries with default community string `public`, whereas the target device requires a specific custom string (e.g., `corp_nms_ro`).
+* **Symptom:** TantraNMS sends SNMP GET requests, but the target silently drops all UDP packets without replying.
+* **Root Cause:** TantraNMS queries with default community string `public`, whereas the target device requires a specific custom string (e.g., `corp_nms_ro`).
 * **Resolution (Cisco Switch):**
   ```cisco
   configure terminal
@@ -209,9 +209,9 @@ flowchart TD
 
 ### Condition 4.3: SNMP "Allowed Management Hosts" ACL Restriction
 * **Symptom:** Target rejects SNMP queries despite having matching community strings and identical subnet connectivity.
-* **Root Cause:** The host security policy restricts SNMP access strictly to an old monitoring IP, excluding the active V-NMS engine (`172.168.1.14` and `172.168.1.11`).
+* **Root Cause:** The host security policy restricts SNMP access strictly to an old monitoring IP, excluding the active TantraNMS engine (`172.168.1.14` and `172.168.1.11`).
 * **Resolution Steps:**
-  * **Windows Server:** Open `services.msc` &rarr; **SNMP Service** &rarr; **Security Tab** &rarr; Add V-NMS IP `172.168.1.14`.
+  * **Windows Server:** Open `services.msc` &rarr; **SNMP Service** &rarr; **Security Tab** &rarr; Add TantraNMS IP `172.168.1.14`.
   * **Linux (`/etc/snmp/snmpd.conf`):** Add `rocommunity public 172.168.1.14` and restart `snmpd`.
 
 ---
@@ -228,7 +228,7 @@ flowchart TD
   show snmp user
   show snmp engineID
   ```
-  Ensure auth and priv protocols match V-NMS credentials exactly.
+  Ensure auth and priv protocols match TantraNMS credentials exactly.
 
 ---
 
@@ -247,7 +247,7 @@ flowchart TD
 ## 6. Category 5: Host OS & Socket Binding Failures
 
 ### Condition 5.1: Database / Microservice Bound Strictly to Localhost (`127.0.0.1`)
-* **Symptom:** Services run normally inside the server, but V-NMS network discovery scans cannot detect PostgreSQL (`5432`), MongoDB (`27017`), Cockpit (`9090`), or Redis (`6379`).
+* **Symptom:** Services run normally inside the server, but TantraNMS network discovery scans cannot detect PostgreSQL (`5432`), MongoDB (`27017`), Cockpit (`9090`), or Redis (`6379`).
 * **Root Cause:** Configuration parameters bind the service listener strictly to loopback `127.0.0.1`, ignoring external network interfaces.
 * **Resolution Steps:**
   * **PostgreSQL (`postgresql.conf`):** `listen_addresses = '*'` (and authorize subnet in `pg_hba.conf`)
@@ -308,7 +308,7 @@ flowchart TD
 
 ---
 
-## 8. Category 7: V-NMS Engine & Pipeline Infrastructure Health
+## 8. Category 7: TantraNMS Engine & Pipeline Infrastructure Health
 
 ### Condition 7.1: `VNMSService` Process Inactive or Terminated
 * **Symptom:** The web browser displays `ERR_CONNECTION_REFUSED` when accessing `http://172.168.1.14:8081`.
@@ -339,7 +339,7 @@ flowchart TD
 | **5** | **Local Communication Fails** | Subnet mask mismatch (e.g., /25 vs /24) | L3 | Verify NIC adapter subnet mask |
 | **6** | **Large SNMP Walks Fail** | MTU fragmentation dropped along path | L3 | `ping <IP> -f -l 1472` |
 | **7** | **Ping Down, Ports Open** | Host firewall blocking ICMP Echo | L4 | `netsh advfirewall add rule ... icmpv4:8` |
-| **8** | **Scan Drops Mid-way** | Perimeter Firewall IPS rate-limiting | L4 | Add V-NMS IP to Firewall IPS Whitelist |
+| **8** | **Scan Drops Mid-way** | Perimeter Firewall IPS rate-limiting | L4 | Add TantraNMS IP to Firewall IPS Whitelist |
 | **9** | **SNMP Timeout (UDP 161)** | SNMP daemon service stopped or absent | L7 | `Start-Service -Name SNMP` / `systemctl enable snmpd` |
 | **10** | **SNMP Silent Drop** | Community string mismatch (e.g. not public) | L7 | `snmp-server community public RO` |
 | **11** | **SNMP Query Rejected** | Host ACL allows only old monitoring IP | L7 | Whitelist `172.168.1.14` in SNMP properties |
@@ -370,10 +370,10 @@ flowchart TD
 To ensure **100% genuine hardware telemetry (Zero Dummy Data)**, every monitored device on the enterprise network must comply with the following mandatory terms and conditions:
 
 ### Terms & Conditions Checklist:
-1. **Network Reachability**: Device must be assigned an IPv4 address reachable from V-NMS host (`172.168.1.11`) and must reply to ICMP Echo (Ping).
+1. **Network Reachability**: Device must be assigned an IPv4 address reachable from TantraNMS host (`172.168.1.11`) and must reply to ICMP Echo (Ping).
 2. **SNMP UDP Port 161 Open**: Inbound UDP port `161` must be open in target host firewalls (Windows Defender Firewall, Linux firewalld / ufw, physical perimeter firewalls).
 3. **SNMP Community String Configured**: Read-Only community name must be configured as **`public`** (case-sensitive) with Rights: `READ ONLY` (value 4).
-4. **V-NMS Whitelisted in Permitted Managers**: Target SNMP agent must accept queries from V-NMS host IP **`172.168.1.11`** (or configured to *Accept SNMP packets from any host*).
+4. **TantraNMS Whitelisted in Permitted Managers**: Target SNMP agent must accept queries from TantraNMS host IP **`172.168.1.11`** (or configured to *Accept SNMP packets from any host*).
 5. **Standard MIBs Supported**:
    - `HOST-RESOURCES-MIB` (`1.3.6.1.2.1.25.3.3.1.2` for multi-core CPU; `1.3.6.1.2.1.25.2.3.1` for Storage & RAM)
    - `UCD-SNMP-MIB` (`1.3.6.1.4.1.2021` for Linux CPU/RAM fallbacks)
@@ -384,8 +384,8 @@ To ensure **100% genuine hardware telemetry (Zero Dummy Data)**, every monitored
 ## 11. Resolution Case Study: How Real Telemetry Was Activated Across Fleet
 
 ### A. The Challenge
-A user audit revealed that all remote servers (`172.168.1.12` through `.22`) showed unmonitored metrics while only the local V-NMS server (`172.168.1.11`) had live data.
-- **Why Host 11 Had Data**: V-NMS is installed directly on `172.168.1.11`, querying native Windows Kernel APIs (`GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()`).
+A user audit revealed that all remote servers (`172.168.1.12` through `.22`) showed unmonitored metrics while only the local TantraNMS server (`172.168.1.11`) had live data.
+- **Why Host 11 Had Data**: TantraNMS is installed directly on `172.168.1.11`, querying native Windows Kernel APIs (`GetSystemTimes()`, `GlobalMemoryStatusEx()`, `GetDiskFreeSpaceExW()`).
 - **Why Remote Servers Had No Data**: Remote Windows Server 2022 and Linux 9 nodes disable SNMP by default. Without an active SNMP agent listening on UDP port 161, remote metrics could not cross the network.
 
 ### B. The Remediation
@@ -413,5 +413,5 @@ A user audit revealed that all remote servers (`172.168.1.12` through `.22`) sho
 All 12 enterprise servers actively report genuine live metrics:
 - Windows Servers (`.12`, `.13`, `.14`, `.15`, `.16`, `.22`) $\rightarrow$ Real multi-core CPU %, RAM %, Volume storage.
 - Linux Nodes (`.17`, `.18`, `.19`, `.20`, `.21`) $\rightarrow$ Real Oracle Linux CPU %, RAM %, Root partition storage.
-- V-NMS Host (`.11`) $\rightarrow$ Real Windows Kernel live telemetry.
+- TantraNMS Host (`.11`) $\rightarrow$ Real Windows Kernel live telemetry.
 

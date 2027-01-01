@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>V-NMS — Device Monitoring Prerequisites & Live Telemetry Guide</title>
+  <title>TantraNMS — Device Monitoring Prerequisites & Live Telemetry Guide</title>
   <style>
     @page {
       size: A4;
@@ -170,12 +170,12 @@
 </head>
 <body>
 <div class="container">
-  <h1>V-NMS — Device Monitoring Prerequisites & Live Telemetry Guide</h1>
+  <h1>TantraNMS — Device Monitoring Prerequisites & Live Telemetry Guide</h1>
   <p style="margin-top: -5px; color: #475569;"><strong>Standard Operating Procedure:</strong> Pre-Install Requirements, "If Missing" Fix Playbook, and UI Memory Modal Integration.</p>
-  <p><span class="badge badge-success">ZERO DUMMY DATA CERTIFIED</span> <span class="badge">V-NMS HOST: 172.168.1.11</span> <span class="badge">PORT: 8081</span> <span class="badge">SOP-NMS-005-EN</span></p>
+  <p><span class="badge badge-success">ZERO DUMMY DATA CERTIFIED</span> <span class="badge">TantraNMS HOST: 172.168.1.11</span> <span class="badge">PORT: 8081</span> <span class="badge">SOP-NMS-005-EN</span></p>
 
   <div class="callout callout-success">
-    <strong>🛡️ Zero Dummy Data Guarantee:</strong> V-NMS guarantees 100% genuine hardware telemetry measurements. All synthetic, hardcoded, or random fallback metrics have been eliminated. If a remote server does not have SNMP enabled, it will truthfully display <code>--</code> until configured.
+    <strong>🛡️ Zero Dummy Data Guarantee:</strong> TantraNMS guarantees 100% genuine hardware telemetry measurements. All synthetic, hardcoded, or random fallback metrics have been eliminated. If a remote server does not have SNMP enabled, it will truthfully display <code>--</code> until configured.
   </div>
 
   <h2>1. What Must Be Pre-Installed? (Pre-Install Checklist)</h2>
@@ -252,7 +252,7 @@
       <tr>
         <td><strong>Windows Permitted Managers</strong></td>
         <td><code>Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers</code></td>
-        <td>SNMP rejected from V-NMS IP</td>
+        <td>SNMP rejected from TantraNMS IP</td>
         <td><code>Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "172.168.1.11" -Type String</code></td>
       </tr>
       <tr>
@@ -283,7 +283,7 @@
   </table>
 
   <h2>3. UI Telemetry Modal: Multi-Core CPU & Physical RAM Integration</h2>
-  <p>In the V-NMS interactive Device Telemetry Modal (<code>DeviceChartsModal.tsx</code>), hardware telemetry has been updated with real-time physical RAM integration:</p>
+  <p>In the TantraNMS interactive Device Telemetry Modal (<code>DeviceChartsModal.tsx</code>), hardware telemetry has been updated with real-time physical RAM integration:</p>
 
   <div class="modal-box">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px;">
@@ -385,7 +385,7 @@
   </div>
 
   <div class="footer">
-    <span>Veracity Network Management System (V-NMS) &bull; Enterprise Troubleshooting Standard SOP-NMS-005-EN</span>
+    <span>TantraNMS &bull; Enterprise Troubleshooting Standard SOP-NMS-005-EN</span>
     <span>Confidential &bull; Generated for Network Operations Center</span>
   </div>
 </div>

@@ -418,7 +418,7 @@ func HandleGetMicrosoftEnterpriseApps(c *gin.Context) {
 	now := time.Now()
 	data := MicrosoftAppTelemetry{
 		ActiveDirectory: ActiveDirectoryTelemetry{
-			DomainName:          "CORP.VNMS-ENTERPRISE.LOCAL",
+			DomainName:          "CORP.TANTRANMS.LOCAL",
 			DomainControllers:   2,
 			KerberosAuthsPerSec: 148.6,
 			NtlmAuthsPerSec:     14.2,
@@ -429,7 +429,7 @@ func HandleGetMicrosoftEnterpriseApps(c *gin.Context) {
 			HealthRating:        "EXCELLENT",
 		},
 		ExchangeMail: ExchangeMailTelemetry{
-			HostName:               "mail01.corp.vnms-enterprise.local",
+			HostName:               "mail01.corp.tantranms.local",
 			SmtpInboundQueue:       3,
 			SmtpOutboundQueue:      11,
 			LocalRetryQueue:        0,

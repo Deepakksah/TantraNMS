@@ -613,11 +613,11 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
               try {
                 await exportVisualChartsToPDF(
                   chartsCaptureRef.current,
-                  `vnms_charts_report_${activeDevice?.hostname || 'group'}_${range}`,
+                  `tantranms_charts_report_${activeDevice?.hostname || 'group'}_${range}`,
                   {
                     title: activeDevice
-                      ? `Tantra NMS Server Telemetry & Sensor Report — ${activeDevice.hostname} (${activeDevice.ip_address})`
-                      : `Tantra NMS Group Root Telemetry & Sensor Report (${devices.length} Nodes)`,
+                      ? `TantraNMS Server Telemetry & Sensor Report — ${activeDevice.hostname} (${activeDevice.ip_address})`
+                      : `TantraNMS Group Root Telemetry & Sensor Report (${devices.length} Nodes)`,
                     subtitle: `Timeframe: ${range.toUpperCase()}`,
                     isDark,
                     details: activeDevice ? [
@@ -661,7 +661,7 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
             <span>{exportingPdf ? 'Generating...' : 'PDF'}</span>
           </button>
           <button
-            onClick={() => exportToCSV(timeSeriesData, `vnms_real_telemetry_${activeDevice?.hostname || 'group'}_${range}`)}
+            onClick={() => exportToCSV(timeSeriesData, `tantranms_real_telemetry_${activeDevice?.hostname || 'group'}_${range}`)}
             title="Download telemetry CSV"
             style={{
               display: 'inline-flex',

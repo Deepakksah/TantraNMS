@@ -118,8 +118,8 @@ export const AlertContactsView: React.FC<AlertContactsViewProps> = ({
         toast.error(errData.error || 'Failed to save person', 'Save Failed');
       }
     } catch (err: any) {
-      setErrorMsg(err.message || 'Connection error with Tantra NMS backend');
-      toast.error(err.message || 'Connection error with Tantra NMS backend', 'Network Error');
+      setErrorMsg(err.message || 'Connection error with TantraNMS backend');
+      toast.error(err.message || 'Connection error with TantraNMS backend', 'Network Error');
     } finally {
       setSubmitting(false);
     }

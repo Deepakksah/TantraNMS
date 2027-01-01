@@ -171,7 +171,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
         setSelectedMibRaw({ name, content: res.data?.content || '' });
       })
       .catch(() => {
-        setSelectedMibRaw({ name, content: `-- MIB file definition for ${name}\n-- Stored natively in Tantra NMS repository.` });
+        setSelectedMibRaw({ name, content: `-- MIB file definition for ${name}\n-- Stored natively in TantraNMS repository.` });
       });
   };
 
@@ -371,7 +371,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
         badge={isLive ? '● Telemetry Poller Active' : 'Catalog Models #26 - #35'}
         badgeColor={isLive ? 'emerald' : 'blue'}
         actions={
-          <ExportButtons data={storageData} filenamePrefix="vnms_storage_sensors" title="Storage & Sensors" />
+          <ExportButtons data={storageData} filenamePrefix="tantranms_storage_sensors" title="Storage & Sensors" />
         }
       />
 
@@ -1057,7 +1057,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
                 UDP 623 IPMI 2.0 &amp; HTTPS 443 Redfish REST v1.14 polling Dell iDRAC9, HPE iLO 5, Supermicro IPMI
               </p>
             </div>
-            <ExportButtons data={ipmiData} filenamePrefix="vnms_ipmi_bmc" title="IPMI BMC Telemetry" />
+            <ExportButtons data={ipmiData} filenamePrefix="tantranms_ipmi_bmc" title="IPMI BMC Telemetry" />
           </div>
 
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -1123,7 +1123,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
                 Real-time daemon monitoring, automatic crash remediation, PID tracking, and scheduled task health
               </p>
             </div>
-            <ExportButtons data={daemonsData} filenamePrefix="vnms_service_daemons" title="Service Daemons" />
+            <ExportButtons data={daemonsData} filenamePrefix="tantranms_service_daemons" title="Service Daemons" />
           </div>
 
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -1210,7 +1210,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
                 Auditing Domain Controller SYSVOL replication, FSMO roles, missing security KBs, and pending reboots
               </p>
             </div>
-            <ExportButtons data={complianceData} filenamePrefix="vnms_ad_patch_compliance" title="Patch & AD Compliance" />
+            <ExportButtons data={complianceData} filenamePrefix="tantranms_ad_patch_compliance" title="Patch & AD Compliance" />
           </div>
 
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -1287,7 +1287,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
                   Monitoring remaining flash write endurance %, reallocated sectors, operating temperature, and power-on hours
                 </p>
               </div>
-              <ExportButtons data={smartDisksData} filenamePrefix="vnms_smart_nvme" title="NVMe SMART Wear" />
+              <ExportButtons data={smartDisksData} filenamePrefix="tantranms_smart_nvme" title="NVMe SMART Wear" />
             </div>
 
             <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -1358,7 +1358,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
                   Monitoring stuck print jobs, paper jams, and toner percentages across office printers
                 </p>
               </div>
-              <ExportButtons data={spoolersData} filenamePrefix="vnms_print_spoolers" title="Print Spoolers" />
+              <ExportButtons data={spoolersData} filenamePrefix="tantranms_print_spoolers" title="Print Spoolers" />
             </div>
 
             <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -1431,7 +1431,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
                 Scanning System, Security, and Application event streams for critical event IDs and patterns
               </p>
             </div>
-            <ExportButtons data={eventLogsData} filenamePrefix="vnms_event_log_regex" title="Event Log Regex" />
+            <ExportButtons data={eventLogsData} filenamePrefix="tantranms_event_log_regex" title="Event Log Regex" />
           </div>
 
           <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
@@ -1500,7 +1500,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
             </div>
             <ExportButtons data={gpuClusterData.length ? gpuClusterData : [
               { id: 'gpu-0', model: 'NVIDIA A100-SXM4-80GB', gpu_util_pct: 84.5, temp: 67, vram_used: 68400, vram_total: 81920 }
-            ]} filenamePrefix="vnms_nvidia_gpu_cluster" title="NVIDIA GPU Cluster" />
+            ]} filenamePrefix="tantranms_nvidia_gpu_cluster" title="NVIDIA GPU Cluster" />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(420px, 1fr))', gap: '16px' }}>
@@ -1633,7 +1633,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
             </div>
             <ExportButtons data={chassisData.length ? chassisData : [
               { id: 'dnos-1', vendor_chassis: 'Dell Networking S5248F-ON', memory_formula_pct: 48.6 }
-            ]} filenamePrefix="vnms_chassis_sensors" title="Chassis & Switch Telemetry" />
+            ]} filenamePrefix="tantranms_chassis_sensors" title="Chassis & Switch Telemetry" />
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(420px, 1fr))', gap: '16px' }}>
@@ -1722,7 +1722,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.70rem', fontWeight: 800 }}>
-                  Tantra NMS ENTERPRISE MIB &amp; OID ENGINE
+                  TantraNMS ENTERPRISE MIB &amp; OID ENGINE
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>116 Standard MIBs &bull; 4,306 Multi-Vendor Telemetry OIDs</span>
               </div>

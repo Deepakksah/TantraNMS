@@ -1,11 +1,11 @@
 @echo off
 setlocal enabledelayedexpansion
-title V-NMS Full-Stack Launcher
+title TantraNMS Full-Stack Launcher
 
 echo =====================================================================
-echo                V-NMS ENTERPRISE MANAGEMENT SYSTEM
+echo                TantraNMS ENTERPRISE MANAGEMENT SYSTEM
 echo =====================================================================
-echo [INFO] Initializing V-NMS Full-Stack Application...
+echo [INFO] Initializing TantraNMS Full-Stack Application...
 echo.
 
 :: Ensure all standard paths are active in this session
@@ -25,20 +25,20 @@ if %errorlevel% neq 0 (
 echo.
 echo [2/3] Starting Go Backend Server on http://127.0.0.1:8081 ...
 if exist "%~dp0backend\vnms-server.exe" (
-    start "V-NMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && vnms-server.exe"
+    start "TantraNMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && vnms-server.exe"
 ) else (
-    start "V-NMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && go run ./cmd/server"
+    start "TantraNMS Backend (Port 8081)" cmd /k "cd /d %~dp0backend && go run ./cmd/server"
 )
 
 :: 3. Launch Frontend (React + Vite)
 echo.
 echo [3/3] Starting React Vite Dashboard on http://localhost:5173 ...
-start "V-NMS Frontend (Port 5173)" cmd /k "cd /d %~dp0frontend && npm run dev -- --host 127.0.0.1 --port 5173"
+start "TantraNMS Frontend (Port 5173)" cmd /k "cd /d %~dp0frontend && npm run dev -- --host 127.0.0.1 --port 5173"
 
 :: 4. Information & Browser launch
 echo.
 echo =====================================================================
-echo  V-NMS Application Launched Successfully!
+echo  TantraNMS Application Launched Successfully!
 echo  -------------------------------------------------------------
 echo  API Server:        http://127.0.0.1:8081
 echo  Web Dashboard:     http://localhost:5173

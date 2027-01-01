@@ -181,12 +181,12 @@ func HandleGetCertificatesAndDNSBL(c *gin.Context) {
 	now := time.Now()
 	certs := []SecurityAudit{
 		{
-			ID: 1, Domain: "v-nms.com", Port: 443, Issuer: "Let's Encrypt Authority X3",
+			ID: 1, Domain: "tantranms.com", Port: 443, Issuer: "Let's Encrypt Authority X3",
 			DaysRemaining: 74, TlsVersion: "TLSv1.3", CipherSuite: "TLS_AES_256_GCM_SHA384",
 			Status: "VALID", DnsblStatus: "CLEAN (0/25 Listed)", LastCheckedAt: now,
 		},
 		{
-			ID: 2, Domain: "api.v-nms.com", Port: 443, Issuer: "DigiCert Global Root G2",
+			ID: 2, Domain: "api.tantranms.com", Port: 443, Issuer: "DigiCert Global Root G2",
 			DaysRemaining: 182, TlsVersion: "TLSv1.3", CipherSuite: "TLS_AES_128_GCM_SHA256",
 			Status: "VALID", DnsblStatus: "CLEAN (0/25 Listed)", LastCheckedAt: now,
 		},
@@ -327,7 +327,7 @@ func HandleGetMonitoredServices(c *gin.Context) {
 	if len(list) == 0 {
 		defaults := []database.MonitoredServiceRecord{
 			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "HealthGo", Descr: "Veracity HealthGo CCTV Monitoring Engine", Protocol: "TCP Port Socket Handshake", Port: 8090, UserAccount: "SYSTEM", Status: "RUNNING", LatencyMs: 0.5, CpuPercent: 1.4, MemoryMb: 64, Pid: 20832},
-			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "vnms-server.exe", Descr: "V-NMS Gateway Core Service", Protocol: "Windows SCM", Port: 8081, UserAccount: "NT AUTHORITY\\SYSTEM", Status: "RUNNING", LatencyMs: 0.2, CpuPercent: 1.1, MemoryMb: 38, Pid: 1824},
+			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "vnms-server.exe", Descr: "TantraNMS Gateway Core Service", Protocol: "Windows SCM", Port: 8081, UserAccount: "NT AUTHORITY\\SYSTEM", Status: "RUNNING", LatencyMs: 0.2, CpuPercent: 1.1, MemoryMb: 38, Pid: 1824},
 			{DeviceHostname: "Local System (Windows Server)", OsType: "windows", ServiceName: "postgres.exe", Descr: "PostgreSQL Database Engine", Protocol: "Windows Service (Port 5432)", Port: 5432, UserAccount: "postgres", Status: "RUNNING", LatencyMs: 0.3, CpuPercent: 1.8, MemoryMb: 94, Pid: 3248},
 			{DeviceHostname: "WIN-0KBJVAPST46 (172.168.1.14)", OsType: "windows", ServiceName: "MSSQLSERVER", Descr: "Microsoft SQL Server Database Instance", Protocol: "WMI (Win32_Service)", Port: 1433, UserAccount: "NT SERVICE\\MSSQLSERVER", Status: "RUNNING", LatencyMs: 0.8, CpuPercent: 2.3, MemoryMb: 256, Pid: 2450},
 			{DeviceHostname: "linux-node-17 (172.168.1.17)", OsType: "linux", ServiceName: "dockerd", Descr: "Docker Engine Container Runtime", Protocol: "Systemd (systemctl)", Port: 2375, UserAccount: "root", Status: "RUNNING", LatencyMs: 1.1, CpuPercent: 0.9, MemoryMb: 68, Pid: 842},

@@ -259,7 +259,7 @@ export const FeaturesMasterView: React.FC<FeaturesMasterViewProps> = ({ onNaviga
                           </h4>
                         </div>
                         <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '2px 0 0 0' }}>
-                          Mapped to Tantra NMS Tab: <strong style={{ color: '#0284c7' }}>{cat.tab.toUpperCase()}</strong> • {cat.count} Native Models
+                          Mapped to TantraNMS Tab: <strong style={{ color: '#0284c7' }}>{cat.tab.toUpperCase()}</strong> • {cat.count} Native Models
                         </p>
                       </div>
                     </div>
@@ -593,7 +593,7 @@ export const FeaturesMasterView: React.FC<FeaturesMasterViewProps> = ({ onNaviga
               End-to-End Core Architecture Pipeline
             </h3>
             <p style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '4px' }}>
-              How Tantra NMS collects, processes, stores, and presents all 145 models with zero PHP lag
+              How TantraNMS collects, processes, stores, and presents all 145 models with zero PHP lag
             </p>
           </div>
 
@@ -710,7 +710,7 @@ export const FeaturesMasterView: React.FC<FeaturesMasterViewProps> = ({ onNaviga
 
               <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <span style={{ fontSize: '0.72rem', color: '#64748b', display: 'block', marginBottom: '4px' }}>
-                  Tantra NMS Target Go Engine Service
+                  TantraNMS Target Go Engine Service
                 </span>
                 <code style={{ fontSize: '0.82rem', color: '#16a34a', fontFamily: 'var(--font-mono)' }}>
                   {inspectedFeature.targetImplementation}

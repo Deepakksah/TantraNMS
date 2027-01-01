@@ -60,7 +60,7 @@ export const NtpView: React.FC<NtpViewProps> = () => {
   const [filterTab, setFilterTab] = useState<'servers' | 'all' | 'synced' | 'pending'>('servers');
   const [liveClock, setLiveClock] = useState<string>('');
 
-  // Ticking live clock for Tantra NMS Master Server Time
+  // Ticking live clock for TantraNMS Master Server Time
   useEffect(() => {
     const updateTime = () => {
       const now = new Date();
@@ -78,7 +78,7 @@ export const NtpView: React.FC<NtpViewProps> = () => {
     return () => clearInterval(timer);
   }, []);
 
-  // Fetch live NTP status from Tantra NMS backend API
+  // Fetch live NTP status from TantraNMS backend API
   const fetchNtpStatus = async () => {
     try {
       const res = await axios.get<NtpStatusResponse>('/api/v1/ntp/status', { timeout: 4000 });
@@ -130,7 +130,7 @@ export const NtpView: React.FC<NtpViewProps> = () => {
       const res = await axios.post('/api/v1/ntp/sync-all');
       if (res.data && res.data.success) {
         setSyncMessage({
-          text: `Success: ${res.data.synced_count} nodes synchronized with Tantra NMS Master Clock (UDP:123)!`,
+          text: `Success: ${res.data.synced_count} nodes synchronized with TantraNMS Master Clock (UDP:123)!`,
           type: 'success'
         });
         await fetchNtpStatus();

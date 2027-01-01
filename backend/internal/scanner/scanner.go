@@ -995,7 +995,7 @@ func RunNetworkDiscovery(targetSubnet string) ([]DiscoveredTarget, error) {
 			case 8080:
 				serviceName = "Web-8080"
 			case 8081:
-				serviceName = "V-NMS-8081"
+				serviceName = "TantraNMS-8081"
 			case 9090:
 				serviceName = "Cockpit-9090"
 			case 27017:

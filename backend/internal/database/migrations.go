@@ -380,7 +380,7 @@ func RunAutoMigrations() error {
 	-- 13. NTP Clock Synchronization Tracking
 	CREATE TABLE IF NOT EXISTS device_ntp_sync (
 		device_id INT PRIMARY KEY REFERENCES devices(id) ON DELETE CASCADE,
-		configured_server VARCHAR(255) DEFAULT '172.168.1.10 (V-NMS Master)',
+		configured_server VARCHAR(255) DEFAULT '172.168.1.10 (TantraNMS Master)',
 		last_synced_at TIMESTAMPTZ,
 		offset_ms DOUBLE PRECISION DEFAULT 3420.0,
 		stratum INT DEFAULT 3,

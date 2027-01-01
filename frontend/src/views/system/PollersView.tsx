@@ -29,7 +29,7 @@ export const PollersView: React.FC<PollersViewProps> = ({ devices = [] }) => {
           <div style={{ fontSize: '2rem', fontWeight: 800, color: '#16a34a', marginTop: '8px' }}>
             1 Online
           </div>
-          <p style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>Tantra NMS Windows Core Service</p>
+          <p style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>TantraNMS Windows Core Service</p>
         </div>
 
         <div className="glass-panel" style={{ padding: '20px', backgroundColor: '#ffffff' }}>

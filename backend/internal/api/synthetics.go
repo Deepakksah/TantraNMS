@@ -58,12 +58,12 @@ func HandleGetSyntheticsWeb(c *gin.Context) {
 	now := time.Now()
 	waterfalls := []WebTtfbWaterfall{
 		{
-			TargetURL: "https://v-nms.com/login", DnsLookupMs: 4.2, TcpConnectMs: 8.5,
+			TargetURL: "https://tantranms.com/login", DnsLookupMs: 4.2, TcpConnectMs: 8.5,
 			TlsHandshakeMs: 14.1, TtfbMs: 42.0, DownloadMs: 18.2, TotalLoadMs: 87.0,
 			StatusCode: 200, Status: "FAST", LastTestedAt: now,
 		},
 		{
-			TargetURL: "https://api.v-nms.com/v1/health", DnsLookupMs: 2.1, TcpConnectMs: 5.4,
+			TargetURL: "https://api.tantranms.com/v1/health", DnsLookupMs: 2.1, TcpConnectMs: 5.4,
 			TlsHandshakeMs: 11.2, TtfbMs: 18.5, DownloadMs: 3.1, TotalLoadMs: 40.3,
 			StatusCode: 200, Status: "FAST", LastTestedAt: now,
 		},
@@ -108,8 +108,8 @@ func HandleGetSyntheticsWeb(c *gin.Context) {
 func HandleGetSyntheticsSpecialized(c *gin.Context) {
 	now := time.Now()
 	spec := SpecializedSynthetics{
-		HttpRegexTarget:     "https://v-nms.com",
-		HttpRegexPattern:    `<title>V-NMS Enterprise NOC.*</title>`,
+		HttpRegexTarget:     "https://tantranms.com",
+		HttpRegexPattern:    `<title>TantraNMS Enterprise NOC.*</title>`,
 		HttpRegexMatched:    true,
 		DnsQueryDomain:      "corp.internal.local",
 		DnsRecordType:       "A",

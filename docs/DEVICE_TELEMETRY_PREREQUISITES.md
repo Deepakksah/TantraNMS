@@ -1,30 +1,30 @@
-# V-NMS — Device Monitoring Prerequisites & Live Telemetry Guide
+# TantraNMS — Device Monitoring Prerequisites & Live Telemetry Guide
 ## Standard Operating Procedure: Pre-Install Checklist, "If Missing" Fix Playbook, and Real Telemetry Architecture
 
 **Document Version:** 2.1 (Enterprise Telemetry & Memory Modal Standard)  
 **Applicability:** Windows Servers, Linux Compute Nodes, Workstations, Core/Distribution Switches, Perimeter Firewalls  
-**Central Monitoring Server (V-NMS Host):** `172.168.1.11` (Port 8081)
+**Central Monitoring Server (TantraNMS Host):** `172.168.1.11` (Port 8081)
 
 ---
 
 ## 1. Executive Summary & Zero Dummy Data Policy
 
-V-NMS enforces strict compliance with **Enterprise NOC Telemetry Standards**:
+TantraNMS enforces strict compliance with **Enterprise NOC Telemetry Standards**:
 - **Zero Dummy Data Guarantee**: All synthetic, randomized, or hardcoded fallback percentages (such as 18.4%, 22.1%) have been permanently removed from both backend Go engines and React UI dashboards.
-- **Truthful Telemetry**: If a remote server does not have an active SNMP agent or drops UDP packets, V-NMS truthfully displays `--` / unmonitored rather than fabricating numbers.
-- **Continuous 30s Polling**: Once the prerequisites below are met on any target machine, V-NMS autonomous background workers automatically ingest genuine multi-core CPU %, physical RAM %, and disk volume metrics every 30 seconds.
+- **Truthful Telemetry**: If a remote server does not have an active SNMP agent or drops UDP packets, TantraNMS truthfully displays `--` / unmonitored rather than fabricating numbers.
+- **Continuous 30s Polling**: Once the prerequisites below are met on any target machine, TantraNMS autonomous background workers automatically ingest genuine multi-core CPU %, physical RAM %, and disk volume metrics every 30 seconds.
 
 ---
 
 ## 2. What Must Be Pre-Installed? (Pre-Install Checklist)
 
-For any machine to stream real-time hardware telemetry into V-NMS, the following components must be pre-installed and active:
+For any machine to stream real-time hardware telemetry into TantraNMS, the following components must be pre-installed and active:
 
 ### 🖥️ Windows Server / Workstation Pre-Install Requirements:
 1. **Windows Feature**: `SNMP-Service` and `SNMP-Tools` (Remote Server Administration Tools).
 2. **Registry Parameters**:
    - `HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities` $\rightarrow$ Community name **`public`** with DWORD value `4` (`READ-ONLY`).
-   - `HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers` $\rightarrow$ Allowed hosts containing `172.168.1.11` (V-NMS IP) and `localhost`.
+   - `HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers` $\rightarrow$ Allowed hosts containing `172.168.1.11` (TantraNMS IP) and `localhost`.
 3. **Firewall Policy**: Inbound **UDP Port 161** must be explicitly allowed for all network profiles (Domain, Private, Public).
 4. **Service Daemon**: Windows Service `SNMP` set to `StartupType: Automatic` and in `Running` state.
 
@@ -38,7 +38,7 @@ For any machine to stream real-time hardware telemetry into V-NMS, the following
 
 ### 🔀 Network Switches & Firewalls (Cisco, Fortinet, Check Point):
 1. **SNMP v2c Agent**: Enabled with read-only community `public`.
-2. **Host Trap / Poll ACL**: Whitelisted V-NMS IP `172.168.1.11`.
+2. **Host Trap / Poll ACL**: Whitelisted TantraNMS IP `172.168.1.11`.
 3. **Management Interface**: Interface carrying LAN IP must have SNMP administrative access enabled.
 
 ---
@@ -47,12 +47,12 @@ For any machine to stream real-time hardware telemetry into V-NMS, the following
 
 If any component is missing or unconfigured, use this quick reference table to diagnose and resolve it in under 60 seconds:
 
-| Component / Requirement | How to Check if Missing? (Diagnostic Command) | Symptom on V-NMS Dashboard | Exact Fix Command (If Missing) |
+| Component / Requirement | How to Check if Missing? (Diagnostic Command) | Symptom on TantraNMS Dashboard | Exact Fix Command (If Missing) |
 | :--- | :--- | :--- | :--- |
 | **Windows SNMP Feature** | `Get-WindowsFeature SNMP-Service` | CPU & Memory show `--` / unmonitored | `Install-WindowsFeature -Name SNMP-Service -IncludeManagementTools` |
 | **Windows SNMP Service State** | `Get-Service SNMP` | Device responds to Ping, but 0 OIDs returned | `Set-Service -Name SNMP -StartupType Automatic; Start-Service SNMP` |
 | **Windows Community String** | `Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities` | SNMP Timeout (Packet silently dropped) | `Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\ValidCommunities" -Name "public" -Value 4 -Type DWord` |
-| **Windows Allowed Managers** | `Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers` | SNMP Timeout from V-NMS host only | `Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "172.168.1.11" -Type String` |
+| **Windows Allowed Managers** | `Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers` | SNMP Timeout from TantraNMS host only | `Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\SNMP\Parameters\PermittedManagers" -Name "2" -Value "172.168.1.11" -Type String` |
 | **Windows UDP 161 Firewall** | `Get-NetFirewallRule -DisplayName "SNMP UDP-In 161"` | Port 161 filtered; Wireshark shows no response | `New-NetFirewallRule -DisplayName "SNMP UDP-In 161" -Direction Inbound -Protocol UDP -LocalPort 161 -Action Allow` |
 | **Linux Net-SNMP Package** | `rpm -q net-snmp` or `dpkg -l snmpd` | CPU, RAM & Disk show unmonitored | `dnf install -y net-snmp net-snmp-utils` (RHEL/OL) or `apt-get install -y snmpd` (Ubuntu) |
 | **Linux Config (`snmpd.conf`)** | `cat /etc/snmp/snmpd.conf \| grep rocommunity` | Remote SNMP queries rejected / timeout | `echo -e "agentAddress udp:161\nrocommunity public 172.168.1.0/24\nrocommunity public default" > /etc/snmp/snmpd.conf` |
@@ -98,7 +98,7 @@ The following automated remediation was successfully deployed:
 ### Verified Fleet Telemetry (Live Data Table):
 | IP Address | Hostname | Platform | Real CPU % | Real RAM % | Real Disk % | Monitoring Engine |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **172.168.1.11** | WIN-TBI5QJB6P82 | Windows Server (Local V-NMS) | **5.3%** | **40.0%** | **8.9%** | Windows Kernel API |
+| **172.168.1.11** | WIN-TBI5QJB6P82 | Windows Server (Local TantraNMS) | **5.3%** | **40.0%** | **8.9%** | Windows Kernel API |
 | **172.168.1.12** | WIN-S6S7597BION | Windows Server 2022 | **3.2%** | **76.6%** | **22.0%** | Live SNMP Poller |
 | **172.168.1.13** | WIN-49GSPF4PDUB | Windows Server 2022 | **0.1%** | **52.1%** | **15.3%** | Live SNMP Poller |
 | **172.168.1.14** | WIN-0KBJVAPST46 | Windows Server 2022 | **5.8%** | **34.1%** | **67.4%** | Live SNMP Poller |

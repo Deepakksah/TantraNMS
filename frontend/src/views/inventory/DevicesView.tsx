@@ -663,7 +663,7 @@ export const DevicesView: React.FC<DevicesViewProps> = ({
         badgeColor="blue"
         actions={
           <>
-            <ExportButtons data={filteredDevices} filenamePrefix="vnms_devices" title="Device Inventory" />
+            <ExportButtons data={filteredDevices} filenamePrefix="tantranms_devices" title="Device Inventory" />
 
             {devices.length > 0 && onClearAllDevices && (
               <button

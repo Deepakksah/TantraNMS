@@ -833,7 +833,7 @@ func SeedDefaultUsers() error {
 		if err == nil {
 			opAcc := models.User{
 				Username:     "operator",
-				Email:        "operator@vnms.local",
+				Email:        "operator@tantranms.local",
 				FullName:     "Enterprise Operator",
 				Phone:        "+91 9876543211",
 				Department:   "Infrastructure Monitoring",
