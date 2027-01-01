@@ -86,8 +86,10 @@ func StartRetentionCleaner(retentionDays int) {
 			retentionDays,
 		)
 		if err == nil && tag.RowsAffected() > 0 {
-			log.Printf("[Retention] Purged %d metric rows older than %d days", tag.RowsAffected(), retentionDays)
+			log.Printf("[Retention] Purged %d raw metric rows older than %d days", tag.RowsAffected(), retentionDays)
 		}
+		_, _ = database.Pool.Exec(ctx, `DELETE FROM device_metrics_hourly WHERE bucket_time < NOW() - INTERVAL '365 days'`)
+		_, _ = database.Pool.Exec(ctx, `DELETE FROM device_metrics_daily WHERE bucket_time < NOW() - INTERVAL '730 days'`)
 	}
 
 	go func() {
@@ -96,6 +98,25 @@ func StartRetentionCleaner(retentionDays int) {
 		defer ticker.Stop()
 		for range ticker.C {
 			runCleanup()
+		}
+	}()
+}
+
+// StartMetricsRollupWorker maintains compact hourly & daily metric rollups so
+// Weekly / Monthly / 3M / 6M / Yearly charts load instantaneously with real data.
+func StartMetricsRollupWorker() {
+	run := func() {
+		if err := database.RollupRecentMetrics(); err != nil {
+			log.Printf("[Rollup] Notice: %v", err)
+		}
+	}
+	go func() {
+		time.Sleep(5 * time.Second)
+		run()
+		ticker := time.NewTicker(10 * time.Minute)
+		defer ticker.Stop()
+		for range ticker.C {
+			run()
 		}
 	}()
 }

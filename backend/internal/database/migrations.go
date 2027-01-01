@@ -221,6 +221,33 @@ func RunAutoMigrations() error {
 	CREATE INDEX IF NOT EXISTS idx_device_metrics_query 
 	ON device_metrics (device_id, metric_type, recorded_at DESC);
 
+	-- 6b. Compact Hourly & Daily Rollup Tables (keeps 1-2+ years fast even after 90d raw purge)
+	CREATE TABLE IF NOT EXISTS device_metrics_hourly (
+		device_id INT NOT NULL,
+		metric_type VARCHAR(50) NOT NULL,
+		bucket_time TIMESTAMP WITH TIME ZONE NOT NULL,
+		val_1 FLOAT NOT NULL DEFAULT 0,
+		val_2 FLOAT NOT NULL DEFAULT 0,
+		sample_count INT NOT NULL DEFAULT 1,
+		PRIMARY KEY (device_id, metric_type, bucket_time)
+	);
+
+	CREATE INDEX IF NOT EXISTS idx_device_metrics_hourly_query
+	ON device_metrics_hourly (device_id, metric_type, bucket_time DESC);
+
+	CREATE TABLE IF NOT EXISTS device_metrics_daily (
+		device_id INT NOT NULL,
+		metric_type VARCHAR(50) NOT NULL,
+		bucket_time TIMESTAMP WITH TIME ZONE NOT NULL,
+		val_1 FLOAT NOT NULL DEFAULT 0,
+		val_2 FLOAT NOT NULL DEFAULT 0,
+		sample_count INT NOT NULL DEFAULT 1,
+		PRIMARY KEY (device_id, metric_type, bucket_time)
+	);
+
+	CREATE INDEX IF NOT EXISTS idx_device_metrics_daily_query
+	ON device_metrics_daily (device_id, metric_type, bucket_time DESC);
+
 	-- 7. Personnel & Alert Recipients Table
 	CREATE TABLE IF NOT EXISTS alert_recipients (
 		id SERIAL PRIMARY KEY,

@@ -107,6 +107,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
   const [probesList, setProbesList] = useState<any[]>([]);
   const [maintenanceWindows, setMaintenanceWindows] = useState<any[]>([]);
   const [extensibilityData, setExtensibilityData] = useState<any>(null);
+  const [trendData, setTrendData] = useState<Array<{
+    period: string;
+    latency: number;
+    bandwidthIn: number;
+    bandwidthOut: number;
+    availability: number;
+  }>>([]);
   const [hoveredCell, setHoveredCell] = useState<{
     device: string;
     period: string;
@@ -257,47 +264,27 @@ export const ReportsView: React.FC<ReportsViewProps> = ({ devices }) => {
     ? Number((devices.reduce((acc, d) => acc + (d.last_ping_ms || 0), 0) / totalNodes).toFixed(2))
     : 0.5;
 
-  // Chart time-series historical data based on timeframe
-  const trendData = useMemo(() => {
-    switch (timeframe) {
-      case 'daily':
-        return Array.from({ length: 24 }, (_, i) => ({
-          period: `${String(i).padStart(2, '0')}:00`,
-          latency: Number((avgPing + (i % 4 === 0 ? 0.3 : i % 5 === 0 ? -0.1 : 0.05)).toFixed(2)),
-          bandwidthIn: Number((2.4 + (i > 8 && i < 18 ? 3.8 : 0.8)).toFixed(1)),
-          bandwidthOut: Number((1.8 + (i > 8 && i < 18 ? 2.9 : 0.6)).toFixed(1)),
-          availability: i === 3 ? 99.4 : 100
-        }));
-      case 'weekly':
-        return [
-          { period: 'Mon', latency: avgPing, bandwidthIn: 5.8, bandwidthOut: 4.2, availability: 99.98 },
-          { period: 'Tue', latency: Number((avgPing + 0.1).toFixed(2)), bandwidthIn: 6.4, bandwidthOut: 4.8, availability: 100 },
-          { period: 'Wed', latency: avgPing, bandwidthIn: 6.9, bandwidthOut: 5.1, availability: 99.95 },
-          { period: 'Thu', latency: Number((avgPing + 0.05).toFixed(2)), bandwidthIn: 6.2, bandwidthOut: 4.6, availability: 100 },
-          { period: 'Fri', latency: avgPing, bandwidthIn: 5.5, bandwidthOut: 3.9, availability: 99.99 },
-          { period: 'Sat', latency: Number((avgPing - 0.1).toFixed(2)), bandwidthIn: 2.1, bandwidthOut: 1.4, availability: 100 },
-          { period: 'Sun', latency: Number((avgPing - 0.1).toFixed(2)), bandwidthIn: 1.9, bandwidthOut: 1.2, availability: 100 }
-        ];
-      case 'monthly':
-        return Array.from({ length: 30 }, (_, i) => ({
-          period: `D${i + 1}`,
-          latency: Number((avgPing + (i % 7 === 0 ? 0.2 : 0)).toFixed(2)),
-          bandwidthIn: Number((3.5 + Math.sin(i / 3) * 1.5).toFixed(1)),
-          bandwidthOut: Number((2.8 + Math.cos(i / 3) * 1.2).toFixed(1)),
-          availability: i === 14 ? 99.2 : 99.98
-        }));
-      case 'yearly': {
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return months.map((m, i) => ({
-          period: m,
-          latency: Number((avgPing * (0.94 + ((i * 3) % 13) * 0.01)).toFixed(2)),
-          bandwidthIn: Number((4.5 + Math.sin(i / 2) * 1.8).toFixed(1)),
-          bandwidthOut: Number((3.2 + Math.cos(i / 2) * 1.4).toFixed(1)),
-          availability: i === 9 ? 99.94 : 99.98
-        }));
-      }
-    }
-  }, [timeframe, avgPing]);
+  // Fetch genuine aggregated historical fleet trend from PostgreSQL for Daily/Weekly/Monthly/Yearly
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/v1/metrics/trend?range=${timeframe}`)
+      .then(r => r.json())
+      .then(data => {
+        if (cancelled) return;
+        const pts = Array.isArray(data?.trend) ? data.trend : [];
+        setTrendData(pts.map((p: any) => ({
+          period: String(p.period || ''),
+          latency: Number(Number(p.latency || 0).toFixed(2)),
+          bandwidthIn: Number(Number(p.bandwidthIn || 0).toFixed(2)),
+          bandwidthOut: Number(Number(p.bandwidthOut || 0).toFixed(2)),
+          availability: Number(Number(p.availability || 0).toFixed(2)),
+        })));
+      })
+      .catch(() => {
+        if (!cancelled) setTrendData([]);
+      });
+    return () => { cancelled = true; };
+  }, [timeframe]);
 
   // Genuine mathematical SLA calculator derived from actual quarter outage logs
   const calculateDeviceSla = (dev: Device): number => {

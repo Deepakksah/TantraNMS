@@ -47,9 +47,9 @@ export const DeviceChartsModal: React.FC<DeviceChartsModalProps> = ({
 
   useEffect(() => {
     if (device?.id) {
-      axios.get(`/api/v1/devices/${device.id}/metrics?type=ping&limit=30`)
+      axios.get(`/api/v1/devices/${device.id}/metrics?type=ping&range=${timeframe}`)
         .then(res => {
-          if (res.data?.metrics && Array.isArray(res.data.metrics) && res.data.metrics.length > 0) {
+          if (res.data?.metrics && Array.isArray(res.data.metrics)) {
             setDbMetrics(res.data.metrics);
           }
         })
@@ -63,29 +63,35 @@ export const DeviceChartsModal: React.FC<DeviceChartsModalProps> = ({
         })
         .catch(() => { });
     }
-  }, [device?.id, pingingId, pollingId]);
+  }, [device?.id, timeframe, pingingId, pollingId]);
 
   const history = useMemo(() => {
     if (!device) return [];
     const baseHistory = getDeviceTelemetryHistory(device, timeframe);
 
-    // If live 1h view and real metrics exist in PostgreSQL, overlay actual recorded timestamps and ping latencies
-    if (timeframe === '1h' && dbMetrics.length > 0) {
-      const reversedDb = [...dbMetrics].reverse();
-      return reversedDb.map((m, idx) => {
+    // Overlay real aggregated PostgreSQL metrics whenever available for the selected timeframe
+    if (dbMetrics.length > 0) {
+      return dbMetrics.map((m, idx) => {
         const d = new Date(m.recorded_at);
-        const timeStr = !isNaN(d.getTime())
-          ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-          : `T-${reversedDb.length - idx}`;
+        let timeStr = `T-${dbMetrics.length - idx}`;
+        if (!isNaN(d.getTime())) {
+          if (timeframe === '30d') {
+            timeStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+          } else if (timeframe === '7d') {
+            timeStr = `${d.getMonth() + 1}/${d.getDate()} ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+          } else {
+            timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          }
+        }
 
-        const fallbackPoint = baseHistory[idx % baseHistory.length] || { inTraffic: 4.5, outTraffic: 3.2, cpu: 15, memory: 28, packetsPerSec: 120 };
+        const fallbackPoint = baseHistory[idx % baseHistory.length] || { inTraffic: 0, outTraffic: 0, cpu: 0, memory: 0, packetsPerSec: 0 };
         return {
           time: timeStr,
           inTraffic: fallbackPoint.inTraffic,
           outTraffic: fallbackPoint.outTraffic,
           cpu: fallbackPoint.cpu,
           memory: fallbackPoint.memory,
-          latency: Number(m.val_1.toFixed(2)),
+          latency: Number(Number(m.val_1 || 0).toFixed(2)),
           packetsPerSec: fallbackPoint.packetsPerSec
         };
       });
@@ -292,6 +298,18 @@ export const DeviceChartsModal: React.FC<DeviceChartsModalProps> = ({
               </div>
               <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '4px 0 0 0' }}>
                 IP: <strong style={{ color: '#0284c7', fontFamily: 'var(--font-mono)' }}>{device.ip_address}</strong> • Model: <strong>{device.hardware || 'Enterprise Hardware'}</strong> • OS: <strong style={{ color: '#0f172a' }}>{device.os || 'Enterprise OS'}</strong>
+                {' • '}Uptime:{' '}
+                <strong style={{ color: device.status && (device.uptime_seconds || 0) > 0 ? '#15803d' : '#64748b', fontFamily: 'var(--font-mono)' }}>
+                  {(() => {
+                    const sec = Number(device.uptime_seconds || 0);
+                    if (!device.status) return 'OFFLINE';
+                    if (sec <= 0) return 'N/A (SNMP off)';
+                    const days = Math.floor(sec / 86400);
+                    const hrs = Math.floor((sec % 86400) / 3600);
+                    const mins = Math.floor((sec % 3600) / 60);
+                    return days > 0 ? `${days}d ${hrs}h ${mins}m` : hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+                  })()}
+                </strong>
               </p>
               {device.device_type !== 'switch' && (
                 (() => {

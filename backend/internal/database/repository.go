@@ -280,6 +280,320 @@ func GetRecentMetrics(deviceID int, metricType string, limit int) ([]models.Metr
 	return points, nil
 }
 
+// RollupRecentMetrics aggregates raw device_metrics into compact hourly & daily rollup tables.
+// Runs incrementally (last 48h raw -> hourly, last 35d hourly -> daily) so it stays fast and idempotent.
+func RollupRecentMetrics() error {
+	if Pool == nil {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	// 1. Raw -> Hourly (last 48 hours)
+	hourlySQL := `
+		INSERT INTO device_metrics_hourly (device_id, metric_type, bucket_time, val_1, val_2, sample_count)
+		SELECT
+			device_id,
+			metric_type,
+			date_trunc('hour', recorded_at) AS bucket_time,
+			AVG(val_1) AS val_1,
+			AVG(val_2) AS val_2,
+			COUNT(*)::int AS sample_count
+		FROM device_metrics
+		WHERE recorded_at >= NOW() - INTERVAL '48 hours'
+		GROUP BY device_id, metric_type, date_trunc('hour', recorded_at)
+		ON CONFLICT (device_id, metric_type, bucket_time) DO UPDATE SET
+			val_1 = EXCLUDED.val_1,
+			val_2 = EXCLUDED.val_2,
+			sample_count = EXCLUDED.sample_count
+	`
+	if _, err := Pool.Exec(ctx, hourlySQL); err != nil {
+		return fmt.Errorf("hourly rollup failed: %w", err)
+	}
+
+	// 2. Hourly -> Daily (last 35 days)
+	dailySQL := `
+		INSERT INTO device_metrics_daily (device_id, metric_type, bucket_time, val_1, val_2, sample_count)
+		SELECT
+			device_id,
+			metric_type,
+			date_trunc('day', bucket_time) AS bucket_time,
+			SUM(val_1 * sample_count) / NULLIF(SUM(sample_count), 0) AS val_1,
+			SUM(val_2 * sample_count) / NULLIF(SUM(sample_count), 0) AS val_2,
+			SUM(sample_count)::int AS sample_count
+		FROM device_metrics_hourly
+		WHERE bucket_time >= NOW() - INTERVAL '35 days'
+		GROUP BY device_id, metric_type, date_trunc('day', bucket_time)
+		ON CONFLICT (device_id, metric_type, bucket_time) DO UPDATE SET
+			val_1 = EXCLUDED.val_1,
+			val_2 = EXCLUDED.val_2,
+			sample_count = EXCLUDED.sample_count
+	`
+	if _, err := Pool.Exec(ctx, dailySQL); err != nil {
+		return fmt.Errorf("daily rollup failed: %w", err)
+	}
+	return nil
+}
+
+// GetMetricsByRange returns genuine time-bucketed PostgreSQL metrics for 1h/6h/24h/7d/1m/3m/6m/1y.
+// Returns (chronological points, resolution label, error).
+func GetMetricsByRange(deviceID int, metricType string, rangeKey string, fallbackLimit int) ([]models.MetricPoint, string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	key := strings.ToLower(strings.TrimSpace(rangeKey))
+	var query string
+	var args []interface{}
+	var resolution string
+
+	switch key {
+	case "1h", "daily_1h":
+		resolution = "raw"
+		query = `
+			SELECT device_id, metric_type, val_1, val_2, recorded_at
+			FROM device_metrics
+			WHERE device_id = $1 AND metric_type = $2 AND recorded_at >= NOW() - INTERVAL '1 hour'
+			ORDER BY recorded_at ASC
+			LIMIT 300
+		`
+		args = []interface{}{deviceID, metricType}
+	case "6h":
+		resolution = "5m"
+		query = `
+			SELECT
+				$1::int AS device_id,
+				$2::text AS metric_type,
+				AVG(val_1) AS val_1,
+				AVG(val_2) AS val_2,
+				to_timestamp(floor(extract(epoch from recorded_at) / 300) * 300) AS recorded_at
+			FROM device_metrics
+			WHERE device_id = $1 AND metric_type = $2 AND recorded_at >= NOW() - INTERVAL '6 hours'
+			GROUP BY 5
+			ORDER BY 5 ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	case "24h", "1d", "daily":
+		resolution = "15m"
+		query = `
+			SELECT
+				$1::int AS device_id,
+				$2::text AS metric_type,
+				AVG(val_1) AS val_1,
+				AVG(val_2) AS val_2,
+				to_timestamp(floor(extract(epoch from recorded_at) / 900) * 900) AS recorded_at
+			FROM device_metrics
+			WHERE device_id = $1 AND metric_type = $2 AND recorded_at >= NOW() - INTERVAL '24 hours'
+			GROUP BY 5
+			ORDER BY 5 ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	case "7d", "1w", "weekly":
+		resolution = "1h"
+		query = `
+			SELECT device_id, metric_type, val_1, val_2, bucket_time AS recorded_at
+			FROM device_metrics_hourly
+			WHERE device_id = $1 AND metric_type = $2 AND bucket_time >= NOW() - INTERVAL '7 days'
+			ORDER BY bucket_time ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	case "1m", "30d", "monthly":
+		resolution = "1h"
+		query = `
+			SELECT device_id, metric_type, val_1, val_2, bucket_time AS recorded_at
+			FROM device_metrics_hourly
+			WHERE device_id = $1 AND metric_type = $2 AND bucket_time >= NOW() - INTERVAL '30 days'
+			ORDER BY bucket_time ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	case "3m", "90d":
+		resolution = "1d"
+		query = `
+			SELECT device_id, metric_type, val_1, val_2, bucket_time AS recorded_at
+			FROM device_metrics_daily
+			WHERE device_id = $1 AND metric_type = $2 AND bucket_time >= NOW() - INTERVAL '90 days'
+			ORDER BY bucket_time ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	case "6m", "180d":
+		resolution = "1d"
+		query = `
+			SELECT device_id, metric_type, val_1, val_2, bucket_time AS recorded_at
+			FROM device_metrics_daily
+			WHERE device_id = $1 AND metric_type = $2 AND bucket_time >= NOW() - INTERVAL '180 days'
+			ORDER BY bucket_time ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	case "1y", "365d", "yearly":
+		resolution = "1d"
+		query = `
+			SELECT device_id, metric_type, val_1, val_2, bucket_time AS recorded_at
+			FROM device_metrics_daily
+			WHERE device_id = $1 AND metric_type = $2 AND bucket_time >= NOW() - INTERVAL '365 days'
+			ORDER BY bucket_time ASC
+		`
+		args = []interface{}{deviceID, metricType}
+	default:
+		if fallbackLimit <= 0 {
+			fallbackLimit = 60
+		}
+		pts, err := GetRecentMetrics(deviceID, metricType, fallbackLimit)
+		return pts, "raw", err
+	}
+
+	rows, err := Pool.Query(ctx, query, args...)
+	if err != nil {
+		return nil, resolution, err
+	}
+	defer rows.Close()
+
+	points := make([]models.MetricPoint, 0)
+	for rows.Next() {
+		var p models.MetricPoint
+		if err := rows.Scan(&p.DeviceID, &p.MetricType, &p.Val1, &p.Val2, &p.RecordedAt); err != nil {
+			return nil, resolution, err
+		}
+		points = append(points, p)
+	}
+
+	// If rollup table has no rows yet for 7d/1m/3m/6m/1y, fall back to live aggregation from raw device_metrics
+	if len(points) == 0 && (resolution == "1h" || resolution == "1d") {
+		trunc := "hour"
+		interval := "7 days"
+		switch key {
+		case "1m", "30d", "monthly":
+			interval = "30 days"
+		case "3m", "90d":
+			trunc = "day"
+			interval = "90 days"
+		case "6m", "180d":
+			trunc = "day"
+			interval = "180 days"
+		case "1y", "365d", "yearly":
+			trunc = "day"
+			interval = "365 days"
+		}
+		fbQuery := fmt.Sprintf(`
+			SELECT
+				$1::int AS device_id,
+				$2::text AS metric_type,
+				AVG(val_1) AS val_1,
+				AVG(val_2) AS val_2,
+				date_trunc('%s', recorded_at) AS recorded_at
+			FROM device_metrics
+			WHERE device_id = $1 AND metric_type = $2 AND recorded_at >= NOW() - INTERVAL '%s'
+			GROUP BY 5
+			ORDER BY 5 ASC
+		`, trunc, interval)
+		fbRows, fbErr := Pool.Query(ctx, fbQuery, deviceID, metricType)
+		if fbErr == nil {
+			defer fbRows.Close()
+			for fbRows.Next() {
+				var p models.MetricPoint
+				if err := fbRows.Scan(&p.DeviceID, &p.MetricType, &p.Val1, &p.Val2, &p.RecordedAt); err == nil {
+					points = append(points, p)
+				}
+			}
+		}
+	}
+
+	return points, resolution, nil
+}
+
+// GlobalTrendPoint represents a fleet-wide aggregated historical datapoint for ReportsView.
+type GlobalTrendPoint struct {
+	Period       string  `json:"period"`
+	Timestamp    string  `json:"timestamp"`
+	Latency      float64 `json:"latency"`
+	BandwidthIn  float64 `json:"bandwidthIn"`
+	BandwidthOut float64 `json:"bandwidthOut"`
+	Availability float64 `json:"availability"`
+	Samples      int     `json:"samples"`
+}
+
+// GetGlobalMetricsTrend aggregates genuine fleet latency, traffic, and availability from PostgreSQL.
+func GetGlobalMetricsTrend(rangeKey string) ([]GlobalTrendPoint, string, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	key := strings.ToLower(strings.TrimSpace(rangeKey))
+	var table, timeCol, interval, trunc, labelFmt, resolution string
+
+	switch key {
+	case "daily", "24h":
+		table = "device_metrics"
+		timeCol = "recorded_at"
+		interval = "24 hours"
+		trunc = "hour"
+		labelFmt = "HH24:MI"
+		resolution = "1h"
+	case "weekly", "7d":
+		table = "device_metrics_hourly"
+		timeCol = "bucket_time"
+		interval = "7 days"
+		trunc = "day"
+		labelFmt = "Dy DD"
+		resolution = "1d"
+	case "monthly", "30d", "1m":
+		table = "device_metrics_daily"
+		timeCol = "bucket_time"
+		interval = "30 days"
+		trunc = "day"
+		labelFmt = "Mon DD"
+		resolution = "1d"
+	case "yearly", "365d", "1y":
+		table = "device_metrics_daily"
+		timeCol = "bucket_time"
+		interval = "365 days"
+		trunc = "month"
+		labelFmt = "Mon YYYY"
+		resolution = "1mo"
+	default:
+		table = "device_metrics_hourly"
+		timeCol = "bucket_time"
+		interval = "7 days"
+		trunc = "day"
+		labelFmt = "Dy DD"
+		resolution = "1d"
+	}
+
+	query := fmt.Sprintf(`
+		SELECT
+			date_trunc('%s', %s) AS bucket,
+			to_char(date_trunc('%s', %s), '%s') AS label,
+			COALESCE(AVG(val_1) FILTER (WHERE metric_type = 'ping' AND val_1 > 0), 0) AS avg_latency,
+			COALESCE(AVG(val_1) FILTER (WHERE metric_type = 'net_traffic'), 0) AS avg_in,
+			COALESCE(AVG(val_2) FILTER (WHERE metric_type = 'net_traffic'), 0) AS avg_out,
+			COALESCE(
+				100.0 * COUNT(*) FILTER (WHERE metric_type = 'ping' AND val_1 > 0)
+				/ NULLIF(COUNT(*) FILTER (WHERE metric_type = 'ping'), 0),
+				100.0
+			) AS availability,
+			COUNT(*)::int AS samples
+		FROM %s
+		WHERE %s >= NOW() - INTERVAL '%s'
+		GROUP BY 1, 2
+		ORDER BY 1 ASC
+	`, trunc, timeCol, trunc, timeCol, labelFmt, table, timeCol, interval)
+
+	rows, err := Pool.Query(ctx, query)
+	if err != nil {
+		return nil, resolution, err
+	}
+	defer rows.Close()
+
+	points := make([]GlobalTrendPoint, 0)
+	for rows.Next() {
+		var ts time.Time
+		var pt GlobalTrendPoint
+		if err := rows.Scan(&ts, &pt.Period, &pt.Latency, &pt.BandwidthIn, &pt.BandwidthOut, &pt.Availability, &pt.Samples); err != nil {
+			return nil, resolution, err
+		}
+		pt.Timestamp = ts.Format(time.RFC3339)
+		points = append(points, pt)
+	}
+	return points, resolution, nil
+}
+
 // InsertAlert creates an active alert record in PostgreSQL
 func InsertAlert(deviceID int, severity string, ruleName string, message string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -767,7 +1081,7 @@ func SaveRecipientSubscriptions(recipientID int, rules []models.RecipientDeviceR
 func ClearAllDevices() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	_, err := Pool.Exec(ctx, "TRUNCATE TABLE device_metrics, ports, sensors, alerts, recipient_device_rules, devices RESTART IDENTITY CASCADE;")
+	_, err := Pool.Exec(ctx, "TRUNCATE TABLE device_metrics, device_metrics_hourly, device_metrics_daily, ports, sensors, alerts, recipient_device_rules, devices RESTART IDENTITY CASCADE;")
 	return err
 }
 

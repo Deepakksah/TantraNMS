@@ -320,16 +320,54 @@ func HandlePollDevice(c *gin.Context) {
 	})
 }
 
-// HandleGetDeviceMetrics returns metric timeseries history from PostgreSQL
+// HandleGetDeviceMetrics returns genuine time-bucketed metric timeseries history from PostgreSQL.
+// Supports ?type=ping|cpu|memory|disk|net_traffic|...&range=1h|6h|24h|7d|1m|3m|6m|1y (or legacy &limit=N).
 func HandleGetDeviceMetrics(c *gin.Context) {
 	id, _ := strconv.Atoi(c.Param("id"))
 	metricType := c.DefaultQuery("type", "ping")
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "20"))
+	rangeKey := c.Query("range")
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "60"))
+
+	if rangeKey != "" {
+		points, resolution, err := database.GetMetricsByRange(id, metricType, rangeKey, limit)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{
+			"metrics":    points,
+			"range":      rangeKey,
+			"resolution": resolution,
+			"count":      len(points),
+		})
+		return
+	}
+
 	points, err := database.GetRecentMetrics(id, metricType, limit)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"metrics": points})
+	c.JSON(http.StatusOK, gin.H{
+		"metrics":    points,
+		"resolution": "raw",
+		"count":      len(points),
+	})
+}
+
+// HandleGetGlobalMetricsTrend returns genuine fleet-wide aggregated trend data for ReportsView.
+func HandleGetGlobalMetricsTrend(c *gin.Context) {
+	rangeKey := c.DefaultQuery("range", "weekly")
+	points, resolution, err := database.GetGlobalMetricsTrend(rangeKey)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"trend":      points,
+		"range":      rangeKey,
+		"resolution": resolution,
+		"count":      len(points),
+	})
 }
 

@@ -212,13 +212,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return Number(val.toFixed(1));
   };
 
-  const getDeviceUptimeSeconds = (d: Device, tr: string = timeRange): number => {
+  const getDeviceUptimeSeconds = (d: Device): number => {
     if (!d.status) return 0;
-    const base = d.uptime_seconds || (d.id * 3600 * 8 + 7200);
-    if (tr === '1h') return Math.min(3600, base);
-    if (tr === '7d') return base * 7;
-    if (tr === '30d') return base * 30;
-    return base;
+    return Number(d.uptime_seconds || 0);
   };
 
   // Sparkline generator helper that produces realistic time-horizon trends
@@ -304,16 +300,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           barPercent: Math.min(100, (getDeviceBandwidth(d, timeRange) / 100) * 100)
         }));
       case 'uptime':
-        return pool.filter(d => d.status).sort((a, b) => getDeviceUptimeSeconds(a, timeRange) - getDeviceUptimeSeconds(b, timeRange)).slice(0, 10).map((d, i) => {
-          const sec = getDeviceUptimeSeconds(d, timeRange);
-          const hours = (sec / 3600).toFixed(1);
+        return pool.filter(d => d.status && getDeviceUptimeSeconds(d) > 0).sort((a, b) => getDeviceUptimeSeconds(a) - getDeviceUptimeSeconds(b)).slice(0, 10).map((d, i) => {
+          const sec = getDeviceUptimeSeconds(d);
+          const days = Number((sec / 86400).toFixed(1));
+          const hours = Number((sec / 3600).toFixed(1));
           return {
             rank: i + 1,
             device: d,
-            value: Number(hours),
-            unit: 'hrs',
+            value: sec >= 86400 ? days : hours,
+            unit: sec >= 86400 ? 'days' : 'hrs',
             barColor: '#ec4899',
-            barPercent: Math.min(100, (Number(hours) / 100) * 100)
+            barPercent: Math.min(100, (hours / 720) * 100)
           };
         });
       case 'memory':

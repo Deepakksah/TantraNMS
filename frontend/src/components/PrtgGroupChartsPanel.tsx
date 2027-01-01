@@ -14,16 +14,17 @@ import { Check, AlertTriangle, XCircle, Activity, Download, Server, FileText } f
 import type { Device } from '../types';
 import { exportToCSV, exportVisualChartsToPDF } from '../utils/exportData';
 
-export type PrtgTimeRange = '1h' | '6h' | '24h' | '7d' | '1m' | '3m' | '6m';
+export type PrtgTimeRange = '1h' | '6h' | '24h' | '7d' | '1m' | '3m' | '6m' | '1y';
 
-const TIME_RANGE_OPTIONS: { id: PrtgTimeRange; label: string; hours: number; limit: number }[] = [
-  { id: '1h', label: '1 Hour', hours: 1, limit: 60 },
-  { id: '6h', label: '6 Hours', hours: 6, limit: 150 },
-  { id: '24h', label: '24 Hours', hours: 24, limit: 300 },
-  { id: '7d', label: '7 Days', hours: 24 * 7, limit: 500 },
-  { id: '1m', label: '1 Month', hours: 24 * 30, limit: 800 },
-  { id: '3m', label: '3 Months', hours: 24 * 90, limit: 1200 },
-  { id: '6m', label: '6 Months', hours: 24 * 180, limit: 1500 },
+const TIME_RANGE_OPTIONS: { id: PrtgTimeRange; label: string; hours: number; resolutionHint: string }[] = [
+  { id: '1h', label: '1 Hour', hours: 1, resolutionHint: 'RAW' },
+  { id: '6h', label: '6 Hours', hours: 6, resolutionHint: '5M AVG' },
+  { id: '24h', label: '24 Hours', hours: 24, resolutionHint: '15M AVG' },
+  { id: '7d', label: '7 Days', hours: 24 * 7, resolutionHint: '1H AVG' },
+  { id: '1m', label: '1 Month', hours: 24 * 30, resolutionHint: '1H AVG' },
+  { id: '3m', label: '3 Months', hours: 24 * 90, resolutionHint: '1D AVG' },
+  { id: '6m', label: '6 Months', hours: 24 * 180, resolutionHint: '1D AVG' },
+  { id: '1y', label: '1 Year', hours: 24 * 365, resolutionHint: '1D AVG' },
 ];
 
 interface PrtgGroupChartsPanelProps {
@@ -68,6 +69,7 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
   const [range, setRange] = useState<PrtgTimeRange>('24h');
   const [targetDeviceId, setTargetDeviceId] = useState<number | 'all'>(initialSelectedId);
   const [loadingReal, setLoadingReal] = useState<boolean>(false);
+  const [resolutionLabel, setResolutionLabel] = useState<string>('15m');
   const [autoRefresh, setAutoRefresh] = useState<boolean>(true);
   const [refreshTick, setRefreshTick] = useState<number>(0);
   const [exportingPdf, setExportingPdf] = useState<boolean>(false);
@@ -128,22 +130,16 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
     if (!activeDevice?.id) return;
     let cancelled = false;
     setLoadingReal(true);
-    const rangeCfg = TIME_RANGE_OPTIONS.find(o => o.id === range) || TIME_RANGE_OPTIONS[2];
-    const limit = rangeCfg.limit;
-    const cutoffMs = Date.now() - rangeCfg.hours * 3600 * 1000;
+    const sortChronological = (arr: MetricPoint[]) =>
+      [...arr].sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime());
 
-    const filterByCutoff = (arr: MetricPoint[]) => {
-      const sorted = [...arr].sort((a, b) => new Date(a.recorded_at).getTime() - new Date(b.recorded_at).getTime());
-      const filtered = sorted.filter(pt => {
-        const t = new Date(pt.recorded_at).getTime();
-        return isNaN(t) || t >= cutoffMs;
-      });
-      return filtered.length > 0 ? filtered : sorted;
-    };
-
+    let resolvedRes = '';
     const fetchType = (type: string) =>
-      axios.get(`/api/v1/devices/${activeDevice.id}/metrics?type=${type}&limit=${limit}`)
-        .then(r => r.data?.metrics || [])
+      axios.get(`/api/v1/devices/${activeDevice.id}/metrics?type=${type}&range=${range}`)
+        .then(r => {
+          if (r.data?.resolution && !resolvedRes) resolvedRes = r.data.resolution;
+          return r.data?.metrics || [];
+        })
         .catch(() => []);
 
     Promise.all([
@@ -160,17 +156,18 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
       axios.get(`/api/v1/devices/${activeDevice.id}/ports`).then(r => r.data?.ports || r.data || []).catch(() => []),
     ]).then(([ping, cpu, memory, disk, net_traffic, http, https, ssl, dns, app_health, ports]) => {
       if (cancelled) return;
+      setResolutionLabel(resolvedRes || range);
       setRealSeries({
-        ping: filterByCutoff(ping),
-        cpu: filterByCutoff(cpu),
-        memory: filterByCutoff(memory),
-        disk: filterByCutoff(disk),
-        net_traffic: filterByCutoff(net_traffic),
-        http: filterByCutoff(http),
-        https: filterByCutoff(https),
-        ssl: filterByCutoff(ssl),
-        dns: filterByCutoff(dns),
-        app_health: filterByCutoff(app_health),
+        ping: sortChronological(ping),
+        cpu: sortChronological(cpu),
+        memory: sortChronological(memory),
+        disk: sortChronological(disk),
+        net_traffic: sortChronological(net_traffic),
+        http: sortChronological(http),
+        https: sortChronological(https),
+        ssl: sortChronological(ssl),
+        dns: sortChronological(dns),
+        app_health: sortChronological(app_health),
       });
       setDevicePorts(Array.isArray(ports) ? ports : []);
     }).finally(() => {
@@ -267,9 +264,16 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
       const tsSource = baseSeries[i]?.recorded_at || pPt?.recorded_at || cPt?.recorded_at;
 
       const dt = tsSource ? new Date(tsSource) : new Date();
-      const label = !isNaN(dt.getTime())
-        ? `${dt.getMonth() + 1}/${dt.getDate()} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-        : `#${i + 1}`;
+      let label = `#${i + 1}`;
+      if (!isNaN(dt.getTime())) {
+        if (range === '3m' || range === '6m' || range === '1y') {
+          label = dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        } else if (range === '7d' || range === '1m') {
+          label = `${dt.getMonth() + 1}/${dt.getDate()} ${dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        } else {
+          label = dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+      }
 
       const pingMs = pPt ? Number(Number(pPt.val_1 || 0).toFixed(2)) : liveSummary.avgPing;
       const cpuPct = cPt ? Number(Number(cPt.val_1 || 0).toFixed(1)) : liveSummary.avgCpu;
@@ -303,7 +307,7 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
       });
     }
     return rows;
-  }, [realSeries, liveSummary, targetDeviceId, activeDevice]);
+  }, [realSeries, liveSummary, targetDeviceId, activeDevice, range]);
 
   const latestRow = timeSeriesData[timeSeriesData.length - 1] || {};
 
@@ -573,6 +577,21 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '5px 0' }}>
+          <span
+            title="Actual PostgreSQL aggregation bucket resolution"
+            style={{
+              fontSize: '0.66rem',
+              fontWeight: 700,
+              padding: '2px 7px',
+              borderRadius: '4px',
+              background: isDark ? 'rgba(56, 189, 248, 0.14)' : '#e0f2fe',
+              color: isDark ? '#38bdf8' : '#0369a1',
+              border: `1px solid ${isDark ? 'rgba(56, 189, 248, 0.35)' : '#bae6fd'}`,
+              letterSpacing: '0.03em',
+            }}
+          >
+            {resolutionLabel.toUpperCase()}
+          </span>
           <button
             onClick={() => setAutoRefresh(v => !v)}
             title="Toggle 30-second live auto-refresh"

@@ -61,6 +61,7 @@ func SetupRouter() *gin.Engine {
 		api.GET("/devices/:id/ping", HandlePingDevice)
 		api.POST("/devices/:id/poll", auth.AuthMiddleware(), HandlePollDevice)
 		api.GET("/devices/:id/metrics", HandleGetDeviceMetrics)
+		api.GET("/metrics/trend", HandleGetGlobalMetricsTrend)
 		api.GET("/storage", HandleGetAllStorage)
 		api.GET("/disks", HandleGetAllPhysicalDisks)
 

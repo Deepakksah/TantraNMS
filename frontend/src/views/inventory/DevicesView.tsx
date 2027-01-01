@@ -866,6 +866,7 @@ export const DevicesView: React.FC<DevicesViewProps> = ({
                 <th style={{ padding: '6px 10px' }}>HARDWARE &amp; OS</th>
                 <th style={{ padding: '6px 8px' }}>SNMP</th>
                 <th style={{ padding: '6px 8px' }}>LATENCY</th>
+                <th style={{ padding: '6px 8px' }}>UPTIME</th>
                 <th style={{ padding: '6px 10px', textAlign: 'right' }}>CHARTS &amp; ACTIONS</th>
               </tr>
             </thead>
@@ -965,6 +966,26 @@ export const DevicesView: React.FC<DevicesViewProps> = ({
                     <td style={{ padding: '4px 8px', fontWeight: 600, color: dev.last_ping_ms < 10 ? '#16a34a' : '#d97706', fontSize: '0.74rem' }}>
                       {dev.last_ping_ms.toFixed(1)} ms
                     </td>
+                    <td style={{ padding: '4px 8px', fontSize: '0.73rem', whiteSpace: 'nowrap' }}>
+                      {(() => {
+                        const sec = Number(dev.uptime_seconds || 0);
+                        if (!dev.status) {
+                          return <span style={{ color: '#dc2626', fontWeight: 700 }}>DOWN</span>;
+                        }
+                        if (sec <= 0) {
+                          return <span title="SNMP not enabled on this device" style={{ color: '#94a3b8' }}>--</span>;
+                        }
+                        const days = Math.floor(sec / 86400);
+                        const hrs = Math.floor((sec % 86400) / 3600);
+                        const mins = Math.floor((sec % 3600) / 60);
+                        const label = days > 0 ? `${days}d ${hrs}h` : hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+                        return (
+                          <span title={`${sec.toLocaleString()} seconds since last boot`} style={{ color: '#15803d', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                            {label}
+                          </span>
+                        );
+                      })()}
+                    </td>
                     <td style={{ padding: '4px 10px', textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '4px' }}>
                         {/* Dedicated Interactive Chart Button */}
@@ -1035,7 +1056,7 @@ export const DevicesView: React.FC<DevicesViewProps> = ({
 
               {filteredDevices.length === 0 && (
                 <tr>
-                  <td colSpan={10} style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: '#ffffff' }}>
+                  <td colSpan={11} style={{ padding: '48px 24px', textAlign: 'center', backgroundColor: '#ffffff' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontSize: '2rem' }}>🔍</span>
                       <strong style={{ fontSize: '0.95rem', color: '#1e293b' }}>No devices found in inventory</strong>
