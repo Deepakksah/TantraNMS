@@ -178,7 +178,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
             }}>
               <img
                 src="/favicon.ico"
-                alt="V-NMS Favicon"
+                alt="Tantra NMS Favicon"
                 style={{ width: '26px', height: '26px', objectFit: 'contain' }}
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src = '/favicon.png';

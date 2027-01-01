@@ -61,7 +61,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
   // Synchronize document title and favicon dynamically during login time
   useEffect(() => {
-    document.title = loading ? 'Authenticating... • V-NMS Enterprise' : 'Sign In • V-NMS Enterprise';
+    document.title = loading ? 'Authenticating... • Tantra NMS Enterprise' : 'Sign In • Tantra NMS Enterprise';
     let link: HTMLLinkElement | null = document.querySelector("link[rel*='icon']");
     if (!link) {
       link = document.createElement('link');
@@ -98,7 +98,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       if (err.response && err.response.data && err.response.data.error) {
         setErrorMsg(err.response.data.error);
       } else if (err.code === 'ERR_NETWORK') {
-        setErrorMsg('Cannot reach V-NMS backend server at ' + apiBase + '. Ensure server service is running.');
+        setErrorMsg('Cannot reach Tantra NMS backend server at ' + apiBase + '. Ensure server service is running.');
       } else {
         setErrorMsg('Login failed: ' + (err.message || 'Unknown error'));
       }
@@ -211,7 +211,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             }}>
               <img
                 src="/favicon.ico"
-                alt="V-NMS Favicon"
+                alt="Tantra NMS Favicon"
                 style={{
                   width: '42px',
                   height: '42px',
@@ -248,7 +248,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               color: isDark ? '#f8fafc' : '#0f172a', 
               margin: 0 
             }}>
-              V-NMS
+              Tantra NMS
             </h1>
             <span style={{
               fontSize: '0.7rem',
@@ -474,7 +474,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       (e.currentTarget as HTMLImageElement).src = '/favicon.png';
                     }}
                   />
-                  <span>Sign In to V-NMS</span>
+                  <span>Sign In to Tantra NMS</span>
                 </>
               )}
             </button>

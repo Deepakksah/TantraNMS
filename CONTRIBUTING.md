@@ -1,6 +1,6 @@
-# Contributing to V-NMS (Veracity Network Management System)
+# Contributing to Tantra NMS (Tantra Network Management System)
 
-Thank you for your interest in improving **V-NMS**! Contributions from developers, network engineers, and UI/UX designers are warmly welcome.
+Thank you for your interest in improving **Tantra NMS**! Contributions from developers, network engineers, and UI/UX designers are warmly welcome.
 
 ---
 
@@ -70,3 +70,4 @@ go build -o vnms-server ./cmd/server
 - Agentless Windows WMI/WinRM & Linux SSH service monitoring
 - Custom per-device threshold alert rules UI
 - Additional vendor MIBs (Cisco, Juniper, Aruba, MikroTik, Ubiquiti)
+

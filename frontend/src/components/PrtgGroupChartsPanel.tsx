@@ -616,8 +616,8 @@ export const PrtgGroupChartsPanel: React.FC<PrtgGroupChartsPanelProps> = ({
                   `vnms_charts_report_${activeDevice?.hostname || 'group'}_${range}`,
                   {
                     title: activeDevice
-                      ? `V-NMS Server Telemetry & Sensor Report — ${activeDevice.hostname} (${activeDevice.ip_address})`
-                      : `V-NMS Group Root Telemetry & Sensor Report (${devices.length} Nodes)`,
+                      ? `Tantra NMS Server Telemetry & Sensor Report — ${activeDevice.hostname} (${activeDevice.ip_address})`
+                      : `Tantra NMS Group Root Telemetry & Sensor Report (${devices.length} Nodes)`,
                     subtitle: `Timeframe: ${range.toUpperCase()}`,
                     isDark,
                     details: activeDevice ? [

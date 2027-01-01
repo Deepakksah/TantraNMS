@@ -363,7 +363,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({ apiBase = '/
               </h4>
             </div>
             <p style={{ fontSize: '0.78rem', color: '#64748b', marginBottom: '16px' }}>
-              Internal V-NMS core server memory allocation, goroutines &amp; GC telemetry
+              Internal Tantra NMS core server memory allocation, goroutines &amp; GC telemetry
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.80rem' }}>
               <span style={{ color: '#475569' }}>Active Goroutines:</span>

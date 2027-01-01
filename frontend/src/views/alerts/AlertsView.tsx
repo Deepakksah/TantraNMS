@@ -147,7 +147,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ realAlerts: _realAlerts 
     password: '',
     security: 'tls',
     from_email: 'noc-alerts@enterprise.local',
-    from_name: 'V-NMS Enterprise NOC',
+    from_name: 'Tantra NMS Enterprise NOC',
     recipients: 'sysadmin@enterprise.local, oncall-noc@enterprise.local',
     enabled: true
   });
@@ -2990,7 +2990,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ realAlerts: _realAlerts 
               </div>
               <div style={{ background: '#f8fafc', borderRadius: '6px', border: '1px solid #e2e8f0', padding: '10px 12px', marginBottom: '10px', fontSize: '0.74rem' }}>
                 <div style={{ color: '#64748b' }}><strong>Subject:</strong> {renderPreview(currentTemplate.email_subject)}</div>
-                <div style={{ color: '#64748b', marginTop: '2px' }}><strong>From:</strong> V-NMS Enterprise NOC &lt;noc-alerts@enterprise.local&gt;</div>
+                <div style={{ color: '#64748b', marginTop: '2px' }}><strong>From:</strong> Tantra NMS Enterprise NOC &lt;noc-alerts@enterprise.local&gt;</div>
               </div>
               <div
                 dangerouslySetInnerHTML={{ __html: renderPreview(currentTemplate.email_body) }}
@@ -3201,14 +3201,14 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ realAlerts: _realAlerts 
         </div>
       )}
 
-      {/* 9. V-NMS Cortex AI Incident Summarizer & Auto-Remediation (Point 18.6) */}
+      {/* 9. Tantra NMS Cortex AI Incident Summarizer & Auto-Remediation (Point 18.6) */}
       {subTab === 'ai_remediation' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ background: '#0f172a', padding: '16px 20px', borderRadius: '12px', color: '#ffffff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ background: 'linear-gradient(135deg, #a855f7 0%, #6366f1 100%)', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.70rem', fontWeight: 800 }}>
-                  V-NMS CORTEX AI REMEDIATION ENGINE
+                  Tantra NMS CORTEX AI REMEDIATION ENGINE
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Autonomous Root-Cause Diagnosis &amp; Self-Healing Scripts</span>
               </div>
@@ -3231,7 +3231,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({ realAlerts: _realAlerts 
                 root_cause_diagnosis: 'Cumulative monthly Windows updates left staging caches intact while pagefile dynamically expanded due to high working set memory allocation.',
                 recommended_action: 'Execute dism.exe component cleanup, purge temporary Minidumps, and reclaim unreferenced volume shadow copies (VSS).',
                 remediation_script_type: 'PowerShell',
-                remediation_script_code: `# V-NMS Autonomous Self-Healing Script: Disk Space Remediation\nRemove-Item -Path "C:\\Windows\\Minidump\\*.dmp" -Force -ErrorAction SilentlyContinue\ndism.exe /online /Cleanup-Image /StartComponentCleanup /ResetBase\nGet-Volume -DriveLetter C`,
+                remediation_script_code: `# Tantra NMS Autonomous Self-Healing Script: Disk Space Remediation\nRemove-Item -Path "C:\\Windows\\Minidump\\*.dmp" -Force -ErrorAction SilentlyContinue\ndism.exe /online /Cleanup-Image /StartComponentCleanup /ResetBase\nGet-Volume -DriveLetter C`,
                 safety_confidence_score: 98
               },
               {

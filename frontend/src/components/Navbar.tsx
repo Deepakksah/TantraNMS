@@ -152,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div
           onClick={() => setActiveTab('dashboard')}
           style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
-          title="Veracity V-NMS Enterprise Dashboard"
+          title="Tantra NMS Enterprise Dashboard"
         >
           {/* Official Brand Logo Capsule */}
           <div style={{
@@ -179,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc' }}>V-NMS</span>
+              <span style={{ fontSize: '1.15rem', fontWeight: 800, letterSpacing: '-0.02em', color: '#f8fafc' }}>Tantra NMS</span>
               <span style={{
                 fontSize: '0.62rem',
                 fontWeight: 700,

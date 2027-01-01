@@ -171,7 +171,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
         setSelectedMibRaw({ name, content: res.data?.content || '' });
       })
       .catch(() => {
-        setSelectedMibRaw({ name, content: `-- MIB file definition for ${name}\n-- Stored natively in V-NMS repository.` });
+        setSelectedMibRaw({ name, content: `-- MIB file definition for ${name}\n-- Stored natively in Tantra NMS repository.` });
       });
   };
 
@@ -1722,7 +1722,7 @@ export const SensorsView: React.FC<SensorsViewProps> = ({ apiBase = '/api/v1' })
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ background: 'linear-gradient(135deg, #0284c7 0%, #2563eb 100%)', color: '#ffffff', padding: '2px 8px', borderRadius: '4px', fontSize: '0.70rem', fontWeight: 800 }}>
-                  V-NMS ENTERPRISE MIB &amp; OID ENGINE
+                  Tantra NMS ENTERPRISE MIB &amp; OID ENGINE
                 </span>
                 <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>116 Standard MIBs &bull; 4,306 Multi-Vendor Telemetry OIDs</span>
               </div>

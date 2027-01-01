@@ -542,7 +542,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             No Network Devices Discovered Yet
           </h2>
           <p style={{ fontSize: '0.84rem', color: theme.textMuted, lineHeight: '1.6', margin: '0 auto 20px auto', maxWidth: '520px' }}>
-            V-NMS inventory is currently empty. Click below to initiate network discovery across your subnet. You will be able to watch each IP probed live in the terminal!
+            Tantra NMS inventory is currently empty. Click below to initiate network discovery across your subnet. You will be able to watch each IP probed live in the terminal!
           </p>
 
           <button

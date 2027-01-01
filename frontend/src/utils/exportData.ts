@@ -1,4 +1,4 @@
-// Enterprise Data Export Utilities (CSV, JSON & PDF) for V-NMS Tables & Telemetry
+// Enterprise Data Export Utilities (CSV, JSON & PDF) for Tantra NMS Tables & Telemetry
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import html2canvas from 'html2canvas';
@@ -125,7 +125,7 @@ export function exportToPDF(
   doc.setTextColor(255, 255, 255);
   doc.setFontSize(13);
   doc.setFont('helvetica', 'bold');
-  doc.text(options?.title || 'Veracity Network Management System (V-NMS) — Telemetry Report', 12, 10);
+  doc.text(options?.title || 'Tantra Network Management System (Tantra NMS) — Telemetry Report', 12, 10);
 
   doc.setFontSize(8.5);
   doc.setFont('helvetica', 'normal');
@@ -150,7 +150,7 @@ export function exportToPDF(
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      `V-NMS Enterprise Monitoring  •  Page ${i} of ${totalPages}`,
+      `Tantra NMS Enterprise Monitoring  •  Page ${i} of ${totalPages}`,
       pageWidth / 2,
       pageHeight - 5,
       { align: 'center' }
@@ -313,7 +313,7 @@ export async function exportVisualChartsToPDF(
     doc.setFontSize(7.5);
     doc.setTextColor(100, 116, 139);
     doc.text(
-      `Veracity Network Management System (V-NMS)  •  A4 Visual Sensor & Telemetry Report  •  Page ${i} of ${totalPages}`,
+      `Tantra Network Management System (Tantra NMS)  •  A4 Visual Sensor & Telemetry Report  •  Page ${i} of ${totalPages}`,
       pageWidth / 2,
       pageHeight - 5,
       { align: 'center' }

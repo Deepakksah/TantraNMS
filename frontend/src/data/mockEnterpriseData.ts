@@ -291,7 +291,7 @@ export const MOCK_IPSEC_TUNNELS: IpsecTunnelRecord[] = [
 ];
 
 export const MOCK_SSL_CERTS: SslCertRecord[] = [
-  { id: 1, domain: 'localhost (V-NMS Engine)', issuer: 'Local Trusted Authority', validFrom: '2026-01-01', validTo: '2027-01-01', daysRemaining: 48, status: 'VALID' },
+  { id: 1, domain: 'localhost (Tantra NMS Engine)', issuer: 'Local Trusted Authority', validFrom: '2026-01-01', validTo: '2027-01-01', daysRemaining: 48, status: 'VALID' },
 ];
 
 // Category 7 & 8: Carrier & Billing
@@ -313,7 +313,7 @@ export const MOCK_PROCESSES: OsProcessRecord[] = [
 ];
 
 export const MOCK_SYNTHETIC_SERVICES: SyntheticServiceRecord[] = [
-  { id: 1, serviceName: 'V-NMS Core API Health', target: 'http://127.0.0.1:8081/api/v1/health', checkType: 'HTTP', responseTimeMs: 0.4, expectedStatus: 'HTTP 200 OK', status: 'PASS', lastChecked: 'Just now' },
+  { id: 1, serviceName: 'Tantra NMS Core API Health', target: 'http://127.0.0.1:8081/api/v1/health', checkType: 'HTTP', responseTimeMs: 0.4, expectedStatus: 'HTTP 200 OK', status: 'PASS', lastChecked: 'Just now' },
   { id: 2, serviceName: 'Local Gateway ICMP Probe', target: 'http://172.168.1.1', checkType: 'HTTP', responseTimeMs: 0.5, expectedStatus: 'HTTP 200 OK', status: 'PASS', lastChecked: 'Just now' },
   { id: 3, serviceName: 'Database Listener Port', target: '127.0.0.1', checkType: 'DNS', responseTimeMs: 0.2, expectedStatus: 'Resolved', status: 'PASS', lastChecked: 'Just now' },
 ];
@@ -350,12 +350,12 @@ export const MOCK_SYSLOG: SyslogRecord[] = [
 
 export const MOCK_EVENT_LOGS: EventLogRecord[] = [
   { id: 1, timestamp: '2026-11-13 16:25:30', deviceHostname: 'WIN-TBI5QJB6P82', eventType: 'config_change', severity: 'info', message: 'Network Discovery Scan completed on subnet 172.168.1.0/24' },
-  { id: 2, timestamp: '2026-11-13 16:20:46', deviceHostname: 'WIN-TBI5QJB6P82', eventType: 'config_change', severity: 'info', message: 'V-NMS Core Telemetry Engine initialized and active' },
+  { id: 2, timestamp: '2026-11-13 16:20:46', deviceHostname: 'WIN-TBI5QJB6P82', eventType: 'config_change', severity: 'info', message: 'Tantra NMS Core Telemetry Engine initialized and active' },
 ];
 
 export const MOCK_MONITORED_APPS: MonitoredAppRecord[] = [
   { id: 1, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'PostgreSQL 18 Enterprise', version: '18.7-1', status: 'UP', metrics: { 'Active Conns': 5, 'Port': 5432, 'Database': 'vnms', 'Status': 'Healthy' } },
-  { id: 2, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'V-NMS Go Core Poller', version: '1.0.0-Go1.27', status: 'UP', metrics: { 'Goroutines': 42, 'Poller Interval': '30s', 'Monitored Hosts': 32 } },
+  { id: 2, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'Tantra NMS Go Core Poller', version: '1.0.0-Go1.27', status: 'UP', metrics: { 'Goroutines': 42, 'Poller Interval': '30s', 'Monitored Hosts': 32 } },
   { id: 3, deviceHostname: 'WIN-TBI5QJB6P82', appName: 'Vite React Dashboard', version: '8.3.5', status: 'UP', metrics: { 'Port': 5173, 'Client Engine': 'React 19 / TypeScript' } },
 ];
 

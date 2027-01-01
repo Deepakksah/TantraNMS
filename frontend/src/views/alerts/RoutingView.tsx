@@ -102,7 +102,7 @@ export const RoutingView: React.FC<RoutingViewProps> = ({ devices = [] }) => {
         icon={Zap}
         title="IP Routing, NetFlow, VoIP MOS & Telecom Telemetry"
         subtitle="NetFlow UDP port 2055/6343, VoIP MOS Quality scoring, SNMP trap receiver & BGP peer routing tables"
-        badge="V-NMS Deep Network Flow Engine"
+        badge="Tantra NMS Deep Network Flow Engine"
         badgeColor="cyan"
         actions={
           <>

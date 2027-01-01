@@ -44,7 +44,7 @@ export interface MonitoredProcess {
 }
 
 const DEFAULT_PROCESSES: MonitoredProcess[] = [
-  { id: 1, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 1824, processName: 'vnms-server.exe', descr: 'V-NMS Gateway Core Service', protocol: 'Windows SCM', cpuPercent: 1.1, memoryMb: 38, user: 'NT AUTHORITY\\SYSTEM', status: 'RUNNING' },
+  { id: 1, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 1824, processName: 'vnms-server.exe', descr: 'Tantra NMS Gateway Core Service', protocol: 'Windows SCM', cpuPercent: 1.1, memoryMb: 38, user: 'NT AUTHORITY\\SYSTEM', status: 'RUNNING' },
   { id: 2, deviceHostname: 'Local System (Windows Server)', osType: 'windows', pid: 3248, processName: 'postgres.exe', descr: 'PostgreSQL Database Engine', protocol: 'Windows Service (Port 5432)', cpuPercent: 1.8, memoryMb: 94, user: 'postgres', status: 'RUNNING' },
   { id: 3, deviceHostname: 'WIN-0KBJVAPST46 (172.168.1.14)', osType: 'windows', pid: 2450, processName: 'MSSQLSERVER', descr: 'Microsoft SQL Server Database Instance', protocol: 'WMI (Win32_Service)', cpuPercent: 2.3, memoryMb: 256, user: 'NT SERVICE\\MSSQLSERVER', status: 'RUNNING' },
   { id: 4, deviceHostname: 'linux-node-17 (172.168.1.17)', osType: 'linux', pid: 842, processName: 'dockerd', descr: 'Docker Engine Container Runtime', protocol: 'Systemd (systemctl)', cpuPercent: 0.9, memoryMb: 68, user: 'root', status: 'RUNNING' },
@@ -316,7 +316,7 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
   // Dynamic synthetic checks
   const syntheticChecks = useMemo(() => {
     return [
-      { id: 1, serviceName: 'V-NMS Core API Health', target: 'http://127.0.0.1:8081/api/v1/health', checkType: 'HTTP', responseTimeMs: 0.4, expectedStatus: 'HTTP 200 OK', status: 'PASS', lastChecked: 'Just now' },
+      { id: 1, serviceName: 'Tantra NMS Core API Health', target: 'http://127.0.0.1:8081/api/v1/health', checkType: 'HTTP', responseTimeMs: 0.4, expectedStatus: 'HTTP 200 OK', status: 'PASS', lastChecked: 'Just now' },
       { id: 2, serviceName: 'PostgreSQL Database Port 5432', target: '127.0.0.1:5432', checkType: 'TCP', responseTimeMs: 0.2, expectedStatus: 'Connected', status: 'PASS', lastChecked: 'Just now' },
       { id: 3, serviceName: 'HTTP Web Gateway Port 80', target: 'http://127.0.0.1:80', checkType: 'HTTP', responseTimeMs: 0.3, expectedStatus: 'HTTP 200 OK', status: 'PASS', lastChecked: 'Just now' }
     ];
@@ -936,7 +936,7 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
               {(certs.length > 0 ? certs : [
                 { domain: 'vpn.corp.local', port: 443, issuer: "Let's Encrypt Authority X3", tls_version: 'TLS 1.3', cipher_suite: 'TLS_AES_256_GCM_SHA384', days_remaining: 68, status: 'VALID', dnsbl_status: 'CLEAN (0/25 Listed)' },
                 { domain: 'portal.corp.local', port: 443, issuer: 'DigiCert Global Root G2', tls_version: 'TLS 1.3', cipher_suite: 'TLS_AES_128_GCM_SHA256', days_remaining: 184, status: 'VALID', dnsbl_status: 'CLEAN (0/25 Listed)' },
-                { domain: 'api.corp.local', port: 8081, issuer: 'Internal V-NMS CA', tls_version: 'TLS 1.3', cipher_suite: 'TLS_CHACHA20_POLY1305_SHA256', days_remaining: 320, status: 'VALID', dnsbl_status: 'CLEAN (0/25 Listed)' }
+                { domain: 'api.corp.local', port: 8081, issuer: 'Internal Tantra NMS CA', tls_version: 'TLS 1.3', cipher_suite: 'TLS_CHACHA20_POLY1305_SHA256', days_remaining: 320, status: 'VALID', dnsbl_status: 'CLEAN (0/25 Listed)' }
               ]).map((c, i) => (
                 <tr key={i} style={{ borderBottom: '1px solid #f1f5f9', height: '32px' }}>
                   <td style={{ padding: '4px 10px', fontWeight: 700, color: '#0f172a' }}>{c.domain}</td>
@@ -1493,7 +1493,7 @@ export const VirtualizationView: React.FC<VirtualizationViewProps> = ({ devices 
                   style={{ width: '100%', padding: '8px 10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.80rem' }}
                 >
                   <option value="">-- Select Host Server --</option>
-                  <option value="Local System (Windows Server)">Local System (127.0.0.1 - V-NMS Host)</option>
+                  <option value="Local System (Windows Server)">Local System (127.0.0.1 - Tantra NMS Host)</option>
                   {serverHosts.map(h => (
                     <option key={h.id} value={`${h.hostname} (${h.ip_address})`}>
                       {h.hostname} ({h.ip_address}) - {h.vendor || h.hardware || 'Enterprise Node'}

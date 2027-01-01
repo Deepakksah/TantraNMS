@@ -482,7 +482,7 @@ export const NocWallboardView: React.FC<NocWallboardViewProps> = ({ devices, onN
 
               {/* Center Core */}
               <circle cx="170" cy="170" r="45" fill="#0f172a" />
-              <text x="170" y="165" textAnchor="middle" fontSize="12" fontWeight="800" fill="#38bdf8">V-NMS</text>
+              <text x="170" y="165" textAnchor="middle" fontSize="12" fontWeight="800" fill="#38bdf8">Tantra NMS</text>
               <text x="170" y="180" textAnchor="middle" fontSize="10" fontWeight="700" fill="#22c55e">100% UP</text>
             </svg>
           </div>
