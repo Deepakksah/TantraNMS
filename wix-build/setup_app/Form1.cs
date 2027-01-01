@@ -30,10 +30,10 @@ namespace setup_app
         private Label lblPostgresDesc = null!;
         private Label lblPostgresBadge = null!;
 
-        private Panel pnlVnms = null!;
-        private CheckBox chkVnms = null!;
-        private Label lblVnmsDesc = null!;
-        private Label lblVnmsBadge = null!;
+        private Panel pnlTantra = null!;
+        private CheckBox chkTantra = null!;
+        private Label lblTantraDesc = null!;
+        private Label lblTantraBadge = null!;
 
         private Panel pnlDbInit = null!;
         private CheckBox chkDbInit = null!;
@@ -61,7 +61,7 @@ namespace setup_app
         // REMOVAL (UNINSTALL) VIEW CONTROLS
         // ==========================================
         private Label lblRemoveTitle = null!;
-        private CheckBox chkWipeVnms = null!;
+        private CheckBox chkWipeTantra = null!;
         private CheckBox chkWipeService = null!;
         private CheckBox chkWipeFirewall = null!;
         private CheckBox chkWipeDatabase = null!;
@@ -193,13 +193,13 @@ namespace setup_app
             pnlInstallView.Controls.Add(pnlPostgres);
 
             // Comp 2: TantraNMS Core Suite
-            pnlVnms = CreateComponentCard(cardY + cardGap,
-                out chkVnms, out lblVnmsDesc, out lblVnmsBadge,
+            pnlTantra = CreateComponentCard(cardY + cardGap,
+                out chkTantra, out lblTantraDesc, out lblTantraBadge,
                 "TantraNMS Core NOC Engine & Dashboard (MSI Package)",
                 "Unified binary with high-concurrency poller, auto-discovery and embedded React UI.",
                 "v2.1.0 Package", Color.FromArgb(37, 99, 235));
-            chkVnms.Checked = true;
-            pnlInstallView.Controls.Add(pnlVnms);
+            chkTantra.Checked = true;
+            pnlInstallView.Controls.Add(pnlTantra);
 
             // Comp 3: Database Init
             pnlDbInit = CreateComponentCard(cardY + (cardGap * 2),
@@ -340,11 +340,11 @@ namespace setup_app
             int remGap = 33;
 
             // Rem 1: TantraNMS Files
-            chkWipeVnms = CreateRemovalCheckbox(remY,
+            chkWipeTantra = CreateRemovalCheckbox(remY,
                 "TantraNMS Application & Binaries",
                 "Permanently delete 'C:\\Program Files\\TantraNMS', Desktop/Start Menu shortcuts, and configs.",
                 true);
-            pnlRemoveView.Controls.Add(chkWipeVnms);
+            pnlRemoveView.Controls.Add(chkWipeTantra);
 
             // Rem 2: Service
             chkWipeService = CreateRemovalCheckbox(remY + remGap,
@@ -402,7 +402,7 @@ namespace setup_app
             chkTotalCleanWipe.CheckedChanged += (s, e) =>
             {
                 bool isAll = chkTotalCleanWipe.Checked;
-                chkWipeVnms.Checked = isAll || true;
+                chkWipeTantra.Checked = isAll || true;
                 chkWipeService.Checked = isAll || true;
                 chkWipeFirewall.Checked = isAll || true;
                 chkWipeDatabase.Checked = isAll || true;
@@ -617,17 +617,17 @@ namespace setup_app
             }
 
             // Check if TantraNMS is currently installed on this system
-            bool isVnmsInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe");
-            bool isVnmsPortListening = IsPortListening("127.0.0.1", 8081);
+            bool isTantraInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe");
+            bool isTantraPortListening = IsPortListening("127.0.0.1", 8081);
 
-            if (isVnmsInstalled || isVnmsPortListening)
+            if (isTantraInstalled || isTantraPortListening)
             {
                 AppendLog("✔ TantraNMS Enterprise NOC is already installed and running on this computer.");
                 AppendLog("ℹ Duplicate install blocked to avoid duplicate services and port conflicts.");
 
-                chkVnms.Checked = false;
-                lblVnmsBadge.Text = "✔ Already Installed";
-                lblVnmsBadge.ForeColor = Color.FromArgb(22, 163, 74);
+                chkTantra.Checked = false;
+                lblTantraBadge.Text = "✔ Already Installed";
+                lblTantraBadge.ForeColor = Color.FromArgb(22, 163, 74);
 
                 chkService.Checked = false;
                 lblServiceBadge.Text = "✔ Service Active";
@@ -649,7 +649,7 @@ namespace setup_app
             }
             else
             {
-                chkVnms.Checked = true;
+                chkTantra.Checked = true;
                 chkService.Checked = true;
                 chkDbInit.Checked = true;
                 chkFirewall.Checked = true;
@@ -845,8 +845,8 @@ namespace setup_app
             }
 
             // Guard: Prevent duplicate installation if already installed
-            bool isVnmsInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe") || IsPortListening("127.0.0.1", 8081);
-            if (isVnmsInstalled)
+            bool isTantraInstalled = File.Exists(@"C:\Program Files\TantraNMS\tantranms-server.exe") || File.Exists(@"C:\Program Files\TantraNMS\vnms-server.exe") || File.Exists(@"C:\Program Files\V-NMS\vnms-server.exe") || IsPortListening("127.0.0.1", 8081);
+            if (isTantraInstalled)
             {
                 MessageBox.Show(
                     "TantraNMS Enterprise NOC is already installed and running on this system!\n\n" +
@@ -869,7 +869,7 @@ namespace setup_app
             btnRemovePrompt.Enabled = false;
             txtPort.Enabled = false;
             chkPostgres.Enabled = false;
-            chkVnms.Enabled = false;
+            chkTantra.Enabled = false;
             chkDbInit.Enabled = false;
             chkService.Enabled = false;
             chkFirewall.Enabled = false;
@@ -961,10 +961,10 @@ namespace setup_app
                 }
 
                 // STEP 2: Deploy TantraNMS MSI Package
-                if (chkVnms.Checked)
+                if (chkTantra.Checked)
                 {
-                    lblVnmsBadge.Text = "⏳ Preparing...";
-                    lblVnmsBadge.ForeColor = Color.FromArgb(217, 119, 6);
+                    lblTantraBadge.Text = "⏳ Preparing...";
+                    lblTantraBadge.ForeColor = Color.FromArgb(217, 119, 6);
                     SetTaskProgress(55, "Step 2/5: Loading TantraNMS Enterprise NOC MSI package...");
 
                     string msiPath = await EnsurePayloadFileAsync("TantraNMS.msi", "TantraNMS.msi", (pct, msg) =>
@@ -972,7 +972,7 @@ namespace setup_app
                         SetTaskProgress(Math.Min(60, 55 + (pct * 5) / 100), msg);
                     });
 
-                    lblVnmsBadge.Text = "⏳ Deploying Suite...";
+                    lblTantraBadge.Text = "⏳ Deploying Suite...";
                     SetTaskProgress(60, "Step 2/5: Deploying TantraNMS Enterprise NOC (MSI)...");
                     AppendLog($"Deploying MSI package: {Path.GetFileName(msiPath)}");
 
@@ -996,8 +996,8 @@ namespace setup_app
                         throw new Exception($"TantraNMS MSI installation failed with exit code {msiExit}.");
                     }
 
-                    lblVnmsBadge.Text = "✔ Deployed";
-                    lblVnmsBadge.ForeColor = Color.FromArgb(22, 163, 74);
+                    lblTantraBadge.Text = "✔ Deployed";
+                    lblTantraBadge.ForeColor = Color.FromArgb(22, 163, 74);
                     AppendLog("✔ TantraNMS files and service deployed to C:\\Program Files\\TantraNMS.");
                 }
 
@@ -1307,7 +1307,7 @@ namespace setup_app
         private async void BtnExecuteRemove_Click(object? sender, EventArgs e)
         {
             string summary = "Are you sure you want to proceed with removal?\n\nSelected actions:\n";
-            if (chkWipeVnms.Checked) summary += "• Delete TantraNMS program files, executables, and shortcuts\n";
+            if (chkWipeTantra.Checked) summary += "• Delete TantraNMS program files, executables, and shortcuts\n";
             if (chkWipeService.Checked) summary += "• Stop and delete 'TantraNMSService' Windows background service\n";
             if (chkWipeFirewall.Checked) summary += "• Delete Windows Firewall rules for Port 80 and 8081\n";
             if (chkWipeDatabase.Checked) summary += "• Drop 'tantranms' telemetry database and all tables from PostgreSQL\n";
@@ -1385,7 +1385,7 @@ namespace setup_app
                 }
 
                 // STEP 3: Uninstall MSI Package & Application Files
-                if (chkWipeVnms.Checked)
+                if (chkWipeTantra.Checked)
                 {
                     SetTaskProgress(45, "Step 3/7: Uninstalling TantraNMS Core MSI Package and files...");
                     await Task.Run(() =>

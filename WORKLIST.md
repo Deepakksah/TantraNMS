@@ -106,17 +106,16 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 
 ---
 
-### 6. Official Brand Identity & Favicon Integration (HealthGo / Veracity)
-- [x] ✅ **6.1 Extracted Official HealthGo Assets:**
-  - Located official `Logo.ico` (4,286 bytes) and `Veracity_logo.png` (576x224 transparent PNG, 37,246 bytes) from HealthGo project.
-  - Integrated into `frontend/public/favicon.ico`, `frontend/public/Logo.ico`, `frontend/public/Veracity_logo.png`.
+### 6. Official Brand Identity & Favicon Integration (TantraNMS)
+- [x] ✅ **6.1 Applied Official TantraNMS Assets:**
+  - Integrated TantraNMS LAN-Port `T` icon & brand assets into `frontend/public/tantra-logo.svg`, `frontend/public/favicon.ico`, `frontend/public/Logo.ico`, and `frontend/public/logo.png`.
 - [x] ✅ **6.2 Browser Tab Favicon & Title (`index.html`):**
-  - Configured `<link rel="icon" type="image/x-icon" href="/favicon.ico" />` and `<link rel="shortcut icon" href="/favicon.ico" />`.
+  - Configured `<link rel="icon" type="image/svg+xml" href="/tantra-logo.svg" />` and `<link rel="icon" type="image/x-icon" href="/favicon.ico" />`.
   - Configured tab title to `TantraNMS • Enterprise Network Management System`.
 - [x] ✅ **6.3 Main Header Navbar Branding (`Navbar.tsx`):**
-  - High-resolution `Veracity_logo.png` embedded in the sticky top Navbar alongside `TantraNMS ENTERPRISE NOC`.
+  - Crisp `tantra-logo.svg` embedded in the sticky top Navbar alongside `TantraNMS ENTERPRISE NOC`.
 - [x] ✅ **6.4 Enterprise Authentication Portal (`LoginView.tsx`):**
-  - Official Veracity brand identity rendered atop the login card.
+  - Official TantraNMS brand identity rendered atop the login card.
 
 ---
 
@@ -142,7 +141,7 @@ Last Updated: 2026-11-13 | Subnet: `172.168.1.0/24` | Database: `PostgreSQL 18`
 - [x] ✅ **8.1 Motadata-Aligned Dark Theme Header:**
   - Header background styled to deep command center dark `#0b1120` / `#0f172a` with `#1e293b` border and soft shadow.
   - High-contrast typography: `TantraNMS` in crisp `#f8fafc` with glowing `ENTERPRISE NOC` cyan badge.
-  - Veracity HealthGo official logo housed in a crisp white rounded badge for sharp visibility.
+  - TantraNMS official logo housed in a crisp rounded badge for sharp visibility.
   - Global Search bar themed in `#1e293b` with `#334155` border and `#f8fafc` input text.
   - Action buttons (Refresh, Scan Subnet, Tree View, Reports & SLA) updated with sleek dark glass styling.
   - User session menu and dropdown upgraded to Dark NOC styling with glowing status badges.

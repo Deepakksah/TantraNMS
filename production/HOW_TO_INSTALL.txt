@@ -1,54 +1,30 @@
 ================================================================================
-          TantraNMS ENTERPRISE EDITION v2.0.0 - INSTALLATION & DEPLOYMENT GUIDE
+              TantraNMS ENTERPRISE NOC v2.1.0 — INSTALLATION GUIDE
 ================================================================================
 
-1. WINDOWS 11 SMART APP CONTROL (SAC) NOTICE & QUICK FIX:
+Public releases are available in: release\TantraNMS-v2.1.0\
+and on GitHub Releases: https://github.com/Deepakksah/TantraNMS/releases
+
+1. INSTALLER OPTIONS:
 --------------------------------------------------------------------------------
-If Windows 11 displays:
-"Smart App Control blocked an app that may be unsafe... because we could not verify its publisher"
+  - TantraNMS-Enterprise-Setup-v2.1.0.exe  (All-in-One Offline, bundles PG 18)
+  - TantraNMS-v2.1.0.msi                   (Core MSI, requires existing PG 16/18)
+  - TantraNMS-v2.1.0-windows-x64-portable.zip (Portable server + docs)
 
-Choose ANY of the simple solutions below:
-
-OPTION A (Recommended - 1 Click Automatic):
-  - Right-click "Install-With-Trusted-Certificate.bat" and select "Run as administrator".
-  - This automatically removes the internet download lock (Zone.Identifier),
-    registers the Veracity Enterprise Digital Certificate into the Windows Trusted Store,
-    and starts the setup with full verified publisher clearance!
-
-OPTION B (Direct Command-Line Unblock via PowerShell):
-  - Open PowerShell as Administrator and run:
-      Unblock-File -Path ".\TantraNMS-Enterprise-Setup-v2.0.0.exe"
-      Start-Process ".\TantraNMS-Enterprise-Setup-v2.0.0.exe"
-
-OPTION C (Direct MSI Installation):
-  - You can install directly via Windows Installer without triggering SAC:
-      msiexec /i ".\TantraNMS.msi"
-
-OPTION D (Disable Smart App Control in Windows 11 Settings):
-  1. Open Windows Settings (Win + I).
-  2. Navigate to "Privacy & Security" -> "Windows Security".
-  3. Click "App & browser control" -> "Smart App Control settings".
-  4. Toggle Smart App Control to "Off".
-
-================================================================================
-2. LOCAL NETWORK ACCESS (HTTP WITHOUT SSL):
+2. WINDOWS SMARTSCREEN NOTICE:
 --------------------------------------------------------------------------------
-  Access TantraNMS from any client PC, laptop, or phone on the same network:
-  
-  URL: http://tantranms.com  (or http://<SERVER-IP>)
-  Default Username: admin
-  Default Password: admin
+Because this open-source build is not commercially code-signed, unblock via:
+  Unblock-File -Path ".\TantraNMS-Enterprise-Setup-v2.1.0.exe"
+  Start-Process ".\TantraNMS-Enterprise-Setup-v2.1.0.exe"
+Or install via MSI:
+  msiexec /i ".\TantraNMS-v2.1.0.msi"
 
-  To map "http://tantranms.com" on client workstations, right-click and run:
-  "Setup-Client-PC-Domain.bat" as Administrator.
-
-================================================================================
-3. UNINSTALLATION & CLEAN REMOVAL ("KOI SABOOT NHI"):
+3. ACCESS & DEFAULT CREDENTIALS:
 --------------------------------------------------------------------------------
-  - Re-run "TantraNMS-Enterprise-Setup.exe" anytime.
-  - The installer will automatically detect an existing installation and prompt:
-      [Install]  [Repair]  [Remove]
-  - When clicking "Remove", select:
-      [X] Total Clean Removal (Removes PostgreSQL DB, credentials, services & temp files)
-  - Zero traces left behind.
+  URL: http://localhost:8081  (or http://tantranms.com on LAN)
+  SuperAdmin: admin    / admin123
+  Operator:   operator / operator123
+
+  Please change default passwords and JWT_SECRET immediately after first login.
+  See TantraNMS_ERROR_AND_SOLUTION_GUIDE.pdf for troubleshooting.
 ================================================================================
