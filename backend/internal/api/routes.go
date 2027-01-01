@@ -37,6 +37,7 @@ func SetupRouter() *gin.Engine {
 	{
 		// 1. System Health, Public Status & Core Status
 		api.GET("/health", HandleHealthCheck)
+		api.GET("/system/version", HandleSystemVersion)
 		api.GET("/public/status", HandlePublicStatusPage)
 		api.GET("/settings/webhooks", HandleGetWebhookConfig)
 		api.POST("/settings/webhooks", HandleSaveWebhookConfig)

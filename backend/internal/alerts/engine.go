@@ -90,3 +90,23 @@ func EvaluateRebootDetection(d *models.Device, prevUptimeSec int64, newUptimeSec
 		DispatchWebhookNotification("warning", "DeviceRebooted", d.Hostname, d.IPAddress, msg)
 	}
 }
+
+// EvaluateSSLExpiry fires warning (<=30 days) or critical (<=7 days) alerts based on real TLS cert days remaining.
+func EvaluateSSLExpiry(d *models.Device, daysLeft float64) {
+	if daysLeft <= 0 {
+		return // No TLS certificate detected on port 443
+	}
+	if daysLeft <= 7 {
+		msg := fmt.Sprintf("CRITICAL: SSL/TLS certificate on %s (%s) expires in %.0f day(s)!", d.Hostname, d.IPAddress, daysLeft)
+		log.Println("[NOC-SSL]", msg)
+		_ = database.InsertAlert(d.ID, "critical", "SSLExpiring", msg)
+		DispatchWebhookNotification("critical", "SSLExpiring", d.Hostname, d.IPAddress, msg)
+	} else if daysLeft <= 30 {
+		msg := fmt.Sprintf("WARNING: SSL/TLS certificate on %s (%s) expires in %.0f day(s).", d.Hostname, d.IPAddress, daysLeft)
+		log.Println("[NOC-SSL]", msg)
+		_ = database.InsertAlert(d.ID, "warning", "SSLExpiring", msg)
+		DispatchWebhookNotification("warning", "SSLExpiring", d.Hostname, d.IPAddress, msg)
+	} else {
+		_ = database.ClearAlert(d.ID, "SSLExpiring")
+	}
+}

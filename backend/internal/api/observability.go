@@ -1,15 +1,84 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 	"tantranms/internal/alerts"
 	"tantranms/internal/database"
 
 	"github.com/gin-gonic/gin"
 )
+
+const CurrentVersion = "v2.1.0"
+
+var (
+	verCacheMu      sync.RWMutex
+	verCacheTag     string
+	verCacheURL     string
+	verCacheChecked time.Time
+)
+
+func isNewerTag(latest, current string) bool {
+	l := strings.TrimPrefix(strings.TrimSpace(latest), "v")
+	c := strings.TrimPrefix(strings.TrimSpace(current), "v")
+	if l == "" || l == c {
+		return false
+	}
+	return l > c
+}
+
+// HandleSystemVersion checks GitHub Releases (cached 6h) for newer TantraNMS versions.
+func HandleSystemVersion(c *gin.Context) {
+	verCacheMu.RLock()
+	fresh := time.Since(verCacheChecked) < 6*time.Hour && !verCacheChecked.IsZero()
+	tag := verCacheTag
+	relURL := verCacheURL
+	checkedAt := verCacheChecked
+	verCacheMu.RUnlock()
+
+	if !fresh {
+		client := &http.Client{Timeout: 4 * time.Second}
+		req, err := http.NewRequest("GET", "https://api.github.com/repos/Deepakksah/TantraNMS/releases/latest", nil)
+		if err == nil {
+			req.Header.Set("User-Agent", "TantraNMS/"+CurrentVersion)
+			if resp, rerr := client.Do(req); rerr == nil && resp.StatusCode == http.StatusOK {
+				var gh struct {
+					TagName string `json:"tag_name"`
+					HTMLURL string `json:"html_url"`
+				}
+				if json.NewDecoder(resp.Body).Decode(&gh) == nil && gh.TagName != "" {
+					tag = gh.TagName
+					relURL = gh.HTMLURL
+				}
+				_ = resp.Body.Close()
+			} else if resp != nil {
+				_ = resp.Body.Close()
+			}
+		}
+		if tag == "" {
+			tag = CurrentVersion
+			relURL = "https://github.com/Deepakksah/TantraNMS/releases"
+		}
+		checkedAt = time.Now()
+		verCacheMu.Lock()
+		verCacheTag = tag
+		verCacheURL = relURL
+		verCacheChecked = checkedAt
+		verCacheMu.Unlock()
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"current_version":  CurrentVersion,
+		"latest_version":   tag,
+		"update_available": isNewerTag(tag, CurrentVersion),
+		"release_url":      relURL,
+		"checked_at":       checkedAt.Format(time.RFC3339),
+	})
+}
 
 func promEscapeLabel(v string) string {
 	v = strings.ReplaceAll(v, `\`, `\\`)
@@ -74,9 +143,15 @@ func HandlePrometheusMetrics(c *gin.Context) {
 		}
 		fmt.Fprintf(&b, "tantranms_device_up{%s} %d\n", labels, upVal)
 		fmt.Fprintf(&b, "tantranms_device_ping_ms{%s} %.2f\n", labels, d.LastPingMs)
-		fmt.Fprintf(&b, "tantranms_device_cpu_percent{%s} %.2f\n", labels, d.CPUPercent)
-		fmt.Fprintf(&b, "tantranms_device_memory_percent{%s} %.2f\n", labels, d.MemoryPercent)
-		fmt.Fprintf(&b, "tantranms_device_disk_percent{%s} %.2f\n", labels, d.DiskPercent)
+		if d.CPUPercent != nil {
+			fmt.Fprintf(&b, "tantranms_device_cpu_percent{%s} %.2f\n", labels, *d.CPUPercent)
+		}
+		if d.MemoryPercent != nil {
+			fmt.Fprintf(&b, "tantranms_device_memory_percent{%s} %.2f\n", labels, *d.MemoryPercent)
+		}
+		if d.DiskPercent != nil {
+			fmt.Fprintf(&b, "tantranms_device_disk_percent{%s} %.2f\n", labels, *d.DiskPercent)
+		}
 		fmt.Fprintf(&b, "tantranms_device_uptime_seconds{%s} %d\n", labels, d.UptimeSeconds)
 	}
 

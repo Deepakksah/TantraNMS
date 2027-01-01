@@ -26,11 +26,13 @@ jobs:
           go-version-file: backend/go.mod
           cache-dependency-path: backend/go.sum
 
-      - name: Verify Go build (Windows target)
+      - name: Verify Go tests & build (Windows target)
         env:
           GOOS: windows
           GOARCH: amd64
-        run: go build ./...
+        run: |
+          go test ./internal/alerts/... ./internal/api/...
+          go build ./...
 
   frontend:
     name: Frontend (React + TS)

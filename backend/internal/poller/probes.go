@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"runtime"
 	"time"
+	"tantranms/internal/alerts"
 	"tantranms/internal/database"
 	"tantranms/internal/models"
 )
@@ -34,6 +35,7 @@ func RunMultiSensorProbes(d models.Device, ports []models.Port) {
 	httpsMs, httpsCode, sslDaysLeft, tlsVerScore := probeSSLAndHTTPS(d.IPAddress)
 	_ = database.InsertMetric(d.ID, "https", httpsMs, float64(httpsCode))
 	_ = database.InsertMetric(d.ID, "ssl", sslDaysLeft, tlsVerScore)
+	alerts.EvaluateSSLExpiry(&d, sslDaysLeft)
 
 	// 4. Real DNS Resolution Probe
 	dnsMs, dnsRecords := probeDNS(d.IPAddress, d.Hostname)
