@@ -54,3 +54,4 @@ func FastPing(host string, timeout time.Duration) PingResult {
 
 	return PingResult{Alive: false, LatencyMs: 0, Error: fmt.Errorf("host %s unreachable: %w", host, err)}
 }
+

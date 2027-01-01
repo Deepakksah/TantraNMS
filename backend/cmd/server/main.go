@@ -92,6 +92,7 @@ func startEngine() {
 	poller.StartBackgroundPoller(30 * time.Second)
 	poller.StartSyslogAndTrapListeners()
 	poller.StartMetricsRollupWorker()
+	poller.StartRogueDeviceWatcher(15 * time.Minute)
 	poller.StartRetentionCleaner(90)
 
 	// Setup REST API + Embedded Web SPA Interface

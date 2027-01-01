@@ -1,12 +1,25 @@
 package poller
 
 import (
+	"fmt"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"tantranms/internal/models"
 
 	"github.com/gosnmp/gosnmp"
+)
+
+type portSample struct {
+	inOctets  int64
+	outOctets int64
+	ts        time.Time
+}
+
+var (
+	portSamplesMu sync.Mutex
+	portSamples   = make(map[string]portSample)
 )
 
 // Standard IF-MIB OIDs (Used by LibreNMS includes/polling/ports.inc.php)
@@ -118,12 +131,34 @@ func (p *DevicePoller) PollInterfaces() ([]models.Port, error) {
 		return nil
 	})
 
-	// Convert map to slice
+	// Convert map to slice and compute real 64-bit IF-MIB bps rates from previous poll delta
 	var result []models.Port
 	now := time.Now()
+	portSamplesMu.Lock()
 	for _, port := range portsMap {
+		// Fallback to 32-bit counters only if HC returned zero (older switches)
+		key := fmt.Sprintf("%d:%d", p.Device.ID, port.IfIndex)
+		if prev, ok := portSamples[key]; ok {
+			dt := now.Sub(prev.ts).Seconds()
+			if dt >= 1.0 {
+				if port.IfInOctets >= prev.inOctets && prev.inOctets > 0 {
+					port.IfInRateBps = int64(float64((port.IfInOctets-prev.inOctets)*8) / dt)
+				}
+				if port.IfOutOctets >= prev.outOctets && prev.outOctets > 0 {
+					port.IfOutRateBps = int64(float64((port.IfOutOctets-prev.outOctets)*8) / dt)
+				}
+			}
+		}
+		if port.IfInOctets > 0 || port.IfOutOctets > 0 {
+			portSamples[key] = portSample{
+				inOctets:  port.IfInOctets,
+				outOctets: port.IfOutOctets,
+				ts:        now,
+			}
+		}
 		port.LastPolledAt = &now
 		result = append(result, *port)
 	}
+	portSamplesMu.Unlock()
 	return result, nil
 }

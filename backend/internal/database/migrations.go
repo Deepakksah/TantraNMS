@@ -435,6 +435,30 @@ func RunAutoMigrations() error {
 		last_polled TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
 		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 	);
+
+	-- 15. Custom Per-Device / Global Alert Rules Table
+	CREATE TABLE IF NOT EXISTS custom_alert_rules (
+		id SERIAL PRIMARY KEY,
+		name VARCHAR(150) NOT NULL,
+		device_id INT,
+		metric VARCHAR(40) NOT NULL,
+		operator VARCHAR(5) NOT NULL,
+		threshold DOUBLE PRECISION NOT NULL,
+		severity VARCHAR(20) NOT NULL DEFAULT 'warning',
+		enabled BOOLEAN NOT NULL DEFAULT true,
+		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+	);
+
+	-- 16. Network Config Backups Table (for Switch/Router/Firewall Diff)
+	CREATE TABLE IF NOT EXISTS config_backups (
+		id SERIAL PRIMARY KEY,
+		device_id INT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+		label VARCHAR(150) DEFAULT '',
+		content TEXT NOT NULL,
+		sha256 VARCHAR(64) NOT NULL,
+		created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+	);
+	CREATE INDEX IF NOT EXISTS idx_config_backups_device ON config_backups (device_id, created_at DESC);
 	`
 
 	_, err := Pool.Exec(ctx, schemaSQL)

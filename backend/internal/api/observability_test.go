@@ -21,3 +21,4 @@ func TestIsNewerTag(t *testing.T) {
 		t.Fatal("expected empty tag not to be newer")
 	}
 }
+
